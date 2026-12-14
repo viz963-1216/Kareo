@@ -1,3 +1,4 @@
+import { RegulationFinder } from "../regulations/RegulationFinder";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { KAREOCAR_URL } from "../externalServices";
@@ -17,9 +18,10 @@ export function Lookup({ day, onPlan }: { day: string; onPlan: (name:string) => 
     <small>本頁關鍵字比對，請勿輸入姓名、電話或地址。</small>
     <div className="jr-pills">{["洗腎接送","爸爸需要洗澡","看護請假","BA14"].map(s =>
       <button type="button" key={s} onClick={() => {set(s); show(false);}}>{s}</button>)}
-      <button type="button" onClick={() => {set(""); show(q ? true : !expanded);}}>{expanded && !q ? "收起碼別" : "全部服務碼別"}</button>
+      <button type="button" onClick={() => {set(""); show(q ? true : !expanded);}}>{expanded && !q ? "收起碼別" : "常用服務碼別"}</button>
     </div>
-    {q && <p role="status">找到 {matches.length} 項服務、{records.length} 筆制度資料。{!matches.length && !records.length && "可改用「備餐」「輔具」或服務碼查詢，或洽 1966。"}</p>}
+    <RegulationFinder key={q} initial={q} />
+    {q && <p role="status">常用服務快查找到 {matches.length} 項服務、{records.length} 筆制度資料。{!matches.length && !records.length && "可展開上方法規查詢，搜尋其他碼別與函文。"}</p>}
     {(q || expanded) && <>
       <p>以下是相關詞命中結果，非資格認定。服務範圍及可用組合請和個管師確認。</p>
       {/洗腎|透析|定期.*復健/.test(q) && <p className="ft-note">定期復健或透析不適用 BA14。請分別詢問接送和陪同人力。</p>}

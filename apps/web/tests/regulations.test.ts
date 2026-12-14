@@ -1,0 +1,45 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { indexEntries, lookup } from "../src/regulations/indexing.ts";
+import catalog from "../src/regulations/catalog.json" with {type:"json"};
+import bodies from "../src/regulations/bodies.json" with {type:"json"};
+
+const index=indexEntries(catalog,bodies);
+test("legal inventory: pinned 2026-12 snapshot and independent source links",()=>{
+  const ids=new Set(catalog.map(r=>r.id));
+  assert.equal(ids.size,catalog.length);
+  for(const id of Object.keys(bodies)) assert.ok(ids.has(id));
+  for(const [kind,size] of Object.entries({"條文":813,"碼別":166,"函釋與附件":158,"附表":34}))
+    assert.equal(catalog.filter(r=>r.kind===kind).length,size);
+  assert.equal(new Set(catalog.filter(r=>r.kind==="條文").map(r=>r.group)).size,34);
+  for(const {row,body} of index){
+    for(const href of [row.url,row.direct].filter(Boolean)) {
+      const u=new URL(href!);assert.equal(u.protocol,"https:");assert.ok(u.hostname.endsWith(".gov.tw"));
+    }
+    if(row.kind==="條文"||row.kind==="碼別") assert.ok(body.trim(),row.id);
+    if(row.kind==="函釋與附件") assert.doesNotMatch(body,/[@＠]|09\d{8}|[A-Z][12]\d{8}/);
+  }
+});
+test("law title, Chinese and Arabic article numbers point to same text",()=>{
+  for(const q of ["給付辦法 第 10 條","長期照顧服務申請及給付辦法第十條"]){
+    const hit=lookup(index,q,"條文","長期照顧服務申請及給付辦法")[0];
+    assert.equal(hit.row.no,"第10條");assert.match(hit.body,/外國人/);
+  }
+  assert.equal(lookup(index,"第12條之1","條文","老人福利法")[0].row.no,"第12-1條");
+});
+test("suffixes are significant, including distinct official letter numbers",()=>{
+  for(const code of ["BA09","BA09a","BA17d1","EI05","DA01"])
+    assert.equal(lookup(index,code.toLowerCase(),"碼別")[0].row.id,code);
+  for(const n of ["1151960325","1151960325A"]) {
+    const result=lookup(index,n,"函釋與附件");
+    assert.equal(result.length,1);assert.ok(result[0].row.no.includes(n+"號"));
+  }
+  assert.equal(lookup(index,"ＢＡ１４","碼別")[0].row.id,"BA14");
+});
+test("multi-term matches precede partial hits, missing bodies stay empty",()=>{
+  const results=lookup(index,"洗腎 接送","碼別");
+  assert.ok(results.some(x=>x.row.id==="DA01" && x.matched===2));
+  assert.equal(results[0].matched,2);
+  assert.equal(lookup(index,"","函釋與附件","",true).length,47);
+  assert.equal(lookup(indexEntries(catalog,{}),"","全部","",true).length,0);
+});
