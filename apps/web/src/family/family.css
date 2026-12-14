@@ -13,3 +13,11 @@
 .ft-note, .ft-total { white-space: pre-line; line-height: 1.85; padding: 1rem; background: #eaf5ee; border-radius: .6rem; }
 .ft-total { font-weight: 700; color: var(--kareo-color-primary); }
 @media print { .family-tools { display: none; } }
+
+.ft-limits > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; padding:.75rem 0; border-bottom:1px solid #d8e1d8; }
+.ft-limits dd { margin:0; font-weight:700; color:var(--kareo-color-primary); }
+.family-tools select { min-width:0; max-width:100%; }
+.family-tools label { min-width:0; }
+.ft-inset { padding:1rem; border:1px solid #d8e1d8; border-radius:.75rem; }
+.family-tools small a { display:inline-block; padding:.5rem .2rem; }
+@media (max-width:42rem) { .family-tools fieldset { padding:.65rem; } .ft-inset { padding:.5rem; } }

@@ -1,3 +1,6 @@
+import { Benefits } from "./Benefits";
+import { Equipment, Compare } from "./Comparisons";
+import { Advice } from "./Advice";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { KAREOCAR_URL } from "../externalServices";
@@ -22,6 +25,9 @@ const topics: Record<CareNeed, string> = {
 const money = (n: number) => n.toLocaleString("zh-TW") + " 元";
 
 export function FamilyTools({ needs = [], located = false }: { needs?: readonly CareNeed[]; located?: boolean }) {
+  const [scenario, setScenario] = useState("");
+  const [comparison, setComparison] = useState("");
+  const [generation, reset] = useState(0);
   const [rows, setRows] = useState<Record<string, Quote>>({});
   const [discount, setDiscount] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
@@ -43,6 +49,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
     aids.length && "購買或租借前要先申請嗎？評估、運送和安裝如何收費？",
     ...entries.map(([name, row]) => name + "：" + (subtotal(row) === null ? "待確認單價或次數" : row.unit + " 元 × " + row.count + " 次／月")),
     entries.length && total,
+    scenario, comparison && "替代方案（請勿合計）：" + comparison,
     transport && "接送是否包含上下樓、輪椅及陪同者？回程要另外預約嗎？",
     "下一步：確認可開始日期、每月自付金額與應備文件。",
   ].filter(Boolean).join("\n");
@@ -95,13 +102,15 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
           <FormalAssessmentReminder compact />
         </>}
       </details>
+      <Benefits key={"benefits"+generation} onNote={setScenario} />
+      <Compare key={"compare"+generation} onNote={setComparison} />
       <details open={needs.includes("ASSISTIVE_DEVICE")}>
         <summary>哪些輔具值得先問？</summary>
         <p>選擇生活中遇到的困難。品項供討論，請在購買前確認評估、補助與租借條件。</p>
-        {guides.map(([name, aid, question]) =>
+        {guides.map(([name, aid, question], index) =>
           <div key={name} className="ft-guide">
             <label><input type="checkbox" checked={picked.includes(name)} onChange={() => toggle(name)} />{name}</label>
-            {picked.includes(name) && <p><strong>{aid}</strong><br />{question}</p>}
+            {picked.includes(name) && <><p><strong>{aid}</strong><br />{question}</p><Equipment index={index} /></>}
           </div>
         )}
         <Link to={resource}>{resource === "/resources" ? "查詢輔具店與資源中心" : "查看初評推薦的輔具店"}</Link>
@@ -114,17 +123,18 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
         {!!gaps.length && <p>洽詢時請先說明{gaps.join("、")}的空檔，確認居服、喘息或替代人力能否配合。若已聘外籍看護，也請確認休假期間的安排。</p>}
       </details>
       <details>
-        <summary>整理給家人與個管師的清單</summary>
+        <summary>家庭照顧建議書與討論清單</summary>
         <div className="ft-note">{note}</div>
         <div className="button-row">
           <button type="button" className="button secondary" onClick={copy}>複製討論清單</button>
           <Link className="button secondary" to="/resources">找服務單位</Link>
         </div>
         <span role="status">{copied === note ? "已複製" : copied === "manual" ? "請選取上方文字手動複製。" : ""}</span>
+        <Advice key={note} note={note} gaps={!!gaps.length} needs={[...needs, ...(aids.length ? ["ASSISTIVE_DEVICE" as const] : []), ...(transport ? ["TRANSPORTATION" as const] : []), ...(entries.some(([name]) => name !== "交通接送") ? ["HOME_CARE" as const] : [])]} />
       </details>
       {transport && <p><a href={KAREOCAR_URL} target="_blank" rel="noopener noreferrer">到 Kareocar 查詢接送（開啟新分頁）</a></p>}
-      {(entries.length > 0 || picked.length > 0) && <button type="button" className="button secondary"
-        onClick={() => { setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>}
+      {<button type="button" className="button secondary"
+        onClick={() => { reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>}
     </section>
   );
 }
