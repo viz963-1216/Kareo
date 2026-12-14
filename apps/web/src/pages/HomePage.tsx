@@ -1,3 +1,4 @@
+import { FamilyTools } from "../family/FamilyTools";
 import { Link } from "react-router-dom";
 import { KAREOCAR_URL } from "../externalServices";
 import { demoEntryUrl, localAnalysisMode } from "../demo";
@@ -13,6 +14,8 @@ export function HomePage() {
         <p className="supporting-text">免費｜不需登入｜兩步簡短填答</p>
         {localAnalysisMode && <p className="field-hint">回答與選填住址只保留在本分頁，重新整理即清除。</p>}
       </section>
+
+      <FamilyTools />
 
       <section className="home-process" aria-labelledby="process-heading">
         <h2 id="process-heading">完成後，知道可以怎麼做</h2>
