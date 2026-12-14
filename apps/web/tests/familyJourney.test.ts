@@ -39,3 +39,11 @@ test("all seven-step combinations restore without including personal data",()=>{
   }
   for(const code of ["K1-101111","K1-1111112","K1-0000000x","K2-0000000"]) assert.equal(restore(code),null);
 });
+
+test("city-qualified queries keep only the requested city and national sources",()=>{
+  for (const [q,excluded] of [["台北 輔具","NEW_TAIPEI"],["新北市 接送","TAIPEI"]]) {
+    const {records}=search(q,day);
+    assert.ok(records.length);
+    assert.ok(records.every(r=>r.record.jurisdiction!==excluded));
+  }
+});

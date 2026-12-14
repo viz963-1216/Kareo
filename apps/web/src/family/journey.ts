@@ -34,10 +34,17 @@ export function search(input: string, day: string) {
   }).filter(r => r.score).sort((a,b) => b.score - a.score);
   const groups = concepts.filter(group => group.some(w => q.includes(w)));
   const terms = q.split(/[\s，,。+、？?]+/).filter(w => w.length >= 2);
-  const records = published.records.filter(r => r.effectiveFrom <= day && (!r.effectiveTo || String(r.effectiveTo) >= day))
+  const taipei = q.includes("臺北");
+  const newTaipei = q.includes("新北");
+  const records = published.records.filter(r => taipei === newTaipei || r.jurisdiction === "TAIWAN" ||
+    r.jurisdiction === (taipei ? "TAIPEI" : "NEW_TAIPEI")).filter(r => r.effectiveFrom <= day && (!r.effectiveTo || String(r.effectiveTo) >= day))
     .map(record => {
       const doc = clean(record.title + " " + record.summary);
-      const score = terms.filter(w => doc.includes(w)).length + groups.filter(group => group.some(w => doc.includes(w))).length;
+      const termHits = terms.filter(w => doc.includes(w) && !/^(臺北|新北)市?$/.test(w)).length;
+      const conceptHits = groups.filter(group => group.some(w => doc.includes(w))).length;
+      const cityOnly = /^(臺北|新北)市?$/.test(q);
+      const localMatch = taipei !== newTaipei && record.jurisdiction !== "TAIWAN" && termHits + conceptHits > 0;
+      const score = termHits + conceptHits + (localMatch ? 1 : 0) + (cityOnly && doc.includes(q) ? 1 : 0);
       return { record, score };
     }).filter(r => r.score > 0).sort((a,b) => b.score-a.score);
   return {matches, records};

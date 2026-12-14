@@ -44,12 +44,13 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
   const plan = schedule(week,month);
   const counts = plan?.counts ?? {};
   const active = {...rows};
+  if (!plan) for (const names of Object.values(week)) for (const name of names) delete active[name];
   for (const [name,count] of Object.entries(counts)) active[name] = {unit:rows[name]?.unit ?? "", count:String(count)};
   const entries = Object.entries(active);
   function sync(next:Week, target:string) {
-    const nextPlan = schedule(next,target);
+    const upcoming = new Set(Object.values(next).flat());
     const updated = {...rows};
-    for (const name of Object.keys(counts)) if (!nextPlan?.counts[name]) delete updated[name];
+    for (const name of Object.values(week).flat()) if (!upcoming.has(name)) delete updated[name];
     setRows(updated); setWeek(next); setMonth(target); setDiscount(""); setCopied("");
   }
   function reveal(el: HTMLDetailsElement | null) {
@@ -122,10 +123,11 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
       </details>
       <details ref={costs}>
         <summary>每月要花多少錢？</summary>
+        {!plan && !!Object.keys(week).length && <p role="alert">週表尚未選好月份，以下合計暫不含週表項目。</p>}
         {!!Object.keys(counts).length && <p>週表項目已帶入 {month} 的次數，取代同名手填次數。移除最後一格會刪除該項報價。其他項目仍可手填。</p>}
         <p>勾選服務，填入業者的折抵前單價及當月實際安排次數。接送按報價的單程或來回計次。</p>
         <div className="ft-grid">{services.map(name =>
-          <label key={name}><input type="checkbox" checked={!!active[name]} disabled={!!counts[name]}
+          <label key={name}><input type="checkbox" checked={!!active[name]} disabled={!!counts[name] || (!plan && Object.values(week).flat().includes(name))}
             onChange={() => change(name, rows[name] ? undefined : { unit: "", count: "1" })} />{name}</label>
         )}</div>
         {entries.map(([name, row]) => {
