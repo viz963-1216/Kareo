@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import { Lookup, WeekPlanner, Progress } from "./Journey.tsx";
+import { steps, progressCode, schedule, services, type Week } from "./journey.ts";
 import { Benefits } from "./Benefits";
 import { Equipment, Compare } from "./Comparisons";
 import { Advice } from "./Advice";
@@ -9,7 +12,6 @@ import type { CareNeed } from "../types/api";
 import { budget, subtotal, type Quote } from "./budget";
 import "./family.css";
 
-const services = ["協助沐浴", "備餐", "家務協助", "陪同就醫", "交通接送", "喘息照顧"];
 const guides = [
   ["洗澡時站不久", "沐浴椅、浴室扶手", "浴室門寬和地面高低差會影響哪些款式？能否安排到宅評估？"],
   ["夜間如廁不便", "便盆椅、馬桶增高器", "床邊空間能否容納椅子？起身時需要怎樣的支撐？"],
@@ -32,14 +34,37 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
   const [discount, setDiscount] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [copied, setCopied] = useState("");
-  const entries = Object.entries(rows);
-  const bill = budget(Object.values(rows), discount);
+  const day = new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Taipei"}).format(new Date());
+  const [week, setWeek] = useState<Week>({});
+  const [month, setMonth] = useState(day.slice(0,7));
+  const [paint, select] = useState(services[0]);
+  const [done, setDone] = useState(steps.map(()=>false));
+  const planner = useRef<HTMLDetailsElement>(null);
+  const costs = useRef<HTMLDetailsElement>(null);
+  const plan = schedule(week,month);
+  const counts = plan?.counts ?? {};
+  const active = {...rows};
+  for (const [name,count] of Object.entries(counts)) active[name] = {unit:rows[name]?.unit ?? "", count:String(count)};
+  const entries = Object.entries(active);
+  function sync(next:Week, target:string) {
+    const nextPlan = schedule(next,target);
+    const updated = {...rows};
+    for (const name of Object.keys(counts)) if (!nextPlan?.counts[name]) delete updated[name];
+    setRows(updated); setWeek(next); setMonth(target); setDiscount(""); setCopied("");
+  }
+  function reveal(el: HTMLDetailsElement | null) {
+    if (!el) return;
+    el.open = true;
+    el.querySelector("summary")?.focus();
+    el.scrollIntoView({block:"start"});
+  }
+  const bill = budget(Object.values(active), discount);
   const total = "error" in bill ? bill.error :
     "每月合計 " + money(bill.gross) + (bill.net === null ? "（折抵待確認）" :
       "，折抵 " + money(Number(discount)) + "，預估自付 " + money(bill.net));
   const aids = guides.filter(([name]) => picked.includes(name));
-  const gaps = shifts.filter(name => picked.includes(name));
-  const transport = !!rows["交通接送"] || needs.includes("TRANSPORTATION") || picked.includes("家門口有階梯") || picked.includes("出門需要協助");
+  const gaps = [...shifts.filter(name => picked.includes(name)), ...(plan?.gaps ?? [])];
+  const transport = !!active["交通接送"] || needs.includes("TRANSPORTATION") || picked.includes("家門口有階梯") || picked.includes("出門需要協助");
   const resource = located && needs.includes("ASSISTIVE_DEVICE") ? "/recommendations/ASSISTIVE_DEVICE" : "/resources";
   const actions = new Set(needs);
   if (aids.length) actions.add("ASSISTIVE_DEVICE");
@@ -47,6 +72,8 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
   if (gaps.length || entries.some(([name]) => name !== "交通接送")) actions.add("HOME_CARE");
   const note = [
     "Kareo 家庭討論清單｜初步預估，請向 1966 或照管中心確認服務與補助。",
+    plan?.lines.length ? month + " 每週安排：" + plan.lines.join("；") : "",
+    done.some(Boolean) && "家庭自記進度 " + progressCode(done) + "，已勾選：" + steps.filter((_,i)=>done[i]).map(([name])=>name).join("、"),
     needs.length && "初評建議討論：" + needs.map(n => topics[n]).join("、"),
     gaps.length && "缺人照顧：" + gaps.join("、") + "。哪些時段可安排居服或喘息？有臨時替代人力嗎？",
     ...aids.map(([name, aid, question]) => name + "｜想了解" + aid + "。" + question),
@@ -79,11 +106,26 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
     <section className="panel family-tools" aria-labelledby="family-title">
       <h2 id="family-title">家庭照顧工具箱</h2>
       <p>選一項開始，最後可複製清單。資料只留在本頁，離開前請先複製。</p>
-      <details>
+      <Lookup key={"lookup"+generation} day={day} onPlan={name => {select(name);reveal(planner.current);}} />
+      <Progress key={"progress"+generation} done={done} change={setDone} />
+      <details ref={planner}>
+        <summary>安排每週照顧與接送</summary>
+        <WeekPlanner week={week} paint={paint} select={select} month={month}
+          setMonth={m=>sync(week,m)} change={w=>sync(w,month)} />
+        {!plan && <p role="alert">請選擇有效月份（1900 至 2099 年），才可換算次數。</p>}
+        {plan && !!plan.lines.length && <div className="ft-note" role="status">
+          <strong>{month} 月安排</strong>
+          {Object.entries(counts).map(([name,n])=><div key={name}>{name} · {n}{name==="交通接送"?" 趟":" 次"}</div>)}
+          {!!plan.gaps.length && <p>缺人時段 · {plan.gaps.join("、")}。可先詢問家人或洽詢居服及喘息。</p>}
+          {!!Object.keys(counts).length && <button type="button" className="button secondary" onClick={()=>reveal(costs.current)}>填單價估月費</button>}
+        </div>}
+      </details>
+      <details ref={costs}>
         <summary>每月要花多少錢？</summary>
+        {!!Object.keys(counts).length && <p>週表項目已帶入 {month} 的次數，取代同名手填次數。移除最後一格會刪除該項報價。其他項目仍可手填。</p>}
         <p>勾選服務，填入業者的折抵前單價及當月實際安排次數。接送按報價的單程或來回計次。</p>
         <div className="ft-grid">{services.map(name =>
-          <label key={name}><input type="checkbox" checked={!!rows[name]}
+          <label key={name}><input type="checkbox" checked={!!active[name]} disabled={!!counts[name]}
             onChange={() => change(name, rows[name] ? undefined : { unit: "", count: "1" })} />{name}</label>
         )}</div>
         {entries.map(([name, row]) => {
@@ -92,7 +134,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
             <legend>{name} · {amount === null ? "待填" : money(amount)}</legend>
             <label>每次單價（元）<input inputMode="numeric" value={row.unit}
               onChange={e => change(name, { ...row, unit: e.target.value })} /></label>
-            <label>每月次數<input inputMode="numeric" value={row.count}
+            <label>每月次數<input inputMode="numeric" value={row.count} readOnly={!!counts[name]}
               onChange={e => change(name, { ...row, count: e.target.value })} /></label>
           </fieldset>;
         })}
@@ -138,7 +180,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
       </details>
       {transport && <p><a href={KAREOCAR_URL} target="_blank" rel="noopener noreferrer">到 Kareocar 查詢接送（開啟新分頁）</a></p>}
       <button type="button" className="button secondary"
-        onClick={() => { reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>
+        onClick={() => { setWeek({}); setDone(steps.map(()=>false)); select(services[0]); setMonth(day.slice(0,7)); reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>
     </section>
   );
 }
