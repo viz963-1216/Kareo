@@ -117,7 +117,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
         <summary>整理給家人與個管師的清單</summary>
         <div className="ft-note">{note}</div>
         <div className="button-row">
-          <button type="button" className="button primary" onClick={copy}>複製討論清單</button>
+          <button type="button" className="button secondary" onClick={copy}>複製討論清單</button>
           <Link className="button secondary" to="/resources">找服務單位</Link>
         </div>
         <span role="status">{copied === note ? "已複製" : copied === "manual" ? "請選取上方文字手動複製。" : ""}</span>

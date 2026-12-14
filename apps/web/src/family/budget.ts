@@ -11,7 +11,7 @@ export function budget(rows: Quote[], discount: string) {
   let gross = 0;
   for (const row of rows) {
     const amount = subtotal(row);
-    if (amount === null) return { error: "請填完整每筆單價（0 至 9,999,999 元）和每月次數（1 至 999 次），限整數。" } as const;
+    if (amount === null) return { error: "請填完整每筆單價（最多七位非負整數）和每月次數（1 至 999 次），限整數。" } as const;
     gross += amount;
   }
   if (!discount.trim()) return { gross, net: null } as const;
