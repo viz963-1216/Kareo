@@ -46,7 +46,23 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         check(Math.abs(innerWidth-${width})<=2,"viewport "+innerWidth);
         click("button","清空工具箱");
         check(!document.querySelector(".ft-events li")&&!find(".ft-note","新增交通需求"),"reset");
-        parent.document.body.dataset.outcome="KAREO_SMOKE_PASS";
+        click("summary","長照法規、服務碼別");
+        const inspect=()=>{
+          try {
+            check(document.querySelector(".lr-item"),"legal index load");
+            click(".lr-shortcuts button","給付辦法 第10條");
+            check(find(".lr-item h3","長期照顧服務申請及給付辦法 第10條"),"article lookup");
+            click(".lr-shortcuts button","BA13");
+            check(find(".lr-item h3","BA13 · 陪同外出"),"code lookup");
+            check(!find(".lr-item summary","查閱附表摘錄"),"draft text exposed");
+            check(document.documentElement.scrollWidth<=innerWidth+1,"law overflow");
+            parent.document.body.dataset.outcome="KAREO_SMOKE_PASS";
+          } catch(error) {parent.document.body.dataset.outcome="KAREO_ERROR "+error.message;}
+        };
+        const observer=new MutationObserver(()=>{
+          if(document.querySelector(".lr-item")){observer.disconnect();inspect();}
+        });
+        observer.observe(document.getElementById("app"),{childList:true,subtree:true});
       } catch(error) {parent.document.body.dataset.outcome="KAREO_ERROR "+error.message;}
     `,loader:"tsx",resolveDir:fileURLToPath(new URL("..",import.meta.url))},
       jsx:"automatic",bundle:true,platform:"browser",outfile:join(dir,"app.js"),
@@ -55,7 +71,7 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
     // Chrome enforces a minimum outer window width. The frame supplies the actual CSS viewport.
     await writeFile(page, `<!doctype html><meta charset="utf-8"><iframe width="${width}" height="900" srcdoc='<link rel="stylesheet" href="app.css"><div id="app"></div><script src="app.js"></script>'></iframe>`);
     const html=execFileSync("google-chrome",["--headless","--no-first-run","--disable-background-networking",
-      "--user-data-dir="+join(dir,"profile"),"--window-size=1440,1000","--dump-dom",pathToFileURL(page).href],
+      "--user-data-dir="+join(dir,"profile"),"--window-size=1440,1000","--virtual-time-budget=5000","--dump-dom",pathToFileURL(page).href],
       {encoding:"utf8",timeout:25000,maxBuffer:2000000});
     assert.ok(html.includes("KAREO_SMOKE_PASS"),html.slice(0,500));
   } finally {await rm(dir,{recursive:true,force:true,maxRetries:3});}

@@ -4,17 +4,17 @@ export interface Entry {
 }
 export const types = ["全部","條文","碼別","函釋與附件","附表","已發布資訊"];
 const synonyms = [
-  ["長照法","長期照顧服務法"],["洗腎","透析","血液透析"],["外看","外籍看護","外籍家庭看護","家庭看護工作"],
+  ["長照法","長期照顧服務法"],["洗腎","透析","血液透析"],["外看","外籍看護","外籍家庭看護","家庭看護工作","家庭看護"],
   ["洗澡","沐浴"],["備餐","餐食照顧"],["喘息","替手"],["陪診","陪同就醫"],
   ["陪同外出","外出陪同"],["長照車","交通接送","接送服務","接送","透析接送"],["輪椅","輪椅車"],
   ["身障","身心障礙"],["居服","居家照顧"],["自付","部分負擔"],["長照","長期照顧"],
 ];
 export const normalize = (v:string) => v.normalize("NFKC").toUpperCase().replace(/台/g,"臺").replace(/\s/g,"");
-export function indexEntries(entries:Entry[],texts:Record<string,string>) {
+export function indexEntries(entries:Entry[],texts:Record<string,string>, topics:Record<string,string>={}) {
   return entries.map((row,ordinal)=>{
     const heading = [row.no,row.title,row.group,row.chapter || ""].map(normalize).join(" ");
     const body = texts[row.id] || "";
-    return { row, ordinal, heading, body, text: heading + " " + normalize(body) };
+    return { row, ordinal, heading, body, text: heading + " " + (topics[row.id]||"").toUpperCase() + " " + normalize(body) };
   });
 }
 export function lookup(index:ReturnType<typeof indexEntries>, q:string, kind="全部", group="", fullOnly=false) {

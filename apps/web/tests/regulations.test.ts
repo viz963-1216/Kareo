@@ -43,3 +43,11 @@ test("multi-term matches precede partial hits, missing bodies stay empty",()=>{
   assert.equal(lookup(index,"","函釋與附件","",true).length,47);
   assert.equal(lookup(indexEntries(catalog,{}),"","全部","",true).length,0);
 });
+
+import topics from "../src/regulations/topics.json" with {type:"json"};
+test("public search links to relevant official articles without displaying draft transcriptions",()=>{
+  const publicRows=indexEntries(catalog,{},topics);
+  const hits=lookup(publicRows,"洗腎 接送","碼別");
+  assert.ok(hits.some(h=>h.row.id==="DA01" && !h.body && h.matched===2));
+  assert.equal(lookup(publicRows,"外籍看護","條文","長期照顧服務申請及給付辦法")[0].row.no,"第10條");
+});

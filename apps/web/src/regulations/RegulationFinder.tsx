@@ -8,8 +8,8 @@ export const revision = "TW-LTC-20261214-r1";
 // No unpublished material may be used by assessment or benefit calculation.
 // Official bibliographic records link out. Unreviewed transcriptions stay in local development.
 async function readIndex() {
-  const [{default:catalog},{default:kb}] = await Promise.all([
-    import("./catalog.json"),import("../../../../data/public-preview/published-knowledge.json"),
+  const [{default:catalog},{default:kb},{default:topics}] = await Promise.all([
+    import("./catalog.json"),import("../../../../data/public-preview/published-knowledge.json"),import("./topics.json"),
   ]);
   const texts:Record<string,string> = {};
   if(import.meta.env.DEV) Object.assign(texts,(await import("./bodies.json")).default);
@@ -21,7 +21,7 @@ async function readIndex() {
     texts[r.id]=r.summary;
     published.push({id:r.id,title:r.title,group,no:"",date:r.effectiveFrom,kind:"已發布資訊",url:r.source.url,chapter:r.source.title});
   }
-  return indexEntries([...published,...catalog],texts);
+  return indexEntries([...published,...catalog],texts,topics);
 }
 
 function Results({ index, initial }: { index:Index; initial:string }) {
@@ -63,7 +63,7 @@ function Results({ index, initial }: { index:Index; initial:string }) {
         <small>{r.kind} · {r.kind==="條文"?r.chapter:r.group}{total>1 && " · 符合 "+matched+"/"+total+" 詞"}</small>
         <h3>{r.no && r.kind!=="條文" ? r.no+" · ":""}{r.title}{r.kind==="條文" && " "+r.no}</h3>
         {r.date && <small>{r.kind==="函釋與附件"?"索引日期":r.kind==="已發布資訊"?"生效日":"法規異動日"} {r.date}</small>}
-        {r.notice && <p>{r.notice}</p>}
+        {r.notice && <details><summary>分階段施行或日期說明</summary><p>{r.notice}</p></details>}
         {body && <details><summary>{r.kind==="條文"?"閱讀條文":r.kind==="碼別"?"查閱附表摘錄":r.kind==="已發布資訊"?"閱讀制度說明":"檢視函文節錄"}</summary><p className="lr-body">{body}</p></details>}
         {!body && <p>書目索引 · 需開啟來源查閱內文</p>}
         <div className="lr-actions">
@@ -88,7 +88,7 @@ export function RegulationFinder({ initial="" }: { initial?:string }) {
   return <details className="lr" onToggle={e=>{if(e.currentTarget.open){setSeed(initial);void open();}}}>
     <summary>長照法規、服務碼別與函釋查詢</summary>
     <p>中央法規與附表、民國 107–115 年函釋及附件索引，另含雙北已發布制度資訊。多個關鍵字以空格分開，優先列出同時符合的資料。</p>
-    <p>查詢留在本頁。函釋可能只適用特定案件，法規異動日不一定是施行日，請對照原文及適用日期。</p>
+    <p>可用名稱、主題、條號或文號查詢。僅有索引的項目請點官方連結閱讀。函釋可能只適用特定案件，法規異動日不一定是施行日，請對照原文及適用日期。</p>
     {import.meta.env.DEV && <p className="notice">內部校閱版 · 條文轉錄、附表和函文節錄待審，可能有缺漏，不可作為核定依據。</p>}
     {loading && <p role="status">載入法規索引中…</p>}
     {error && <p role="alert">載入失敗。<button type="button" onClick={open}>重新載入</button></p>}
