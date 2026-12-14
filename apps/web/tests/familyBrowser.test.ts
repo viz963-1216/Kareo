@@ -46,16 +46,17 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         check(Math.abs(innerWidth-${width})<=2,"viewport "+innerWidth);
         click("button","清空工具箱");
         check(!document.querySelector(".ft-events li")&&!find(".ft-note","新增交通需求"),"reset");
-        document.body.textContent="KAREO_SMOKE_PASS";
-      } catch(error) {document.body.textContent="KAREO_ERROR "+error.message;}
+        parent.document.body.dataset.outcome="KAREO_SMOKE_PASS";
+      } catch(error) {parent.document.body.dataset.outcome="KAREO_ERROR "+error.message;}
     `,loader:"tsx",resolveDir:fileURLToPath(new URL("..",import.meta.url))},
       jsx:"automatic",bundle:true,platform:"browser",outfile:join(dir,"app.js"),
       define:{"import.meta.env":"{}","process.env.NODE_ENV":'"production"'}});
     const page=join(dir,"index.html");
-    await writeFile(page,'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="app.css"><div id="app"></div><script src="app.js"></script>');
+    // Chrome enforces a minimum outer window width. The frame supplies the actual CSS viewport.
+    await writeFile(page, `<!doctype html><meta charset="utf-8"><iframe width="${width}" height="900" srcdoc='<link rel="stylesheet" href="app.css"><div id="app"></div><script src="app.js"></script>'></iframe>`);
     const html=execFileSync("google-chrome",["--headless","--no-first-run","--disable-background-networking",
-      "--user-data-dir="+join(dir,"profile"),"--window-size="+width+",900","--dump-dom",pathToFileURL(page).href],
+      "--user-data-dir="+join(dir,"profile"),"--window-size=1440,1000","--dump-dom",pathToFileURL(page).href],
       {encoding:"utf8",timeout:25000,maxBuffer:2000000});
-    assert.ok(html.includes("KAREO_SMOKE_PASS"),html.slice(-500));
+    assert.ok(html.includes("KAREO_SMOKE_PASS"),html.slice(0,500));
   } finally {await rm(dir,{recursive:true,force:true,maxRetries:3});}
 });

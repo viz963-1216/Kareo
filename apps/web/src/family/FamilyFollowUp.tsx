@@ -55,7 +55,7 @@ export function FamilyFollowUp({ week,month,today,onNote }:{
     </details>
     <details>
       <summary>照顧者近況 · {stress.length} 項需要討論</summary>
-      <p>最近有哪些事情讓你感到吃力？這是自我檢視，不是臨床量表，不計算風險分數。</p>
+      <p>這段時間有哪些事情讓你感到吃力？以下只供自我檢視，不計算臨床風險分數。</p>
       {checklist(strains,stress,setStress)}
       {!!stress.length && <p>可向 <a href="tel:1966">1966</a> 詢問家庭照顧者支持資源或喘息服務。<Link to="/resources">查詢服務單位</Link></p>}
     </details>
