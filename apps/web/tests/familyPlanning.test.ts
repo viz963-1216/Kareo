@@ -12,7 +12,7 @@ test("published limits and rates for Taipei", () => {
 test("New Taipei zones and effective date", () => {
   assert.equal(remote.length,6);
   assert.equal(limits({...choice,area:"1"}, day)[1].cap,1840);
-  assert.equal(limits({...choice,area:"2"}, day)[1].rate,21);
+  remote.forEach((_,i) => assert.equal(limits({...choice,area:String(i+2)}, day)[1].rate,21));
   assert.equal(limits(choice,"2026-06-30")[4].cap,null);
   assert.equal(limits({...choice,level:"8"},day)[2].cap,48510);
 });

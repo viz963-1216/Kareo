@@ -9,6 +9,15 @@ const examples = [
   ["海夫｜S-55 斜坡板", 4980, "https://hef.com.tw/product/38714/"],
 ] as const;
 
+// Local silhouettes keep third-party product requests off the assessment page.
+const diagrams = [
+  <><path d="M24 46h47M30 46l-6 31M65 46l6 31M31 46V18h32v28"/><rect x="27" y="14" width="40" height="16" rx="5" fill="#badfcf"/><path d="M21 78h7m40 0h7"/></>,
+  <><path d="M20 76V32h55v44M20 48h55M29 31V16h37v15M32 48l4 17h23l5-17"/><rect x="26" y="12" width="42" height="12" rx="4" fill="#badfcf"/><path d="M16 77h8m47 0h8"/></>,
+  <><path d="M14 76h66M24 76V30l46-15v14m-13 6 13-6 12 6M24 55l19-30"/><path d="M57 37l-3 16q14 14 27 0l-1-16" fill="#badfcf"/><circle cx="20" cy="81" r="4"/><circle cx="75" cy="81" r="4"/></>,
+  <><circle cx="35" cy="58" r="22" fill="#badfcf"/><circle cx="35" cy="58" r="4"/><circle cx="72" cy="74" r="6"/><path d="M12 14h12l8 34h31l9 19h14M28 32h29v15M35 58l35 10"/></>,
+  <><path d="M9 74h24V57h22V39h29V22"/><path d="M8 64l54-47h22L29 65Z" fill="#badfcf"/><path d="M24 54h11m1-10h11m1-10h11m1-10h10"/></>,
+];
+
 export function Equipment({ index }: { index: number }) {
   const [name, amount, url] = examples[index];
   const [buy, setBuy] = useState("");
@@ -16,6 +25,7 @@ export function Equipment({ index }: { index: number }) {
   const [months, setMonths] = useState("1");
   const cost = monthly([rent, buy]) !== null && /^[1-9]\d{0,2}$/.test(months) ? Number(rent) * Number(months) : null;
   return <div className="ft-inset">
+    <svg aria-hidden="true" width="88" height="88" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{display:"block",color:"var(--kareo-color-primary)"}}>{diagrams[index]}</svg>
     <strong>{name}</strong>
     <p>參考{index === 3 ? "月租" : "售價"} {amount.toLocaleString("zh-TW")} 元 · 2026/12 查閱，依業者最新報價為準。</p>
     <a href={url} target="_blank" rel="noreferrer">{index === 3 ? "租金來源" : "實物圖片與售價"} ↗</a>

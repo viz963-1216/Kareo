@@ -41,6 +41,10 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
   const gaps = shifts.filter(name => picked.includes(name));
   const transport = !!rows["交通接送"] || needs.includes("TRANSPORTATION") || picked.includes("家門口有階梯") || picked.includes("出門需要協助");
   const resource = located && needs.includes("ASSISTIVE_DEVICE") ? "/recommendations/ASSISTIVE_DEVICE" : "/resources";
+  const actions = new Set(needs);
+  if (aids.length) actions.add("ASSISTIVE_DEVICE");
+  if (transport) actions.add("TRANSPORTATION");
+  if (gaps.length || entries.some(([name]) => name !== "交通接送")) actions.add("HOME_CARE");
   const note = [
     "Kareo 家庭討論清單｜初步預估，請向 1966 或照管中心確認服務與補助。",
     needs.length && "初評建議討論：" + needs.map(n => topics[n]).join("、"),
@@ -130,11 +134,11 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
           <Link className="button secondary" to="/resources">找服務單位</Link>
         </div>
         <span role="status">{copied === note ? "已複製" : copied === "manual" ? "請選取上方文字手動複製。" : ""}</span>
-        <Advice key={note} note={note} gaps={!!gaps.length} needs={[...needs, ...(aids.length ? ["ASSISTIVE_DEVICE" as const] : []), ...(transport ? ["TRANSPORTATION" as const] : []), ...(entries.some(([name]) => name !== "交通接送") ? ["HOME_CARE" as const] : [])]} />
+        <Advice key={note} note={note} gaps={!!gaps.length} needs={[...actions]} />
       </details>
       {transport && <p><a href={KAREOCAR_URL} target="_blank" rel="noopener noreferrer">到 Kareocar 查詢接送（開啟新分頁）</a></p>}
-      {<button type="button" className="button secondary"
-        onClick={() => { reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>}
+      <button type="button" className="button secondary"
+        onClick={() => { reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>
     </section>
   );
 }

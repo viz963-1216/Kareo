@@ -1,14 +1,15 @@
 import published from "../../../../data/public-preview/published-knowledge.json" with { type: "json" };
 import { subtotal, type Quote } from "./budget.ts";
 
+export const homeCap = published.records.find(r => r.ruleData?.type === "BENEFIT_AMOUNTS")?.ruleData?.assistiveDevice3Years?.GROUP_2.homeModificationCap;
 export const version = published.version;
 const rule = (type: string) => published.records.find(r => r.ruleData?.type === type);
 const amounts = rule("BENEFIT_AMOUNTS");
 const rates = rule("COPAY_RATES");
 const zones = rule("TRANSPORT_ZONE");
 export const references = [amounts, rates, zones];
-export const remote = Object.keys(zones?.ruleData?.zones?.新北市.overrides ?? {});
-export const areas = ["臺北市", "新北市（下列六區以外）", "新北市（" + remote.join("、") + "）"];
+export const remote = Object.keys(zones?.ruleData?.zones?.新北市?.overrides ?? {});
+export const areas = ["臺北市", "新北市（下列六區以外）", ...remote.map(name => "新北市" + name)];
 export const kinds = ["照顧及專業服務／月", "交通接送／月", "喘息服務／年", "輔具及居家無障礙第一組／三年", "輔具及居家無障礙第二組／三年"];
 export type Settings = { level: string; category: string; area: string; worker: string };
 export const blank: Settings = { level: "", category: "", area: "", worker: "" };
@@ -23,8 +24,8 @@ export function limits(s: Settings, today: string) {
   const a = amounts?.ruleData;
   const b = rates?.ruleData?.rates;
   const z = zones?.ruleData?.zones;
-  if (!a || !b || !z || !/^[2-8]$/.test(s.level)) return [];
-  const zone = [z.臺北市.default, z.新北市.default, Object.values(z.新北市.overrides)[0]][Number(s.area)];
+  if (!a || !b || !z?.臺北市 || !z.新北市 || !/^[2-8]$/.test(s.level)) return [];
+  const zone = [z.臺北市.default, z.新北市.default, ...Object.values(z.新北市.overrides)][Number(s.area)];
   const group = a.assistiveDevice3Years?.GROUP_2;
   const caps = [
     s.worker === "none" ? lookup(a.careAndProfessionalMonthly, s.level) : undefined,
