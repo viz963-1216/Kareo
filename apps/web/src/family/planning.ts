@@ -19,7 +19,7 @@ function lookup(table: unknown, key: string) {
   return (table as Record<string, unknown>)[key];
 }
 
-export function limits(s: Settings, today: string) {
+export function limits(s: Settings, today: string, confirmed = "") {
   if (references.some(r => !r || r.effectiveFrom > today || (r.effectiveTo && String(r.effectiveTo) < today))) return [];
   const a = amounts?.ruleData;
   const b = rates?.ruleData?.rates;
@@ -27,8 +27,11 @@ export function limits(s: Settings, today: string) {
   if (!a || !b || !z?.臺北市 || !z.新北市 || !/^[2-8]$/.test(s.level)) return [];
   const zone = [z.臺北市.default, z.新北市.default, ...Object.values(z.新北市.overrides)][Number(s.area)];
   const group = a.assistiveDevice3Years?.GROUP_2;
+  const full = lookup(a.careAndProfessionalMonthly, s.level);
+  const special = s.worker === "yes" && /^\d{1,7}$/.test(confirmed) && typeof full === "number" &&
+    Number(confirmed) <= full ? Number(confirmed) : undefined;
   const caps = [
-    s.worker === "none" ? lookup(a.careAndProfessionalMonthly, s.level) : undefined,
+    s.worker === "none" ? full : special,
     s.area && zone ? lookup(a.transportationMonthlyByZone, String(zone)) : undefined,
     lookup(a.respiteYearly, s.level), a.assistiveDevice3Years?.GROUP_1,
     group && today >= group.effectiveFrom ? group.amount : undefined,

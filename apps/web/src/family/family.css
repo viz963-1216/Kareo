@@ -45,3 +45,8 @@
   .jr-week strong { text-align:center; }
   .jr-lookup { padding:.65rem; }
 }
+
+.family-tools .ft-events { max-height:16rem; overflow:auto; border:1px solid #d8e1d8; padding:1rem 1rem 1rem 3rem; border-radius:.6rem; }
+.family-tools ul.ft-note { padding-left:2rem; }
+.family-tools .jr-step input[type="checkbox"] { flex-shrink:0; }
+.family-tools input[type="date"] { min-width:0; max-width:100%; }

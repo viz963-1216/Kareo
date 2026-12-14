@@ -1,3 +1,4 @@
+import { FamilyFollowUp } from "./FamilyFollowUp";
 import { useRef } from "react";
 import { Lookup, WeekPlanner, Progress } from "./Journey.tsx";
 import { steps, progressCode, schedule, services, type Week } from "./journey.ts";
@@ -27,6 +28,7 @@ const topics: Record<CareNeed, string> = {
 const money = (n: number) => n.toLocaleString("zh-TW") + " 元";
 
 export function FamilyTools({ needs = [], located = false }: { needs?: readonly CareNeed[]; located?: boolean }) {
+  const [followUp,setFollowUp] = useState("");
   const [scenario, setScenario] = useState("");
   const [comparison, setComparison] = useState("");
   const [generation, reset] = useState(0);
@@ -81,7 +83,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
     aids.length && "購買或租借前要先申請嗎？評估、運送和安裝如何收費？",
     ...entries.map(([name, row]) => name + "：" + (subtotal(row) === null ? "待確認單價或次數" : row.unit + " 元 × " + row.count + " 次／月")),
     entries.length && total,
-    scenario, comparison && "替代方案（請勿合計）：" + comparison,
+    followUp, scenario, comparison && "替代方案（請勿合計）：" + comparison,
     transport && "接送是否包含上下樓、輪椅及陪同者？回程要另外預約嗎？",
     "下一步：確認可開始日期、每月自付金額與應備文件。",
   ].filter(Boolean).join("\n");
@@ -170,6 +172,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
         )}</div>
         {!!gaps.length && <p>洽詢時請先說明{gaps.join("、")}的空檔，確認居服、喘息或替代人力能否配合。若已聘外籍看護，也請確認休假期間的安排。</p>}
       </details>
+      <FamilyFollowUp key={generation} week={week} month={month} today={day} onNote={setFollowUp} />
       <details>
         <summary>家庭照顧建議書與討論清單</summary>
         <div className="ft-note">{note}</div>
@@ -182,7 +185,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
       </details>
       {transport && <p><a href={KAREOCAR_URL} target="_blank" rel="noopener noreferrer">到 Kareocar 查詢接送（開啟新分頁）</a></p>}
       <button type="button" className="button secondary"
-        onClick={() => { setWeek({}); setDone(steps.map(()=>false)); select(services[0]); setMonth(day.slice(0,7)); reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>
+        onClick={() => { setFollowUp(""); setWeek({}); setDone(steps.map(()=>false)); select(services[0]); setMonth(day.slice(0,7)); reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>
     </section>
   );
 }

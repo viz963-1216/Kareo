@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { build } from "esbuild";
+
+// Use a private temporary profile and synthetic data. No external pages are opened.
+for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:process.env.GITHUB_ACTIONS !== "true" || process.platform!=="linux"}, async()=>{
+  const dir=await mkdtemp(join(tmpdir(),"family-smoke-"));
+  try {
+    await build({stdin:{contents:`
+      import {createRoot} from "react-dom/client";
+      import {flushSync} from "react-dom";
+      import {MemoryRouter} from "react-router-dom";
+      import "./src/styles.css";
+      import {FamilyTools} from "./src/family/FamilyTools";
+      function check(ok,reason){if(!ok) throw new Error(reason);}
+      const find=(selector,t)=>[...document.querySelectorAll(selector)].find(x=>x.textContent.includes(t));
+      const click=(selector,t)=>flushSync(()=>find(selector,t).click());
+      try {
+        const root=createRoot(document.getElementById("app"));
+        flushSync(()=>root.render(<MemoryRouter><main className="content"><FamilyTools/></main></MemoryRouter>));
+        click("button","洗腎接送");
+        check(find("h3","DA01"),"search");
+        click("button","安排交通接送");
+        const slot=document.querySelector(".jr-week button");
+        flushSync(()=>slot.click());
+        check(slot.getAttribute("aria-pressed")==="true","week");
+        click("button","填單價估月費");
+        check(find("legend","交通接送"),"costs");
+        click("summary","家人怎麼分工");
+        click("summary","照顧者近況");
+        click("label","工作和照顧");
+        click("summary","每月服務回顧");
+        click("label","新增交通需求");
+        click("label","把分工");
+        click("summary","家庭照顧建議書");
+        check(find(".ft-note","新增交通需求"),"opt-in");
+        click("summary","家庭行事曆");
+        click("button","加入行事曆");
+        check(document.querySelectorAll(".ft-events li").length>=5,"calendar");
+        check(document.documentElement.scrollWidth<=innerWidth+1,"overflow "+document.documentElement.scrollWidth+"/"+innerWidth);
+        check(Math.abs(innerWidth-${width})<=2,"viewport "+innerWidth);
+        click("button","清空工具箱");
+        check(!document.querySelector(".ft-events li")&&!find(".ft-note","新增交通需求"),"reset");
+        document.body.textContent="KAREO_SMOKE_PASS";
+      } catch(error) {document.body.textContent="KAREO_ERROR "+error.message;}
+    `,loader:"tsx",resolveDir:fileURLToPath(new URL("..",import.meta.url))},
+      jsx:"automatic",bundle:true,platform:"browser",outfile:join(dir,"app.js"),
+      define:{"import.meta.env":"{}","process.env.NODE_ENV":'"production"'}});
+    const page=join(dir,"index.html");
+    await writeFile(page,'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="app.css"><div id="app"></div><script src="app.js"></script>');
+    const html=execFileSync("google-chrome",["--headless","--no-first-run","--disable-background-networking",
+      "--user-data-dir="+join(dir,"profile"),"--window-size="+width+",900","--dump-dom",pathToFileURL(page).href],
+      {encoding:"utf8",timeout:25000,maxBuffer:2000000});
+    assert.ok(html.includes("KAREO_SMOKE_PASS"),html.slice(-500));
+  } finally {await rm(dir,{recursive:true,force:true,maxRetries:3});}
+});
