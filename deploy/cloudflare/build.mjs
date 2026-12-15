@@ -5,7 +5,7 @@ import {fileURLToPath} from "node:url";
 process.chdir(fileURLToPath(new URL("../../",import.meta.url)));
 const run = (cmd,args,env=process.env) => execFileSync(cmd,args,{stdio:"inherit",env});
 run(process.execPath,["deploy/cloudflare/sources.mjs"]);
-run(process.execPath,["--test","deploy/cloudflare/router.test.mjs","deploy/cloudflare/watch.test.mjs"]);
+run(process.execPath,["--test","deploy/cloudflare/router.test.mjs","deploy/cloudflare/watch.test.mjs","deploy/cloudflare/private-router.test.mjs"]);
 run("npm",["ci","--prefix","apps/api"]);
 run("npm",["run","typecheck","--prefix","apps/api"]);
 const env = {...process.env};
@@ -21,6 +21,7 @@ Object.assign(env,{
   BRANCH:process.env.WORKERS_CI_BRANCH || "cloudflare-preview",
 });
 run(process.execPath,["scripts/build-site.mjs"],env);
+run(process.execPath,["deploy/cloudflare/private-check.mjs"],env);
 await copyFile("deploy/cloudflare/_headers","dist/_headers");
 const marker=JSON.parse(await readFile("dist/kareo-version.json","utf8"));
 marker.commitSource="Cloudflare Git checkout";
