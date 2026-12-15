@@ -6,4 +6,14 @@ import { handler as status } from "../../apps/api/src/functions/knowledgeStatus.
 import { handler as transport } from "../../apps/api/src/functions/externalServiceTransportation.ts";
 import { publicRouter } from "./router.mjs";
 
-export default { fetch: publicRouter({ providers, detail, records, status, transport }) };
+import sources from "./watch-sources.json";
+import { check,slot } from "./watch.mjs";
+
+export default {
+  async scheduled(event,env) {
+    const source=sources[slot(event.scheduledTime)];
+    if(!source) return;
+    if(await check(source,env.LAW_WATCH,event.scheduledTime)==="FAILED")
+      throw Error("Official source unavailable. Check LAW_WATCH report.");
+  },
+  fetch: publicRouter({ providers, detail, records, status, transport }) };

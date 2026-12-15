@@ -4,7 +4,8 @@ import {fileURLToPath} from "node:url";
 
 process.chdir(fileURLToPath(new URL("../../",import.meta.url)));
 const run = (cmd,args,env=process.env) => execFileSync(cmd,args,{stdio:"inherit",env});
-run(process.execPath,["--test","deploy/cloudflare/router.test.mjs"]);
+run(process.execPath,["deploy/cloudflare/sources.mjs"]);
+run(process.execPath,["--test","deploy/cloudflare/router.test.mjs","deploy/cloudflare/watch.test.mjs"]);
 run("npm",["ci","--prefix","apps/api"]);
 run("npm",["run","typecheck","--prefix","apps/api"]);
 const env = {...process.env};

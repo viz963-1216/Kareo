@@ -23,5 +23,15 @@
   },
   "build": {
     "command": "node deploy/cloudflare/build.mjs"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "LAW_WATCH"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "* 16-19 * * *"
+    ]
   }
 }

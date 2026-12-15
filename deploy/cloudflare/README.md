@@ -1,6 +1,6 @@
 # Kareo Cloudflare public preview
 
-Submission Version CF-002-r2
+Submission Version CF-001-r2
 
 This parallel target uses the public-resources build and the five public GET handlers. The existing Netlify release, private session deletion journal, consent, leads, assessment writes and admin APIs remain separate. No R2 migration is needed for these public reads. Do not retire the Netlify deletion path or change DNS as part of this preview.
 
@@ -10,5 +10,12 @@ This parallel target uses the public-resources build and the five public GET han
 - Cloudflare Workers Builds project kareo, repo root, explicit reviewed branch, no extra build command, deploy command `npx wrangler@4 deploy`. Disable other branch builds. Keep production on release via Netlify. Never use a preview with privileged credentials for unreviewed branch builds.
 - Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY only as encrypted runtime secrets for the approved Kareo environment, never as build variables. Database routes cannot function without these. Keep request logging disabled. Enable no additional domain or paid plan.
 - Verify /, a direct reload of /info, /kareo-version.json commit and /kareo-public-version.json scope. Check provider list, detail, knowledge records/status and the external transportation link against the existing service. Verify no-store on API responses, JSON 404 on private routes and no personal submissions. Check CPU and error metrics under normal traffic before promotion.
-- Rollback by disabling the preview worker or reverting to a verified deployment. Do not switch traffic without staging review and a tested release. Use feat/kareo-cloudflare-integrated (PR #149) for preview verification. It contains both #146 and #148. Do not deploy either source branch separately. Pause automatic builds again after deploying the checked revision.
-- Confirm the family toolbox is visible on the homepage. On /info, expand the regulation finder, check BA13 and the regional directory, then verify published knowledge still loads from Supabase.
+- Rollback by disabling the preview worker or reverting to a verified deployment. Do not switch traffic without staging review and a tested release. Integrate the family tools PR through staging separately.
+
+## Daily official-source watch (#147)
+
+Wrangler builds a private registry from the catalog, annex URLs, letter references, municipal directory and two #88 diagnostic URLs. Cron * 16-19 * * * UTC assigns each unique URL one slot starting at midnight in Taipei. 191 slots currently finish around 03:10. Empty slots do no I/O. The Worker never accepts URLs from clients. No personal information or API credentials are sent to the monitored sites.
+
+In the Cloudflare dashboard open the LAW_WATCH KV binding. Filter report/YYYY-MM-DD/ for the Taipei date, check the number of distinct reports against the build count and investigate missing or FAILED entries (including timeouts, redirects and encoding issues). Reports expire after 30 days. latest/ stores the last valid baseline or change. version/ stores metadata and article text for parsed laws, with byte counts and hashes for documents. review/ contains NEEDS_REVIEW entries identified by source and transition, with article differences where available. Compare URLs, dates and attachments with the official text, then use the existing human review and publishing process. A KV entry never publishes a record or changes an eligibility estimate. The first successful check sets a baseline, without proving the completeness of the public snapshot. HTML changes may include page layout updates. This separate monitor does not replace the 18-source knowledge pipeline or its audit records.
+
+To stop, remove only the watch cron from Wrangler and redeploy. Do not delete KV on rollback. Run node --test deploy/cloudflare/*.test.mjs from the repository root. Never include watch-sources.json in dist.

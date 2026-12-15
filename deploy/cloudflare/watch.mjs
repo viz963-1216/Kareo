@@ -1,0 +1,93 @@
+const utf8=new TextEncoder();
+const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",typeof value==="string"?utf8.encode(value):value)),b=>b.toString(16).padStart(2,"0")).join("");
+export function slot(ms){
+  const t=new Date(ms);
+  return (t.getUTCHours()-16)*60+t.getUTCMinutes();
+}
+function textOf(html){
+  return html.replace(/<!--[\s\S]*?-->/g," ").replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi," ")
+    .replace(/<(?:br|\/p|\/div|\/li|\/tr|\/td|\/a)\b[^>]*>/gi,"\n").replace(/<[^>]+>/g,"")
+    .replace(/&nbsp;|&#160;|\u00a0/g," ").replace(/[ \t\r]+/g," ").replace(/ *\n(?: *\n)* */g,"\n").trim();
+}
+export function articleMap(text){
+  const matches=[...text.matchAll(/(?:^|\n)第 *(\d+(?:-\d+)?) *條 *(?=\n|$)/g)];
+  const articles={};
+  for(const [i,m] of matches.entries()){
+    if(Object.hasOwn(articles,m[1])) throw Error("AMBIGUOUS_ARTICLE");
+    articles[m[1]]=text.slice(m.index+m[0].length,matches[i+1]?.index).trim();
+  }
+  if(!articles["1"] || Object.values(articles).some(v=>!v)) throw Error("INCOMPLETE_LAW");
+  return articles;
+}
+export function changes(before,after){
+  const a=before??{},b=after??{};
+  return {added:Object.keys(b).filter(k=>!(k in a)),removed:Object.keys(a).filter(k=>!(k in b)),
+    revised:Object.keys(b).filter(k=>k in a && a[k]!==b[k])};
+}
+const maxBytes=16*1024*1024;
+async function download(source,get){
+  const res=await get(source.url,{redirect:"manual",signal:AbortSignal.timeout(22000),headers:{Accept:"text/html, application/pdf, */*"}});
+  if(res.status!==200 || !res.body) throw Error("HTTP_"+res.status);
+  if(Number(res.headers.get("content-length"))>maxBytes) throw Error("SIZE_LIMIT");
+  let length=0;
+  const chunks=[];
+  for await(const chunk of res.body){
+    length+=chunk.length;
+    if(length>maxBytes) throw Error("SIZE_LIMIT");
+    chunks.push(chunk);
+  }
+  if(length<128) throw Error("SHORT_BODY");
+  const bytes=new Uint8Array(length);
+  let offset=0;
+  for(const part of chunks){bytes.set(part,offset);offset+=part.length;}
+  const ct=res.headers.get("content-type")||"";
+  const pdf=new TextDecoder().decode(bytes.slice(0,5))==="%PDF-";
+  if((/\.pdf(?:$|\?)/i.test(source.url)||ct.includes("application/pdf"))&&!pdf) throw Error("INVALID_PDF");
+  const raw=await hash(bytes);
+  if(pdf || (bytes[0]===80 && bytes[1]===75) || (bytes[0]===208 && bytes[1]===207)){
+    if(source.law) throw Error("INVALID_LAW");
+    return {raw,digest:raw,length};
+  }
+  const html=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+  const text=textOf(html);
+  if(!/<(?:html|body)\b/i.test(html)||text.length<90||/access denied|just a moment|request rejected|驗證您是真人|查無此法規/i.test(text)) throw Error("INVALID_PAGE");
+  const links=[...html.matchAll(/\bhref=["']([^"']+)["']/gi)].map(m=>m[1]).filter(x=>/download|upload|fileid|\.pdf/i.test(x)).sort();
+  if(!source.law) return {raw,length,digest:await hash(text+"\n"+links.join("\n"))};
+  if(!text.replace(/\s/g,"").includes(source.law.title.replace(/\s/g,""))) throw Error("LAW_MISMATCH");
+  const articles=articleMap(text);
+  const metadata=text.split(/\n第 *1 *條\s*\n/)[0].split("\n").filter(v=>/公布|修正|施行|生效|民國|發布|自.*年/.test(v)).join("\n").slice(-2400);
+  const digest=await hash(JSON.stringify([metadata,articles,links]));
+  return {raw,length,digest,articles,metadata};
+}
+export async function check(source,kv,ms,get=fetch){
+  const id=await hash(source.url);
+  const checkedAt=new Date(ms).toISOString();
+  const day=new Date(ms+28800000).toISOString().slice(0,10);
+  const report="report/"+day+"/"+id;
+  const base={checkedAt,url:source.url,ids:source.ids,numbers:source.numbers,law:source.law};
+  const save=(key,value,opts)=>kv.put(key,JSON.stringify(value),opts);
+  const previous=await kv.get("latest/"+id,"json");
+  if(previous && previous.checkedAt>checkedAt) return "STALE";
+  let current;
+  try {current=await download(source,get);}
+  catch(error){
+    const reason=/^[A-Z_0-9]+$/.test(error.message)?error.message:"FETCH_FAILED";
+    await save(report,{...base,status:"FAILED",reason,previous:previous?.digest},{expirationTtl:2592000});
+    return "FAILED";
+  }
+  const {articles,...summary}=current;
+  const status=!previous?"BASELINE":previous.digest===current.digest?"UNCHANGED":"NEEDS_REVIEW";
+  if(status!=="UNCHANGED"){
+    const snapshot={...base,...current};
+    const version=await hash([id,previous?.version??"initial",current.digest].join(":"));
+    if(previous){
+      const diff=changes(previous.articles,articles);
+      await save("review/"+id+"/"+version,{...base,...summary,status,version,previous:previous.version,diff,
+        metadataChanged:previous.metadata!==current.metadata});
+    }
+    await save("version/"+id+"/"+version,{...snapshot,version});
+    await save("latest/"+id,{...snapshot,version});
+  }
+  await save(report,{...base,...summary,status},{expirationTtl:2592000});
+  return status;
+}
