@@ -51,3 +51,29 @@ test("public search links to relevant official articles without displaying draft
   assert.ok(hits.some(h=>h.row.id==="DA01" && !h.body && h.matched===2));
   assert.equal(lookup(publicRows,"外籍看護","條文","長期照顧服務申請及給付辦法")[0].row.no,"第10條");
 });
+
+import local from "../src/regulations/local.json" with {type:"json"};
+import letters from "../src/regulations/letters.json" with {type:"json"};
+import { addLetters } from "../src/regulations/indexing.ts";
+const combined=[...local,...addLetters(catalog,letters)];
+const publicIndex=indexEntries(combined,{},topics);
+test("regional directory covers 22 jurisdictions and uses official sources",()=>{
+  assert.equal(new Set(local.map(r=>r.group)).size,22);
+  assert.equal(new Set(local.map(r=>r.url)).size,32);
+  assert.equal(new Set(combined.map(r=>r.id)).size,1221);
+  for(const r of publicIndex) for(const url of [r.row.url,r.row.direct]) if(url)
+    assert.match(url,/^https:\/\/[\w.-]+\.gov\.(tw|taipei)\//);
+  assert.ok(lookup(publicIndex,"台北 輔具","地方規定與服務","臺北市").some(h=>h.matched===2));
+  assert.equal(lookup(publicIndex,"DA01","地方規定與服務","新北市").length,1);
+});
+test("supplemental references match original document numbers without publishing text",()=>{
+  assert.equal(lookup(publicIndex,"","函釋與附件").length,176);
+  for(const ref of letters.refs) {
+    const h=publicIndex.find(x=>x.row.id===ref.id)!;
+    assert.equal(h.row.no,ref.no);
+    assert.equal(h.row.direct,ref.direct);
+    assert.equal(h.body,"");
+    assert.equal(addLetters([{...h.row,no:"其他文號",direct:undefined}],letters).at(-1)?.direct,undefined);
+  }
+  assert.ok(lookup(publicIndex,"FA23","函釋與附件","115 年").some(h=>h.row.no.includes("1151962636") && h.row.direct));
+});

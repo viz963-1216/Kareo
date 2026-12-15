@@ -1,10 +1,10 @@
 export interface Entry {
   id:string; kind:string; title:string; no:string; group:string; date:string; url:string;
-  chapter?:string; notice?:string; direct?:string;
+  chapter?:string; notice?:string; direct?:string; topic?:string;
 }
-export const types = ["全部","條文","碼別","函釋與附件","附表","已發布資訊"];
+export const types = ["全部","條文","碼別","函釋與附件","附表","地方規定與服務","已發布資訊"];
 const synonyms = [
-  ["長照法","長期照顧服務法"],["洗腎","透析","血液透析"],["外看","外籍看護","外籍家庭看護","家庭看護工作","家庭看護"],
+  ["輔具","輔助器具"],["長照法","長期照顧服務法"],["洗腎","透析","血液透析"],["外看","外籍看護","外籍家庭看護","家庭看護工作","家庭看護"],
   ["洗澡","沐浴"],["備餐","餐食照顧"],["喘息","替手"],["陪診","陪同就醫"],
   ["陪同外出","外出陪同"],["長照車","交通接送","接送服務","接送","透析接送"],["輪椅","輪椅車"],
   ["身障","身心障礙"],["居服","居家照顧"],["自付","部分負擔"],["長照","長期照顧"],
@@ -12,7 +12,7 @@ const synonyms = [
 export const normalize = (v:string) => v.normalize("NFKC").toUpperCase().replace(/台/g,"臺").replace(/\s/g,"");
 export function indexEntries(entries:Entry[],texts:Record<string,string>, topics:Record<string,string>={}) {
   return entries.map((row,ordinal)=>{
-    const heading = [row.no,row.title,row.group,row.chapter || ""].map(normalize).join(" ");
+    const heading = [row.no,row.title,row.group,row.chapter || "",row.topic || ""].map(normalize).join(" ");
     const body = texts[row.id] || "";
     return { row, ordinal, heading, body, text: heading + " " + (topics[row.id]||"").toUpperCase() + " " + normalize(body) };
   });
@@ -51,4 +51,14 @@ export function lookup(index:ReturnType<typeof indexEntries>, q:string, kind="�
     hits.push({...item,matched,total:keys.length,score});
   }
   return hits.sort((a,b)=>b.matched-a.matched || b.score-a.score || a.ordinal-b.ordinal);
+}
+
+type Reference = {id:string;no:string;direct:string;topic:string};
+export function addLetters(rows:Entry[], letters:{extra:Entry[];refs:Reference[]}):Entry[] {
+  const refs=new Map(letters.refs.map(ref=>[ref.id,ref]));
+  return [...letters.extra,...rows.map(row=>{
+    const ref=refs.get(row.id);
+    return ref && row.kind==="函釋與附件" && ref.no===row.no
+      ? {...row, direct:ref.direct,topic:ref.topic} : row;
+  })];
 }
