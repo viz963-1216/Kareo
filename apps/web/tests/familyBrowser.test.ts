@@ -56,6 +56,12 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
             check(find(".lr-item h3","BA13 · 陪同外出"),"code lookup");
             check(!find(".lr-item summary","查閱附表摘錄"),"draft text exposed");
             check(document.documentElement.scrollWidth<=innerWidth+1,"law overflow");
+            click(".lr-shortcuts button","依縣市查地方規定與服務");
+            check(document.querySelectorAll(".lr-fields select:last-of-type")[1].options.length===23,"county choices");
+            check(document.documentElement.scrollWidth<=innerWidth+1,"county overflow");
+            click(".lr-shortcuts button","依年度查函釋");
+            check(document.querySelector('.lr-item a[href*="ltc.tainan.gov.tw/upload/"]'),"letter PDF");
+            check(document.documentElement.scrollWidth<=innerWidth+1,"letter overflow");
             parent.document.body.dataset.outcome="KAREO_SMOKE_PASS";
           } catch(error) {parent.document.body.dataset.outcome="KAREO_ERROR "+error.message;}
         };

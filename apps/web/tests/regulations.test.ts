@@ -68,6 +68,8 @@ test("regional directory covers 22 jurisdictions and uses official sources",()=>
 });
 test("supplemental references match original document numbers without publishing text",()=>{
   assert.equal(lookup(publicIndex,"","函釋與附件").length,176);
+  assert.equal(lookup(publicIndex,"","函釋與附件").filter(h=>h.row.direct).length,78);
+  assert.equal(new Set(letters.refs.map(r=>r.id)).size,45);
   for(const ref of letters.refs) {
     const h=publicIndex.find(x=>x.row.id===ref.id)!;
     assert.equal(h.row.no,ref.no);
