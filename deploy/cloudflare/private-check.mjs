@@ -31,9 +31,9 @@ try {
   assert.equal((await j.record("TEST","USER_DELETED","2026-01-02T00:00:00Z")).requestedAt,at);
   assert.equal((await j.readAll()).length,1);
   for(const [path,name,method] of [...endpoints,["/api/v1/session","session","DELETE"]]){
-    const req=new Request("https://offline.test"+path.replace(/:\\w+/g,"TEST"),{method,body:method==="POST"?"{":null});
+    const req=new Request("https://offline.test"+path.replace(/:\w+/g,"TEST"),{method,body:method==="POST"?"{":null});
     const res=await worker.fetch(req,env);
-    assert.ok(res.status>=400 && res.status<=599,name);
+    assert.ok(res.status>=400 && res.status<=599 && res.status!==404 && res.status!==405,name);
     assert.equal((await res.json()).success,false,name);
     assert.equal(res.headers.get("cache-control"),"no-store");
   }
