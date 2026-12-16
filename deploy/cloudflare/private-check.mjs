@@ -38,6 +38,24 @@ try {
   assert.equal((await migrateJournal(legacy,j,{apply:true})).verified,true);
   assert.equal((await migrateJournal(legacy,j)).pending,0);
   await assert.rejects(migrateJournal({...legacy,readAll:async()=>[{...(await legacy.readAll())[0],requestedAt:"2026-01-02T00:00:00Z"}]},j,{apply:true}),/CONFLICT/);
+  if(process.env.KAREO_LOCAL_R2==="1"){
+    const {Miniflare}=createRequire(import.meta.url)("miniflare");
+    const mf=new Miniflare({modules:true,script:"export default {fetch(){return new Response(null,{status:404})}}",
+      r2Buckets:["DELETION_JOURNAL"],r2Persist:false,host:"127.0.0.1"});
+    try {
+      const bucket=await mf.getR2Bucket("DELETION_JOURNAL");
+      const r2=journal({...env,DELETION_JOURNAL:bucket});
+      await assert.rejects(r2.readAll(),/UNINITIALIZED/);
+      await bucket.put("manifest",JSON.stringify({schemaVersion:1,projectRef}));
+      assert.equal((await migrateJournal(j,r2)).pending,2);
+      assert.equal((await r2.readAll()).length,0);
+      assert.equal((await migrateJournal(j,r2,{apply:true})).verified,true);
+      assert.equal((await r2.readAll()).length,2);
+      assert.equal((await r2.record("TEST","USER_DELETED","2026-01-02T00:00:00Z")).requestedAt,at);
+      assert.equal((await migrateJournal(j,r2)).pending,0);
+      console.log("Miniflare R2 verified: manifest, dry run, migration, conditional write and reconciliation");
+    }finally{await mf.dispose();}
+  }
   for(const [path,name,method] of [...endpoints,["/api/v1/session","session","DELETE"]]){
     const req=new Request("https://offline.test"+path.replace(/:\w+/g,"TEST"),{method,body:method==="POST"?"{":null});
     const res=await worker.fetch(req,env);

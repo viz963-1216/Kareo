@@ -31,7 +31,7 @@ export function registry(){
   for(const [id,slug] of [["BRANCH","care-branch"],["LTCTS","ltcts"]])
     add("https://www.careyou.ntpc.gov.tw/w/agecare/"+slug,{id:"SRC-NTPC-CAREYOU-"+id});
   const rows=[...sources.values()].sort((a,b)=>a.url<b.url?-1:1);
-  if(rows.length>300 || rows.filter(r=>r.law).length<34) throw Error("Check daily schedule capacity");
+  if(rows.length>290 || rows.filter(r=>r.law).length<34) throw Error("Check daily schedule capacity");
   return rows;
 }
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){

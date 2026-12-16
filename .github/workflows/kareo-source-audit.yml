@@ -6,6 +6,10 @@ on:
       - 'deploy/cloudflare/check-sources.mjs'
       - 'deploy/cloudflare/sources.mjs'
       - 'deploy/cloudflare/verify-preview.mjs'
+      - 'deploy/cloudflare/watch*.mjs'
+      - 'deploy/cloudflare/private*.mjs'
+      - 'deploy/cloudflare/review-archives.py'
+      - '.github/workflows/kareo-source-audit.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +26,9 @@ jobs:
         with:
           node-version: 22
       - run: node --test deploy/cloudflare/*.test.mjs
+      - run: node deploy/cloudflare/sources.mjs
+      - run: python3 deploy/cloudflare/review-archives.py "$RUNNER_TEMP" "$RUNNER_TEMP/review.json"
+      - run: python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d["pending"])==70 and not d["drafts"]' "$RUNNER_TEMP/review.json"
       - run: node deploy/cloudflare/check-sources.mjs
         if: github.event_name == 'workflow_dispatch'
   preview:
@@ -36,7 +43,9 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --prefix apps/api && npm ci --prefix apps/web
-      - run: node deploy/cloudflare/private-check.mjs
+      - run: npm install --prefix "$RUNNER_TEMP/emulation" --no-save --no-audit --no-fund miniflare@4
+      - run: NODE_PATH="$RUNNER_TEMP/emulation/node_modules" KAREO_LOCAL_R2=1 node deploy/cloudflare/private-check.mjs
       - run: node deploy/cloudflare/verify-preview.mjs
+        if: always() && !cancelled()
         env:
           EXPECTED: ${{ github.event.pull_request.head.sha }}

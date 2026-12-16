@@ -87,7 +87,8 @@ export async function check(source,kv,ms,get=fetch){
   const day=new Date(ms+28800000).toISOString().slice(0,10);
   const report="report/"+day+"/"+id;
   const base={checkedAt,url:source.url,ids:source.ids,numbers:source.numbers,law:source.law};
-  const save=(key,value,opts)=>kv.put(key,JSON.stringify(value),opts);
+  const save=(key,value,opts)=>kv.put(key,JSON.stringify(value),key===report?
+    {...opts,metadata:{status:value.status,reason:value.reason??null,retried:!!base.retryReason}}:opts);
   const previous=await kv.get("latest/"+id,"json");
   if(previous && previous.checkedAt>checkedAt) return "STALE";
   let current;
@@ -122,4 +123,28 @@ export async function check(source,kv,ms,get=fetch){
   }
   await save(report,{...base,...summary,status},{expirationTtl:2592000});
   return status;
+}
+
+// A missing report, a failed download and material waiting for review are separate outcomes.
+// Read only compact metadata. Never publish diffs or journal records.
+export async function summarize(sources,kv,ms){
+  const day=new Date(ms+28800000).toISOString().slice(0,10);
+  const prefix="report/"+day+"/";
+  const list=await kv.list({prefix,limit:1000});
+  if(!list.list_complete) throw Error("REPORT_LIST_TRUNCATED");
+  const entries=new Map(list.keys.map(k=>[k.name,k.metadata]));
+  const counts={BASELINE:0,UNCHANGED:0,NEEDS_REVIEW:0,FAILED:0,MISSING:0};
+  const problems=[];
+  let recovered=0;
+  for(const source of sources){
+    const record=entries.get(prefix+await hash(source.url));
+    const state=record&&Object.hasOwn(counts,record.status)?record.status:"MISSING";
+    counts[state]++;
+    if(state==="FAILED" || state==="MISSING"){
+      problems.push({id:source.ids[0],host:new URL(source.url).hostname,reason:record?.reason??state});
+    }else if(record.retried) recovered++;
+  }
+  const result={day,total:sources.length,counts,recovered,problems};
+  await kv.put("summary/"+day,JSON.stringify(result),{expirationTtl:2592000});
+  return result;
 }

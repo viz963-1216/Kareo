@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {registry} from "./sources.mjs";
-import {check,slot,articleMap} from "./watch.mjs";
+import {check,slot,articleMap,summarize} from "./watch.mjs";
 
 const sources=registry();
 const law=sources.find(s=>s.law?.code==="L0070059");
@@ -90,4 +90,23 @@ test("retry transient failure once, reject HTML posing as archive",async()=>{
   assert.equal(await check(src,kv,start+2,async()=>{calls++;return new Response(null,{status:403})}),"FAILED");
   assert.equal(calls,3);
   assert.equal(kv.rows("latest").length,1);
+});
+
+test("daily reconciliation distinguishes failed, missing, recovered and previous registry entries",async()=>{
+  const keys=new Map(),values=new Map();
+  const kv={get:async()=>null,put:async(name,v,opts)=>{
+    values.set(name,JSON.parse(v));
+    if(opts?.metadata) keys.set(name,{name,metadata:opts.metadata});
+  },list:async({prefix})=>({list_complete:true,keys:[...keys.values()].filter(k=>k.name.startsWith(prefix))})};
+  let calls=0;
+  const [first,second,third,retired]=[1,2,3,4].map(n=>({ids:["n"+n],url:"https://example.gov.tw/"+n}));
+  await check(first,kv,start,async()=>++calls===1?new Response(null,{status:503}):html({1:"a"})());
+  await check(second,kv,start,async()=>new Response(null,{status:404}));
+  await check(retired,kv,start,html({1:"b"}));
+  const report=await summarize([first,second,third],kv,start+295*60000);
+  assert.deepEqual(report.counts,{BASELINE:1,UNCHANGED:0,NEEDS_REVIEW:0,FAILED:1,MISSING:1});
+  assert.equal(report.recovered,1);
+  assert.deepEqual(report.problems.map(x=>x.id),["n2","n3"]);
+  assert.deepEqual(values.get("summary/2026-12-16"),report);
+  assert.ok(sources.length<=290);
 });
