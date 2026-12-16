@@ -31,7 +31,7 @@ const topics: Record<CareNeed, string> = {
 const money = (n: number) => n.toLocaleString("zh-TW") + " 元";
 
 export function FamilyTools({ needs = [], located = false, analysis = false, onNotes }: { onNotes?:(value:string)=>void; analysis?: boolean; needs?: readonly CareNeed[]; located?: boolean }) {
-  const {picks}=useSelection();
+  const {picks,edit}=useSelection();
   const [followUp,setFollowUp] = useState("");
   const [scenario, setScenario] = useState("");
   const [comparison, setComparison] = useState("");
@@ -99,7 +99,7 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
   const reportNotes = [
     pickedLines(picks),
     ...teamLines.map(t=>t.label+" 替班："+t.state+" "+t.detail),
-    plan?.lines.length ? month+" 每週規劃："+plan.lines.join("；") : "",
+    plan?.lines.length ? month+" 每週規劃："+plan.lines.map(line=>covered.some(label=>line.startsWith(label+" "))?line.replace("缺人照顧","已有替班"):line).join("；") : "",
     gaps.length ? "待補時段："+gaps.join("、") : "",
     ...aids.map(([task,aid])=>task+"，想詢問："+aid),
     entries.length && !("error" in bill) ? "家庭試算："+total : "",
@@ -259,7 +259,7 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
       </details>
       {transport && <p><a href={KAREOCAR_URL} target="_blank" rel="noopener noreferrer">到 Kareocar 查詢接送（開啟新分頁）</a></p>}
       <button type="button" className="button secondary"
-        onClick={() => { setTeam({}); setFollowUp(""); setWeek({}); setDone(steps.map(()=>false)); select(services[0]); setMonth(day.slice(0,7)); reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>
+        onClick={() => { Object.keys(picks).forEach(name=>edit(name)); setTeam({}); setFollowUp(""); setWeek({}); setDone(steps.map(()=>false)); select(services[0]); setMonth(day.slice(0,7)); reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>
       </div>
     </section>
   );

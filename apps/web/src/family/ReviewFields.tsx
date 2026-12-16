@@ -65,7 +65,7 @@ export function PhoneOutline({items}:{items:string[]}){
   const pick=field(row,v=>{set(v);notify("");});
   const text=callText(items,row);
   return <section><h3>準備電訪（選填）</h3><div className="care-fields">
-    {pick("change","最近改變",["照顧人力減少","近期出院","需要更多協助","服務時間改變"])}
+    {pick("change","近期改變",["照顧人力減少","近期出院","需要更多協助","服務時間改變"])}
     {pick("service","受影響服務",["居家照顧","接送","喘息","日間照顧","輔具"])}
     {pick("adjust","希望調整",["需要增加服務","新增交通需求","更換時段","調整服務人力"])}
     <label>希望回覆日期<input type="date" value={row.date||""} onChange={e=>{set({...row,date:e.target.value});notify("");}}/></label>

@@ -107,6 +107,11 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         click("summary","照顧者近況");
         click("label","工作和照顧");
         click("summary","每月服務回顧");
+        click("label","需要增加服務");
+        click("label","新增交通需求");
+        check(find(".ft-note","家屬通話準備").textContent.includes("新增交通需求"),"phone outline");
+        click("label","新增交通需求");
+        check(!find(".ft-note","家屬通話準備").textContent.includes("新增交通需求"),"removed phone request");
         click("label","新增交通需求");
         click("label","把分工");
         click("summary","家庭照顧建議書");

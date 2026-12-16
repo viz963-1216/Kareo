@@ -52,7 +52,7 @@ export function ConsentPage({ onAccept }: Props) {
   if (localAnalysisMode) return <main id="main-content" className="content start-care">
     <h1>開始免費長照評估</h1>
     <p>免登入，兩步填答就能取得照顧建議和 1966 諮詢摘要。</p>
-    <p>回答只用於本分頁初評。位置選填，可用行政區找服務，或在本機比對住址。重新整理或重新開始即可清除。</p>
+    <p>回答只用於本分頁初評，不保存至資料庫。位置選填，可用行政區找服務，或在本機比對住址。重新整理或重新開始即可清除。</p>
     <p>結果為初步預估，無法核定資格、補助或提供診斷，也不會自動送件。</p>
     <Link to="/privacy">查看完整資料使用與隱私說明</Link>
     <form className="stack" onSubmit={handleSubmit} aria-busy={status === "loading"}>

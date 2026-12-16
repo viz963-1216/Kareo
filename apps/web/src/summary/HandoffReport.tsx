@@ -28,7 +28,12 @@ export function Handoff({base,needs,summary,close}:{
     ...(base.homeCare==="YES" || needs.includes("HOME_CARE")?["居家照顧","協助沐浴"]:[]),
     ...(base.transportation==="YES" || needs.includes("TRANSPORTATION")?["交通接送"]:[]),
     ...(base.assistiveDevice==="YES" || needs.includes("ASSISTIVE_DEVICE")?["輔具租借"]:[])])];
-  const conflict=!!answers.gap?.length && notes.includes("替班：");
+  const conflict=notes.split("\n").some(line=>{
+    const match=/^週([一二三四五六日])(上午|中午|下午|晚間|夜間) 替班：(已確認有人|確定缺人)/.exec(line);
+    if(!match) return false;
+    const period="六日".includes(match[1])?"週末":match[2]==="夜間"?"夜間":match[2]==="晚間"?"傍晚":match[2]==="上午"?"平日上午":"平日下午";
+    return match[3]==="確定缺人"?answers.gap?.includes("暫無空檔"):answers.gap?.includes(period);
+  });
   const detail=names.filter(n=>rows[n]).map(n=>serviceLine(n,rows[n])).join("\n");
   useLayoutEffect(()=>{
     heading.current?.focus();
