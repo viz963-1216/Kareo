@@ -53,3 +53,24 @@ test("annex bytes and document number suffixes survive",async()=>{
   assert.deepEqual(store.rows("review")[0].numbers,pdf.numbers);
   assert.equal(store.rows("latest")[0].raw.length,64);
 });
+
+test("registry excludes concatenated search result URLs",()=>{
+  for(const {url} of sources) assert.doesNotMatch(url,/rewritten(?:%20| )summary/i);
+});
+test("official redirects stay on the same HTTPS origin and stop after three hops",async()=>{
+  const src={url:"https://www.ntshb.gov.tw/a.pdf",ids:["fixture"]};
+  for(const [location,count,reason] of [["/b.pdf",2,null],["https://other.gov.tw/x",1,"REDIRECT_BLOCKED"],
+    ["http://www.ntshb.gov.tw/y",1,"REDIRECT_BLOCKED"],["/a.pdf",4,"REDIRECT_LIMIT"]]){
+    let calls=0;
+    const kv=memory();
+    const result=await check(src,kv,start,async(url,options)=>{
+      assert.equal(options.redirect,"manual");
+      calls++;
+      if(url.endsWith("/b.pdf")) return new Response("%PDF-"+ "a".repeat(200));
+      return new Response(null,{status:301,headers:{location}});
+    });
+    assert.equal(calls,count);
+    assert.equal(result,reason?"FAILED":"BASELINE");
+    assert.equal(kv.rows("report")[0].reason??null,reason);
+  }
+});

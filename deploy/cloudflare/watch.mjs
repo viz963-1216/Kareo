@@ -26,7 +26,19 @@ export function changes(before,after){
 }
 const maxBytes=16*1024*1024;
 async function download(source,get){
-  const res=await get(source.url,{redirect:"manual",signal:AbortSignal.timeout(22000),headers:{Accept:"text/html, application/pdf, */*"}});
+  const signal=AbortSignal.timeout(22000);
+  let url=new URL(source.url),res;
+  for(let hop=0;hop<=3;hop++){
+    res=await get(url.href,{redirect:"manual",signal,headers:{Accept:"text/html, application/pdf, */*"}});
+    if(![301,302,303,307,308].includes(res.status)) break;
+    const location=res.headers.get("location");
+    await res.body?.cancel();
+    if(!location || hop===3) throw Error("REDIRECT_LIMIT");
+    const next=new URL(location,url);
+    if(next.protocol!=="https:" || next.origin!==url.origin || next.username || next.password)
+      throw Error("REDIRECT_BLOCKED");
+    url=next;
+  }
   if(res.status!==200 || !res.body) throw Error("HTTP_"+res.status);
   if(Number(res.headers.get("content-length"))>maxBytes) throw Error("SIZE_LIMIT");
   let length=0;
