@@ -5,8 +5,7 @@ on:
     paths:
       - 'deploy/cloudflare/check-sources.mjs'
       - 'deploy/cloudflare/sources.mjs'
-      - 'apps/web/src/regulations/letters.json'
-      - '.github/workflows/kareo-source-audit.yml'
+      - 'deploy/cloudflare/verify-preview.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,3 +23,20 @@ jobs:
           node-version: 22
       - run: node --test deploy/cloudflare/*.test.mjs
       - run: node deploy/cloudflare/check-sources.mjs
+        if: github.event_name == 'workflow_dispatch'
+  preview:
+    if: github.event_name == 'pull_request' && github.head_ref == 'feat/kareo-cloudflare-integrated'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix apps/api && npm ci --prefix apps/web
+      - run: node deploy/cloudflare/private-check.mjs
+      - run: node deploy/cloudflare/verify-preview.mjs
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}

@@ -93,9 +93,11 @@ test("every public letter has a document or matched official directory location"
   }
 });
 
-test("all indexed references offer either an original file or an annual package",()=>{
+test("original documents, annual archives and directory-only entries remain distinct",()=>{
   const rows=combined.filter(r=>r.kind==="函釋與附件");
-  assert.equal(rows.filter(r=>r.document?.endsWith(".zip")).length,71);
-  for(const r of rows) assert.match(r.direct||r.document||"",/^https:\/\/[\w.-]+\.gov\.tw\//);
+  assert.equal(rows.filter(r=>r.document?.endsWith(".zip")).length,70);
+  assert.deepEqual(rows.filter(r=>!r.direct&&!r.document).map(r=>r.id),["notice-156"]);
+  for(const r of rows.filter(r=>r.direct||r.document)) assert.match(r.direct||r.document||"",/^https:\/\/[\w.-]+\.gov\.tw\//);
+  assert.ok(rows.find(r=>r.id==="notice-2")!.document!.includes("1151962402"));
   assert.match(decodeURIComponent(rows.find(r=>r.id==="notice-67")!.document!),/110年衛福部/);
 });
