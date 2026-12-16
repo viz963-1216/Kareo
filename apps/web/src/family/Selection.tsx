@@ -18,7 +18,7 @@ export function SelectionProvider({children}:{children:ReactNode}) {
 }
 
 export function pickedLines(picks:Picks) {
-  return Object.entries(picks).map(([name,row])=>name+"："+Object.entries(row).map(([k,v])=>k+" "+v).join("、")).join("\n");
+  return Object.entries(picks).map(([name,row])=>name+" "+Object.entries(row).filter(([,v])=>v).map(([k,v])=>k+" "+v).join("、")).join("\n");
 }
 const bath=[
   ["站立","可自己站立","需協助","無法站立"],

@@ -61,7 +61,7 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState<unknown>(null);
   const [original, setForm] = useState<AssessmentForm>(initialForm);
-  const {picks}=useSelection();
+  const {picks,edit}=useSelection();
   const chosen=localAnalysisMode ? Object.keys(picks) : [];
   const home=chosen.some(v=>v!=="交通接送");
   const trip=chosen.includes("交通接送");
@@ -80,7 +80,13 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
   const districtRef = useRef<HTMLSelectElement>(null);
   const submitting = useRef(false);
 
-  const set = (key: FormKey, value: string) => setForm((current) => ({ ...current, [key]: value }));
+  const set = (key: FormKey, value: string) => {
+    if(value!=="YES" && ((key==="homeCare" && home) || (key==="transportation" && trip))){
+      if(!confirm("服務選項與已加入的需求不同。要移除對應的工具箱需求並採用新回答嗎？")) return;
+      for(const name of chosen) if((key==="transportation")===(name==="交通接送")) edit(name);
+    }
+    setForm(current=>({...current,[key]:value}));
+  };
 
   // 「補充位置」 on the result/recommendation page returns here with the answers kept (D-13b).
   useEffect(() => {

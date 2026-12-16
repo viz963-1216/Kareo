@@ -88,7 +88,9 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
     return {label:slotName(+k),state:statusFor(r),detail:[r.main,r.first,r.backup,r.second].filter(Boolean).join("、")};
   });
   const covered=teamLines.filter(t=>t.state==="已確認有人").map(t=>t.label);
-  const gaps = [...shifts.filter(name => picked.includes(name)), ...(plan?.gaps ?? []).filter(g=>!covered.includes(g))];
+  const pending=(plan?.gaps??[]).filter(g=>!covered.includes(g));
+  const lines=plan?.lines.map(line=>covered.some(label=>line.startsWith(label+" "))?line.replace("缺人照顧","已有替班"):line)??[];
+  const gaps = [...shifts.filter(name => picked.includes(name)), ...pending];
   const transport = !!active["交通接送"] || needs.includes("TRANSPORTATION") || picked.includes("家門口有階梯") || picked.includes("出門需要協助");
   const resource = located && needs.includes("ASSISTIVE_DEVICE") ? "/recommendations/ASSISTIVE_DEVICE" : "/resources";
   const actions = new Set(needs);
@@ -99,7 +101,7 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
   const reportNotes = [
     pickedLines(picks),
     ...teamLines.map(t=>t.label+" 替班："+t.state+" "+t.detail),
-    plan?.lines.length ? month+" 每週規劃："+plan.lines.map(line=>covered.some(label=>line.startsWith(label+" "))?line.replace("缺人照顧","已有替班"):line).join("；") : "",
+    plan?.lines.length ? month+" 每週規劃："+lines.join("；") : "",
     gaps.length ? "待補時段："+gaps.join("、") : "",
     ...aids.map(([task,aid])=>task+"，想詢問："+aid),
     entries.length && !("error" in bill) ? "家庭試算："+total : "",
@@ -107,7 +109,7 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
   useLayoutEffect(()=>{ onNotes?.(reportNotes); },[onNotes,reportNotes]);
   const note = [
     "Kareo 家庭討論清單｜初步預估，請向 1966 或照管中心確認服務與補助。",
-    plan?.lines.length ? month + " 每週安排：" + plan.lines.join("；") : "",
+    plan?.lines.length ? month + " 每週安排：" + lines.join("；") : "",
     done.some(Boolean) && "家庭自記進度 " + progressCode(done) + "，已勾選：" + steps.filter((_,i)=>done[i]).map(([name])=>name).join("、"),
     needs.length && "初評建議討論：" + needs.map(n => topics[n]).join("、"),
     needs.includes("HOME_MEDICAL_NURSING") && "居家醫療與護理能提供哪些到宅服務？首次聯絡要準備哪些紀錄？",
@@ -141,7 +143,7 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
   const cards = {
     HOME_CARE: { title: "盤點照顧空檔", hint: gaps.length ? gaps.join("、") : "確認哪些時段需要人手", ref: coverage },
     ASSISTIVE_DEVICE: { title: "挑選輔具與改善環境", hint: aids.length ? aids.map(a => a[1]).join("、") : "從洗澡、如廁或移位困難開始", ref: equipment },
-    TRANSPORTATION: { title: transport ? "安排每週照顧與接送" : "安排每週照顧", hint: plan?.lines.length ? plan.lines.join("、") : "把固定需求排進一週行程", ref: planner },
+    TRANSPORTATION: { title: transport ? "安排每週照顧與接送" : "安排每週照顧", hint: plan?.lines.length ? lines.join("、") : "把固定需求排進一週行程", ref: planner },
     HOME_MEDICAL_NURSING: { title: needs.includes("HOME_MEDICAL_NURSING") ? "居家醫護與家庭討論清單" : "家庭討論清單", hint: needs.includes("HOME_MEDICAL_NURSING") ? "查看到宅服務與應備紀錄的提問" : "整理需求，帶著問題詢問 1966", ref: discussion },
     cost: { title: "每月費用試算", hint: entries.length ? total : "填入服務單價和次數，估算自付額", ref: costs },
   };
@@ -187,7 +189,7 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
         {plan && !!plan.lines.length && <div className="ft-note" role="status">
           <strong>{month} 月安排</strong>
           {Object.entries(counts).map(([name,n])=><div key={name}>{name} · {n}{name==="交通接送"?" 趟":" 次"}</div>)}
-          {!!plan.gaps.length && <p>缺人時段 · {plan.gaps.join("、")}。可先詢問家人或洽詢居服及喘息。</p>}
+          {!!pending.length && <p>缺人時段 · {pending.join("、")}。可先詢問家人或洽詢居服及喘息。</p>}
           {!!Object.keys(counts).length && <button type="button" className="button secondary" onClick={()=>reveal(costs.current)}>填單價估月費</button>}
         </div>}
       </details>

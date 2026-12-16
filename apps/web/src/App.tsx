@@ -26,7 +26,7 @@ import { SessionContext } from "./session/SessionContext";
 
 // All answers, results and contact details live only in this component's memory (never URL or
 // localStorage). The session token is kept in sessionStorage by the real API adapter (API_CONTRACT §6).
-function AppRoutes() {
+export function AppRoutes() {
   const navigate = useNavigate();
   const [sessionId, setSessionId] = useState("");
   const [hasConsent, setHasConsent] = useState(false);
