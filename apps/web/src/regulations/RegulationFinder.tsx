@@ -4,7 +4,7 @@ import { addLetters,indexEntries,lookup,types } from "./indexing";
 import "./regulations.css";
 
 type Index = ReturnType<typeof indexEntries>;
-export const revision = "TW-LTC-20261216-r4";
+export const revision = "TW-LTC-20261216-r5";
 // No unpublished material may be used by assessment or benefit calculation.
 // Official bibliographic records link out. Unreviewed transcriptions stay in local development.
 async function readIndex() {
@@ -77,6 +77,7 @@ function Results({ index, initial }: { index:Index; initial:string }) {
         {r.locator && <p>{r.locator}。若未自動定位，請在官方頁面搜尋「{r.no || (r.id==="notice-142"?"20-附件":r.id==="notice-116"?"標註修訂版":r.title)}」。</p>}
         <div className="lr-actions">
           <a target="_blank" rel="noreferrer" href={r.url}>{r.locator?"開啟官方目錄 ↗":r.url.includes("ltc.tainan.gov.tw/mode04")?"臺南市函釋專區 ↗":r.url.includes("/agecare/")?"新北市年度彙整 ↗":r.kind==="附表"||r.kind==="碼別"?"官方附件 ↗":"官方來源 ↗"}</a>
+          {r.document && <a target="_blank" rel="noreferrer" href={r.document}>{r.document.endsWith(".zip")?"下載年度原檔（ZIP）↗":"開啟官方原文（PDF）↗"}</a>}
           {r.direct && <a target="_blank" rel="noreferrer" href={r.direct}>{/\.(zip|7z)$/i.test(r.direct) ? "官方壓縮檔（"+r.direct.split(".").pop()?.toUpperCase()+"）↗" : r.direct.toLowerCase().includes(".pdf") ? "相關公文 PDF ↗" : "相關公文 ↗"}</a>}
           {r.kind==="條文" && <a target="_blank" rel="noreferrer" href={r.url.split("&flno=")[0].replace("LawSingle","LawAll")}>完整法規 ↗</a>}
         </div>

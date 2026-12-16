@@ -21,7 +21,9 @@ export function registry(){
       if(!code || !/^[A-Z]\d{7}$/.test(code)) throw Error("Invalid PCode");
       add("https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode="+code,r,{code,title:r.title,date:r.date,notice:r.notice});
     }else{
-      add(locations.find(x=>x.id===r.id&&x.title===r.title&&x.no===r.no)?.url??r.url,r);
+      const loc=locations.find(x=>x.id===r.id&&x.title===r.title&&x.no===r.no);
+      add(loc?.url??r.url,r);
+      if(loc?.document) add(loc.document,r);
       const direct=refs.find(x=>x.id===r.id&&x.no===r.no)?.direct??r.direct;
       if(direct) add(direct,r);
     }
@@ -29,7 +31,7 @@ export function registry(){
   for(const [id,slug] of [["BRANCH","care-branch"],["LTCTS","ltcts"]])
     add("https://www.careyou.ntpc.gov.tw/w/agecare/"+slug,{id:"SRC-NTPC-CAREYOU-"+id});
   const rows=[...sources.values()].sort((a,b)=>a.url<b.url?-1:1);
-  if(rows.length>240 || rows.filter(r=>r.law).length<34) throw Error("Check daily schedule capacity");
+  if(rows.length>300 || rows.filter(r=>r.law).length<34) throw Error("Check daily schedule capacity");
   return rows;
 }
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url){

@@ -2,7 +2,7 @@
 import {createHash,randomUUID} from "node:crypto";
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
-import {mkdtemp,rm} from "node:fs/promises";
+import {mkdtemp,rm,readFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
@@ -68,6 +68,11 @@ try {
         assert.equal(url.searchParams.get("token_hash"),"eq."+row.token_hash);
         return one(row);
       case "PATCH sessions": Object.assign(row,await req.json());break;
+      case "POST rpc/withdraw_consent":
+        assert.equal((await req.json()).payload.sessionId,row.id);
+        assert.ok((await j.readAll()).some(r=>r.sessionId===row.id&&r.action==="CONSENT_WITHDRAWN"));
+        row.status="DELETION_REQUESTED";
+        return Response.json({updated:true,leadsCancelled:0});
       case "POST rpc/request_session_deletion":
         assert.equal((await req.json()).payload.sessionId,row.id);
         assert.ok((await j.readAll()).some(r=>r.sessionId===row.id&&r.action==="USER_DELETED"));
@@ -81,7 +86,7 @@ try {
     const headers={"cf-connecting-ip":"192.0.2.1","content-type":"application/json"};
     if(token) headers["x-kareo-session-token"]=token;
     const res=await worker.fetch(new Request("https://offline.test/api/v1/"+path,{
-      method:token?"DELETE":"POST",headers,body:token?undefined:JSON.stringify(body)}),env);
+      method:token&&body===null?"DELETE":"POST",headers,body:body===null?undefined:JSON.stringify(body)}),env);
     assert.equal(res.headers.get("cache-control"),"no-store");
     return res.json();
   }
@@ -92,9 +97,19 @@ try {
   assert.equal(created.success,true,"synthetic session");
   const token=created.data.sessionToken;
   assert.equal(hash(token),row.token_hash);
+  const registry=JSON.parse(await readFile("contracts/legal/consent-versions.json","utf8"));
+  for(const v of registry.versions.filter(x=>x.status==="DRAFT")){
+    const {disclaimerVersion,privacyVersion,termsVersion}=v;
+    const rejected=await call("consent",{sessionId:row.id,disclaimerVersion,privacyVersion,termsVersion,accepted:true},token);
+    assert.equal(rejected.error?.code,"VALIDATION_ERROR");
+  }
   const removed=await call("session",null,token);
   assert.equal(removed.data?.status,"DELETION_REQUESTED");
   assert.equal((await call("session",null,token)).error?.code,"SESSION_INVALID");
+  const prior=await call("session",{});
+  const withdrawn=await call("consent/withdraw",{},prior.data.sessionToken);
+  assert.equal(withdrawn.data?.sessionStatus,"DELETION_REQUESTED");
+  assert.equal((await call("consent/withdraw",{},prior.data.sessionToken)).error?.code,"SESSION_INVALID");
   assert.equal(unexpected,0);
   console.log("Kareo offline checks passed: 17 denials, admin login, session creation, journal before deletion, token invalidation");
 } finally {await rm(dir,{recursive:true,force:true});}

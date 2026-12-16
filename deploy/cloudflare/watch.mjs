@@ -40,16 +40,23 @@ async function download(source,get){
     url=next;
   }
   if(res.status!==200 || !res.body) throw Error("HTTP_"+res.status);
-  if(Number(res.headers.get("content-length"))>maxBytes) throw Error("SIZE_LIMIT");
+  const limit=source.url.endsWith(".zip") ? 32*1024*1024 : maxBytes;
+  if(Number(res.headers.get("content-length"))>limit) throw Error("SIZE_LIMIT");
   let length=0;
+  const expected=Number(res.headers.get("content-length"));
+  const buffer=Number.isSafeInteger(expected)&&expected>0&&!res.headers.has("content-encoding")?new Uint8Array(expected):null;
   const chunks=[];
   for await(const chunk of res.body){
     length+=chunk.length;
-    if(length>maxBytes) throw Error("SIZE_LIMIT");
-    chunks.push(chunk);
+    if(length>limit) throw Error("SIZE_LIMIT");
+    if(buffer){
+      if(length>expected) throw Error("INVALID_LENGTH");
+      buffer.set(chunk,length-chunk.length);
+    }else chunks.push(chunk);
   }
   if(length<128) throw Error("SHORT_BODY");
-  const bytes=new Uint8Array(length);
+  if(buffer&&length!==expected) throw Error("INVALID_LENGTH");
+  const bytes=buffer??new Uint8Array(length);
   let offset=0;
   for(const part of chunks){bytes.set(part,offset);offset+=part.length;}
   const ct=res.headers.get("content-type")||"";

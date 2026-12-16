@@ -1,6 +1,6 @@
 export interface Entry {
   id:string; kind:string; title:string; no:string; group:string; date:string; url:string;
-  chapter?:string; notice?:string; direct?:string; topic?:string; locator?:string;
+  chapter?:string; notice?:string; direct?:string; topic?:string; locator?:string; document?:string;
 }
 export const types = ["全部","條文","碼別","函釋與附件","附表","地方規定與服務","已發布資訊"];
 const synonyms = [
@@ -54,7 +54,7 @@ export function lookup(index:ReturnType<typeof indexEntries>, q:string, kind="�
 }
 
 type Reference = {id:string;no:string;direct:string;topic:string};
-export function addLetters(rows:Entry[], letters:{extra:Entry[];refs:Reference[];locations?:{id:string;no:string;title:string;url:string;keyword:string;hint:string}[]}):Entry[] {
+export function addLetters(rows:Entry[], letters:{extra:Entry[];refs:Reference[];locations?:{id:string;no:string;title:string;url:string;keyword:string;hint:string;document:string}[]}):Entry[] {
   const locations=new Map(letters.locations?.map(x=>[x.id,x]));
   const refs=new Map(letters.refs.map(ref=>[ref.id,ref]));
   return [...letters.extra,...rows.map(row=>{
@@ -62,7 +62,7 @@ export function addLetters(rows:Entry[], letters:{extra:Entry[];refs:Reference[]
     const loc=locations.get(row.id);
     if(!row.direct && !ref && row.kind==="函釋與附件" && loc && loc.no===row.no && loc.title===row.title){
       const fragment=encodeURIComponent(loc.keyword).replace(/-/g,"%2D");
-      return {...row,url:loc.url+"#:~:text="+fragment,locator:loc.hint};
+      return {...row,url:loc.url+"#:~:text="+fragment,locator:loc.hint,document:loc.document};
     }
     return ref && row.kind==="函釋與附件" && ref.no===row.no
       ? {...row, direct:ref.direct,topic:ref.topic} : row;
