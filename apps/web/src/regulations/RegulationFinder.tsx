@@ -4,7 +4,7 @@ import { addLetters,indexEntries,lookup,types } from "./indexing";
 import "./regulations.css";
 
 type Index = ReturnType<typeof indexEntries>;
-export const revision = "TW-LTC-20261215-r2";
+export const revision = "TW-LTC-20261216-r3";
 // No unpublished material may be used by assessment or benefit calculation.
 // Official bibliographic records link out. Unreviewed transcriptions stay in local development.
 async function readIndex() {
@@ -76,7 +76,7 @@ function Results({ index, initial }: { index:Index; initial:string }) {
         {!body && <p>書目索引 · 需開啟來源查閱內文</p>}
         <div className="lr-actions">
           <a target="_blank" rel="noreferrer" href={r.url}>{r.url.includes("ltc.tainan.gov.tw/mode04")?"臺南市函釋專區 ↗":r.url.includes("/agecare/")?"新北市年度彙整 ↗":r.kind==="附表"||r.kind==="碼別"?"官方附件 ↗":"官方來源 ↗"}</a>
-          {r.direct && <a target="_blank" rel="noreferrer" href={r.direct}>{r.direct.includes(".pdf") ? "相關公文 PDF ↗" : "相關公文 ↗"}</a>}
+          {r.direct && <a target="_blank" rel="noreferrer" href={r.direct}>{r.direct.toLowerCase().includes(".pdf") ? "相關公文 PDF ↗" : "相關公文 ↗"}</a>}
           {r.kind==="條文" && <a target="_blank" rel="noreferrer" href={r.url.split("&flno=")[0].replace("LawSingle","LawAll")}>完整法規 ↗</a>}
         </div>
       </article>)}

@@ -60,16 +60,17 @@ const publicIndex=indexEntries(combined,{},topics);
 test("regional directory covers 22 jurisdictions and uses official sources",()=>{
   assert.equal(new Set(local.map(r=>r.group)).size,22);
   assert.equal(new Set(local.map(r=>r.url)).size,32);
-  assert.equal(new Set(combined.map(r=>r.id)).size,1221);
+  assert.equal(new Set(combined.map(r=>r.id)).size,1243);
   for(const r of publicIndex) for(const url of [r.row.url,r.row.direct]) if(url)
     assert.match(url,/^https:\/\/[\w.-]+\.gov\.(tw|taipei)\//);
   assert.ok(lookup(publicIndex,"台北 輔具","地方規定與服務","臺北市").some(h=>h.matched===2));
   assert.equal(lookup(publicIndex,"DA01","地方規定與服務","新北市").length,1);
 });
 test("supplemental references match original document numbers without publishing text",()=>{
-  assert.equal(lookup(publicIndex,"","函釋與附件").length,176);
-  assert.equal(lookup(publicIndex,"","函釋與附件").filter(h=>h.row.direct).length,78);
-  assert.equal(new Set(letters.refs.map(r=>r.id)).size,45);
+  assert.equal(lookup(publicIndex,"","函釋與附件").length,198);
+  assert.equal(lookup(publicIndex,"","函釋與附件").filter(h=>h.row.direct).length,123);
+  assert.equal(new Set(letters.refs.map(r=>r.id)).size,67);
+  assert.ok(lookup(publicIndex,"BA13","函釋與附件").some(h=>h.row.title.includes("洗腎") && h.row.direct));
   for(const ref of letters.refs) {
     const h=publicIndex.find(x=>x.row.id===ref.id)!;
     assert.equal(h.row.no,ref.no);
