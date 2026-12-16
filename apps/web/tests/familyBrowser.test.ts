@@ -38,6 +38,11 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         check(find("a","開始免費長照評估")&&!document.querySelector(".family-tools,.ft-entry"),"clean home");
         flow("/consent");
         click("button","開啟工具箱");
+        click("button","爸爸需要洗澡");
+        check(find("h3","BA07")&&!find("button","移除協助沐浴"),"search without selection");
+        click(".jr-card button","加入本次評估");
+        check(find("button","移除協助沐浴"),"selected");
+        click("button","移除協助沐浴");
         click("button","洗腎接送");
         click("button","安排交通接送");
         const saved=document.querySelector(".jr-week button");
@@ -142,7 +147,7 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
       define:{"import.meta.env":"{}","process.env.NODE_ENV":'"production"'}});
     const page=join(dir,"index.html");
     // Chrome enforces a minimum outer window width. The frame supplies the actual CSS viewport.
-    await writeFile(page, `<!doctype html><meta charset="utf-8"><iframe width="${width}" height="900" srcdoc='<link rel="stylesheet" href="app.css"><div id="app"></div><script src="app.js"></script>'></iframe>`);
+    await writeFile(page, `<!doctype html><meta charset="utf-8"><iframe width="${width}" height="844" srcdoc='<link rel="stylesheet" href="app.css"><div id="app"></div><script src="app.js"></script>'></iframe>`);
     const html=execFileSync("google-chrome",["--headless","--no-first-run","--disable-background-networking",
       "--user-data-dir="+join(dir,"profile"),"--window-size=1440,1000","--virtual-time-budget=5000","--dump-dom",pathToFileURL(page).href],
       {encoding:"utf8",timeout:25000,maxBuffer:2000000});

@@ -60,3 +60,27 @@
 .ft-quick button:hover { border-color:var(--kareo-color-primary); }
 .ft-quick button:focus-visible { outline:3px solid var(--kareo-color-focus); outline-offset:2px; }
 @media print { .ft-entry, .ft-quick, .family-tools button[aria-controls="ft-content"] { display:none; } }
+
+.start-bar { display:grid; gap:.35rem; background:white; padding:.7rem; }
+.start-care :focus { scroll-margin-block:2rem 11rem; }
+.care-drawer { box-sizing:border-box; width:min(44rem,100%); height:100dvh; max-height:100%; max-width:100%; border:0; margin:0 0 0 auto; padding:0 1rem 2rem; color:inherit; overflow-wrap:anywhere; }
+.care-drawer::backdrop { background:#102d3899; }
+.care-head { position:sticky; top:0; z-index:4; background:white; padding:.6rem 0; }
+.care-drawer :focus { scroll-margin-top:5rem; }
+.care-drawer .family-tools { margin:0; padding:.5rem; border:0; }
+.care-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr)); gap:.65rem; margin-block:1rem; }
+.care-fields label,.care-fields select,.care-fields input { min-width:0; width:100%; max-width:100%; box-sizing:border-box; }
+.care-fields select { min-height:44px; }
+.care-group { border-bottom:2px solid #abd4cc; padding:.6rem 0; margin-top:1.5rem; }
+@media screen and (max-width:700px) {
+  body:has(.start-care) { padding-bottom:calc(10rem + env(safe-area-inset-bottom)); }
+  html:has(.start-care) { scroll-padding-bottom:10rem; }
+  .start-bar { position:fixed; inset:auto 0 0; z-index:10; padding-bottom:calc(.7rem + env(safe-area-inset-bottom)); box-shadow:0 -3px 14px #13332d22; }
+  .care-drawer { width:100%; padding-inline:.65rem; }
+  .care-drawer fieldset, .handoff fieldset { min-inline-size:0; }
+}
+@media screen and (max-height:420px) { .start-bar {position:static} }
+@media screen { html.care-large {font-size:130%} .care-large :is(main,dialog) :is(p,label,select,button,input,small,summary) {font-size: max(1rem, 20px);overflow-wrap:anywhere} }
+@media print { .care-drawer,.care-controls,.start-bar {display:none!important} }
+.content.care-controls { display:flex; flex-wrap:wrap; gap:.5rem; padding-block:.5rem; margin-block:0; }
+body:has(dialog[open]) { overflow:hidden; }

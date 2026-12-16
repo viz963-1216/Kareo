@@ -1,3 +1,6 @@
+import {coverage as statusFor,type Rows} from "./review.ts";
+import {ShiftFields,slotName} from "./ReviewFields";
+import { Selections, pickedLines, useSelection } from "./Selection";
 import { FamilyFollowUp } from "./FamilyFollowUp";
 import { useLayoutEffect, useRef } from "react";
 import { Lookup, WeekPlanner, Progress } from "./Journey.tsx";
@@ -28,6 +31,7 @@ const topics: Record<CareNeed, string> = {
 const money = (n: number) => n.toLocaleString("zh-TW") + " 元";
 
 export function FamilyTools({ needs = [], located = false, analysis = false, onNotes }: { onNotes?:(value:string)=>void; analysis?: boolean; needs?: readonly CareNeed[]; located?: boolean }) {
+  const {picks}=useSelection();
   const [followUp,setFollowUp] = useState("");
   const [scenario, setScenario] = useState("");
   const [comparison, setComparison] = useState("");
@@ -37,6 +41,7 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
   const [picked, setPicked] = useState<string[]>([]);
   const [copied, setCopied] = useState("");
   const day = new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Taipei"}).format(new Date());
+  const [team,setTeam]=useState<Rows>({});
   const [week, setWeek] = useState<Week>({});
   const [month, setMonth] = useState(day.slice(0,7));
   const [paint, select] = useState(services[0]);
@@ -64,6 +69,7 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
     const upcoming = new Set(Object.values(next).flat());
     const updated = {...rows};
     for (const name of Object.values(week).flat()) if (!upcoming.has(name)) delete updated[name];
+    setTeam(old=>Object.fromEntries(Object.entries(old).filter(([k])=>next[+k]?.join()===week[+k]?.join())));
     setRows(updated); setWeek(next); setMonth(target); setDiscount(""); setCopied("");
   }
   function reveal(el: HTMLDetailsElement | null) {
@@ -77,7 +83,12 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
     "每月合計 " + money(bill.gross) + (bill.net === null ? "（折抵待確認）" :
       "，折抵 " + money(Number(discount)) + "，預估自付 " + money(bill.net));
   const aids = guides.filter(([name]) => picked.includes(name));
-  const gaps = [...shifts.filter(name => picked.includes(name)), ...(plan?.gaps ?? [])];
+  const teamLines=Object.keys(week).map(k=>{
+    const r=team[k]||{};
+    return {label:slotName(+k),state:statusFor(r),detail:[r.main,r.first,r.backup,r.second].filter(Boolean).join("、")};
+  });
+  const covered=teamLines.filter(t=>t.state==="已確認有人").map(t=>t.label);
+  const gaps = [...shifts.filter(name => picked.includes(name)), ...(plan?.gaps ?? []).filter(g=>!covered.includes(g))];
   const transport = !!active["交通接送"] || needs.includes("TRANSPORTATION") || picked.includes("家門口有階梯") || picked.includes("出門需要協助");
   const resource = located && needs.includes("ASSISTIVE_DEVICE") ? "/recommendations/ASSISTIVE_DEVICE" : "/resources";
   const actions = new Set(needs);
@@ -86,6 +97,8 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
   if (gaps.length || entries.some(([name]) => name !== "交通接送")) actions.add("HOME_CARE");
   // Only structured planning choices, never clipboard text or personal notes.
   const reportNotes = [
+    pickedLines(picks),
+    ...teamLines.map(t=>t.label+" 替班："+t.state+" "+t.detail),
     plan?.lines.length ? month+" 每週規劃："+plan.lines.join("；") : "",
     gaps.length ? "待補時段："+gaps.join("、") : "",
     ...aids.map(([task,aid])=>task+"，想詢問："+aid),
@@ -162,7 +175,10 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
       <p className="field-hint">工具箱內容只保留在本次評估，重新整理或離開評估流程前，請先複製討論清單。</p>
       <div id="ft-content" hidden={analysis && !expanded}>
       <Lookup key={"lookup"+generation} day={day} onPlan={name => {select(name);reveal(planner.current);}} />
+      <Selections week={Object.values(week)} />
+      <h3 className="care-group">申請資格與進度</h3>
       <Progress key={"progress"+generation} done={done} change={setDone} />
+      <h3 className="care-group">週排程與家庭分工</h3>
       <details ref={planner}>
         <summary>安排每週照顧與接送</summary>
         <WeekPlanner week={week} paint={paint} select={select} month={month}
@@ -175,6 +191,19 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
           {!!Object.keys(counts).length && <button type="button" className="button secondary" onClick={()=>reveal(costs.current)}>填單價估月費</button>}
         </div>}
       </details>
+
+      <details ref={coverage}>
+        <summary>哪些時段還沒有人照顧？</summary>
+        <div className="ft-grid">{shifts.map(name =>
+          <label key={name}><input type="checkbox" checked={picked.includes(name)} onChange={() => toggle(name)} />{name}</label>
+        )}</div>
+        {!!gaps.length && <p>洽詢時請先說明{gaps.join("、")}的空檔，確認居服、喘息或替代人力能否配合。若已聘外籍看護，也請確認休假期間的安排。</p>}
+      </details>
+      <details><summary>各時段替班 · {teamLines.filter(t=>t.state!=="已確認有人").length} 個時段待處理</summary>
+        <ShiftFields week={week} rows={team} set={setTeam}/>
+      </details>
+      <FamilyFollowUp key={generation} week={week} month={month} today={day} onNote={setFollowUp} />
+      <h3 className="care-group">費用與看護比較</h3>
       <details ref={costs}>
         <summary>每月要花多少錢？</summary>
         {!plan && !!Object.keys(week).length && <p role="alert">週表尚未選好月份，以下合計暫不含週表項目。</p>}
@@ -206,6 +235,7 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
       </details>
       <Benefits key={"benefits"+generation} onNote={setScenario} />
       <Compare key={"compare"+generation} onNote={setComparison} />
+      <h3 className="care-group">輔具及討論資料</h3>
       <details ref={equipment}>
         <summary>哪些輔具值得先問？</summary>
         <p>選擇生活中遇到的困難。品項供討論，請在購買前確認評估、補助與租借條件。</p>
@@ -217,14 +247,6 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
         )}
         <Link to={resource}>{resource === "/resources" ? "查詢輔具店與資源中心" : "查看初評推薦的輔具店"}</Link>
       </details>
-      <details ref={coverage}>
-        <summary>哪些時段還沒有人照顧？</summary>
-        <div className="ft-grid">{shifts.map(name =>
-          <label key={name}><input type="checkbox" checked={picked.includes(name)} onChange={() => toggle(name)} />{name}</label>
-        )}</div>
-        {!!gaps.length && <p>洽詢時請先說明{gaps.join("、")}的空檔，確認居服、喘息或替代人力能否配合。若已聘外籍看護，也請確認休假期間的安排。</p>}
-      </details>
-      <FamilyFollowUp key={generation} week={week} month={month} today={day} onNote={setFollowUp} />
       <details ref={discussion}>
         <summary>家庭照顧建議書與討論清單</summary>
         <div className="ft-note">{note}</div>
@@ -237,7 +259,7 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
       </details>
       {transport && <p><a href={KAREOCAR_URL} target="_blank" rel="noopener noreferrer">到 Kareocar 查詢接送（開啟新分頁）</a></p>}
       <button type="button" className="button secondary"
-        onClick={() => { setFollowUp(""); setWeek({}); setDone(steps.map(()=>false)); select(services[0]); setMonth(day.slice(0,7)); reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>
+        onClick={() => { setTeam({}); setFollowUp(""); setWeek({}); setDone(steps.map(()=>false)); select(services[0]); setMonth(day.slice(0,7)); reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import {PhoneOutline} from "./ReviewFields";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { calendarDays, checks, duties, exportCalendar, nextMonth, people, strains, support, validDate, type Reminder } from "./followUp";
@@ -63,6 +64,7 @@ export function FamilyFollowUp({ week,month,today,onNote }:{
       <summary>每月服務回顧與下次提醒</summary>
       <label>回顧日期<input type="date" value={date} onChange={e=>{invalidate();setDate(e.target.value);}} /></label>
       {checklist(checks,review,setReview)}
+      <PhoneOutline items={review.map(i=>checks[i][0])}/>
       {review.includes(1) && review.includes(2) && <p>同時有增加與減少需求，請分別向個管師說明項目及時段。</p>}
       {validDate(next) ? <label className="jr-step"><input type="checkbox" checked={follow} onChange={e=>{invalidate();setFollow(e.target.checked);}}/>
         將 {next} 的回顧提醒加入下方行事曆</label> : <p role="alert">請選擇有效的回顧日期。</p>}

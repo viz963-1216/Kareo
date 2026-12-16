@@ -71,7 +71,7 @@ export function toggleChoice(selected:string[], value:string) {
   return exclusive.has(value) ? [value] : [...selected.filter(v=>!exclusive.has(v)),value];
 }
 
-export function handoffText(base:Base, needs:readonly CareNeed[], answers:Answers, summary:CaseManagerSummaryModel, tools:string) {
+export function handoffText(base:Base, needs:readonly CareNeed[], answers:Answers, summary:CaseManagerSummaryModel, tools:string, detail="") {
   const groups = interview(base,needs,answers);
   const extras = [
     ["年齡區間："+labels[base.ageRange], "居住情況："+labels[base.livingSituation]],
@@ -93,12 +93,12 @@ export function handoffText(base:Base, needs:readonly CareNeed[], answers:Answer
     "與本人和家屬確認首要目標、負責人及下次追蹤日期。",
   ].filter(Boolean);
   return ["Kareo｜個管師訪談準備報告",summary.generatedDate+"　家庭自述，尚待訪談核實",
-    ...FORMAL_ASSESSMENT_REMINDER,"本摘要為初步預估，不代表正式資格或補助核定。",
+    ...FORMAL_ASSESSMENT_REMINDER,"本報告不會自動送件。本摘要為初步預估，不代表正式資格或補助核定。",
     "","訪談重點（填寫者自述）",
     "優先討論："+(answers.topics?.join("、") || unknown),
     "眼前目標："+(answers.short?.join("、") || unknown),
     "希望協助："+(answers.next?.join("、") || unknown),
-    ...sections,...(tools?["","家庭工具箱紀錄（自行規劃，非核定服務）",tools]:[]),
+    ...sections,...(detail?["逐項使用情形（家庭自述）",detail]:[]),...(tools?["","家庭工具箱紀錄（自行規劃，非核定服務）",tools]:[]),
     "","建議個管師訪談時核對",...follow.map(t=>"• "+t),
     ...(missing.length?["補充資料待確認："+missing.join("、")]:[]),
     "","附錄｜Kareo 初評建議與制度說明",caseManagerSummaryText(summary)].join("\n");
