@@ -1,3 +1,4 @@
+import { FamilySlot } from "../family/FamilyFlow";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { isSessionProblem, preciseLocationEnabled } from "../api";
@@ -173,6 +174,7 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
       </nav>
       <p>請依自己或家人的實際狀況填寫；初始選項為「不確定」。上一步、下一步會保留本次回答，重新整理則會清除。</p>
       <FormalAssessmentReminder />
+      <FamilySlot />
       <form className="assessment-form" onSubmit={handleSubmit} aria-busy={status === "loading"} noValidate>
         {step === 1 && <>
         <fieldset>
@@ -300,6 +302,8 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
         </fieldset>
         <fieldset>
           <legend>可能需要的服務</legend>
+          {["NO_CAREGIVER","FAMILY_LIMITED"].includes(form.caregiverSituation) && <p className="field-hint">照顧人手有限，可先想想哪些時段缺人。看完初評後，可在個管師報告補充替班需求。</p>}
+          {["WHEELCHAIR","NEEDS_ASSISTANCE","BEDRIDDEN"].includes(form.mobilityLevel) && <p className="field-hint">移動需要協助時，也可以考慮就醫接送與輔具。詳細出入動線可在初評後再填。</p>}
           {select("居家照顧", "homeCare", yesNo)}
           {select("居家醫療／護理", "medicalNursing", yesNo)}
           {select("輔具", "assistiveDevice", yesNo)}
