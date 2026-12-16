@@ -40,19 +40,38 @@ try {
   await assert.rejects(migrateJournal({...legacy,readAll:async()=>[{...(await legacy.readAll())[0],requestedAt:"2026-01-02T00:00:00Z"}]},j,{apply:true}),/CONFLICT/);
   if(process.env.KAREO_LOCAL_R2==="1"){
     const {Miniflare}=createRequire(import.meta.url)("miniflare");
-    const mf=new Miniflare({modules:true,script:"export default {fetch(){return new Response(null,{status:404})}}",
+    // Run the conditional write in workerd so R2 receives native Headers.
+    // Miniflare's host proxy cannot serialize Node's Headers objects.
+    const bundled=await build({
+      stdin:{resolveDir:process.cwd(),contents:`
+        import {journal,migrateJournal} from "./deploy/cloudflare/journal.ts";
+        export default {async fetch(_req,env){
+          const projectRef="a".repeat(20), at="2026-01-01T00:00:00Z";
+          const target=journal({...env,SUPABASE_URL:"https://"+projectRef+".supabase.co"});
+          const source={projectRef,readAll:async()=>["USER_DELETED","CONSENT_WITHDRAWN"].map(action=>({
+            schemaVersion:1,projectRef,sessionId:"TEST",action,requestedAt:at
+          }))};
+          let blocked=false;
+          try{await target.readAll()}catch(e){blocked=e.message==="DELETION_JOURNAL_UNINITIALIZED"}
+          await env.DELETION_JOURNAL.put("manifest",JSON.stringify({schemaVersion:1,projectRef}));
+          const dry=await migrateJournal(source,target);
+          const before=(await target.readAll()).length;
+          const applied=await migrateJournal(source,target,{apply:true});
+          const existing=await target.record("TEST","USER_DELETED","2026-01-02T00:00:00Z");
+          const after=await migrateJournal(source,target);
+          return Response.json({blocked,pending:dry.pending,before,verified:applied.verified,
+            kept:existing.requestedAt===at,remaining:after.pending});
+        }};
+      `},
+      platform:"node",format:"esm",target:"es2022",bundle:true,write:false,treeShaking:true
+    });
+    const mf=new Miniflare({modules:true,script:bundled.outputFiles[0].text,
+      compatibilityDate:"2025-09-01",compatibilityFlags:["nodejs_compat"],
       r2Buckets:["DELETION_JOURNAL"],r2Persist:false,host:"127.0.0.1"});
-    try {
-      const bucket=await mf.getR2Bucket("DELETION_JOURNAL");
-      const r2=journal({...env,DELETION_JOURNAL:bucket});
-      await assert.rejects(r2.readAll(),/UNINITIALIZED/);
-      await bucket.put("manifest",JSON.stringify({schemaVersion:1,projectRef}));
-      assert.equal((await migrateJournal(j,r2)).pending,2);
-      assert.equal((await r2.readAll()).length,0);
-      assert.equal((await migrateJournal(j,r2,{apply:true})).verified,true);
-      assert.equal((await r2.readAll()).length,2);
-      assert.equal((await r2.record("TEST","USER_DELETED","2026-01-02T00:00:00Z")).requestedAt,at);
-      assert.equal((await migrateJournal(j,r2)).pending,0);
+    try{
+      const res=await mf.dispatchFetch("http://localhost/");
+      assert.equal(res.status,200);
+      assert.deepEqual(await res.json(),{blocked:true,pending:2,before:0,verified:true,kept:true,remaining:0});
       console.log("Miniflare R2 verified: manifest, dry run, migration, conditional write and reconciliation");
     }finally{await mf.dispose();}
   }

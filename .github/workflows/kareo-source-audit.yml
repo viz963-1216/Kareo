@@ -7,7 +7,8 @@ on:
       - 'deploy/cloudflare/sources.mjs'
       - 'deploy/cloudflare/verify-preview.mjs'
       - 'deploy/cloudflare/watch*.mjs'
-      - 'deploy/cloudflare/private*.mjs'
+      - 'deploy/cloudflare/private*'
+      - 'deploy/cloudflare/journal.ts'
       - 'deploy/cloudflare/review-archives.py'
       - '.github/workflows/kareo-source-audit.yml'
   workflow_dispatch:
