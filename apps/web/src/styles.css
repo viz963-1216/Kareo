@@ -176,3 +176,22 @@ h1[tabindex="-1"]:focus { outline: 3px solid var(--kareo-color-focus); outline-o
   .assessment-progress ol { grid-template-columns: 1fr; }
   .button { width: 100%; }
 }
+
+.handoff-start { background:#f1faf7; border-inline-start:4px solid var(--kareo-color-primary); }
+.handoff h2, .handoff-preview h2 { scroll-margin-top:5rem; }
+.handoff progress { width:100%; accent-color:var(--kareo-color-primary); height:.6rem; }
+.handoff fieldset { min-width:0; margin:1.2rem 0; border:0; padding:0; }
+.handoff legend { font-weight:bold; margin-bottom:.55rem; }
+.handoff-options { display:grid; gap:.55rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+.handoff-options label { display:flex; align-items:center; gap:.6rem; padding:.7rem; min-height:3rem; border-radius:.7rem; border:1px solid #b8cec7; cursor:pointer; }
+.handoff-options label:has(:checked) { background:#e4f5ed; border-color:var(--kareo-color-primary); }
+.handoff input { flex:none; width:1.2rem; height:1.2rem; accent-color:var(--kareo-color-primary); }
+.handoff-document { overflow-wrap:anywhere; }
+.handoff-document p { margin:.35rem 0; line-height:1.65; }
+.handoff-document h3 { color:var(--kareo-color-primary); border-bottom:1px solid #bbd2c9; padding-bottom:.4rem; }
+@media print {
+  body:has(.handoff-preview) :is(header,footer,.skip-link,main > :not(.handoff-preview)) { display:none !important; }
+  main:has(> .handoff-preview), .case-manager-summary.handoff-preview { display:block; position:static; max-width:none; padding:0; font-size:11pt; }
+  .handoff-document h3 { break-after:avoid; color:black; }
+  .handoff-document p { orphans:2; widows:2; }
+}
