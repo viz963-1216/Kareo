@@ -83,7 +83,7 @@ test("supplemental references match original document numbers without publishing
 
 test("every public letter has a document or matched official directory location",()=>{
   const rows=combined.filter(r=>r.kind==="函釋與附件");
-  assert.equal(rows.filter(r=>r.locator).length,73);
+  assert.equal(rows.filter(r=>r.locator).length,108);
   for(const r of rows) assert.ok(r.direct || (r.locator && r.url.includes("#:~:text=")),r.id);
   assert.match(rows.find(r=>r.id==="notice-67")!.locator!,/110 年彙整檔/);
   assert.match(rows.find(r=>r.id==="notice-116")!.url,/1966\.gov\.tw/);
@@ -95,9 +95,18 @@ test("every public letter has a document or matched official directory location"
 
 test("original documents, annual archives and directory-only entries remain distinct",()=>{
   const rows=combined.filter(r=>r.kind==="函釋與附件");
-  assert.equal(rows.filter(r=>r.document?.endsWith(".zip")).length,70);
+  assert.equal(rows.filter(r=>r.document?.endsWith(".zip")).length,100);
   assert.deepEqual(rows.filter(r=>!r.direct&&!r.document).map(r=>r.id),["notice-156"]);
   for(const r of rows.filter(r=>r.direct||r.document)) assert.match(r.direct||r.document||"",/^https:\/\/[\w.-]+\.gov\.tw\//);
   assert.ok(rows.find(r=>r.id==="notice-2")!.document!.includes("1151962402"));
   assert.match(decodeURIComponent(rows.find(r=>r.id==="notice-67")!.document!),/110年衛福部/);
+});
+
+test("alternative archives preserve the original reference and official document number",()=>{
+  const alternatives=combined.filter(r=>r.direct && r.locator);
+  assert.equal(alternatives.length,35);
+  for(const entry of alternatives){
+    assert.ok(entry.no.includes(decodeURIComponent(entry.url.split("#:~:text=")[1])));
+    assert.ok(entry.direct?.startsWith("https://"));
+  }
 });

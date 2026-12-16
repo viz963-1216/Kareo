@@ -22,7 +22,8 @@ export function registry(){
       add("https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode="+code,r,{code,title:r.title,date:r.date,notice:r.notice});
     }else{
       const loc=locations.find(x=>x.id===r.id&&x.title===r.title&&x.no===r.no);
-      add(loc?.url??r.url,r);
+      add(r.url,r);
+      if(loc && loc.url!==r.url) add(loc.url,r);
       if(loc?.document) add(loc.document,r);
       const direct=refs.find(x=>x.id===r.id&&x.no===r.no)?.direct??r.direct;
       if(direct) add(direct,r);

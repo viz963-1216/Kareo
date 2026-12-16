@@ -9,6 +9,7 @@ on:
       - 'deploy/cloudflare/watch*.mjs'
       - 'deploy/cloudflare/private*'
       - 'deploy/cloudflare/journal.ts'
+      - 'apps/web/src/regulations/letters.json'
       - 'deploy/cloudflare/review-archives.py'
       - '.github/workflows/kareo-source-audit.yml'
   workflow_dispatch:
@@ -29,7 +30,7 @@ jobs:
       - run: node --test deploy/cloudflare/*.test.mjs
       - run: node deploy/cloudflare/sources.mjs
       - run: python3 deploy/cloudflare/review-archives.py "$RUNNER_TEMP" "$RUNNER_TEMP/review.json"
-      - run: python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d["pending"])==70 and not d["drafts"]' "$RUNNER_TEMP/review.json"
+      - run: python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d["pending"])==100 and not d["drafts"]' "$RUNNER_TEMP/review.json"
       - run: node deploy/cloudflare/check-sources.mjs
         if: github.event_name == 'workflow_dispatch'
   preview:

@@ -60,11 +60,11 @@ export function addLetters(rows:Entry[], letters:{extra:Entry[];refs:Reference[]
   return [...letters.extra,...rows.map(row=>{
     const ref=refs.get(row.id);
     const loc=locations.get(row.id);
-    if(!row.direct && !ref && row.kind==="函釋與附件" && loc && loc.no===row.no && loc.title===row.title){
+    const linked=ref && row.kind==="函釋與附件" && ref.no===row.no ? {...row,direct:ref.direct,topic:ref.topic} : row;
+    if(row.kind==="函釋與附件" && loc && loc.no===row.no && loc.title===row.title){
       const fragment=encodeURIComponent(loc.keyword).replace(/-/g,"%2D");
-      return {...row,url:loc.url+"#:~:text="+fragment,locator:loc.hint,document:loc.document};
+      return {...linked,url:loc.url+"#:~:text="+fragment,locator:loc.hint,document:loc.document};
     }
-    return ref && row.kind==="函釋與附件" && ref.no===row.no
-      ? {...row, direct:ref.direct,topic:ref.topic} : row;
+    return linked;
   })];
 }
