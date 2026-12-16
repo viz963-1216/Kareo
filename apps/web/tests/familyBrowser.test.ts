@@ -38,6 +38,11 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         check(find("a","開始免費長照評估")&&!document.querySelector(".family-tools,.ft-entry"),"clean home");
         flow("/consent");
         click("button","開啟工具箱");
+        click("button","爸爸需要洗澡");
+        check(find("h3","BA07")&&!find("button","移除協助沐浴"),"search without selection");
+        click(".jr-card button","加入本次評估");
+        check(find("button","移除協助沐浴"),"selected");
+        click("button","移除協助沐浴");
         click("button","洗腎接送");
         click("button","安排交通接送");
         const saved=document.querySelector(".jr-week button");
@@ -64,10 +69,20 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         click("button","下一段");
         click("label","安排下一次就醫");
         click("button","下一段");
+        click(".handoff label","居家照顧");
+        click(".handoff button","補充居家照顧");
+        const choose=(name,value)=>{
+          const el=find(".handoff .care-fields label",name).querySelector("select");
+          el.value=value;
+          flushSync(()=>el.dispatchEvent(new Event("change",{bubbles:true})));
+        };
+        choose("使用狀態","尚在等候");
+        choose("落差原因","時段不合");
         click("label","將以上規劃");
         click("button","產生並預覽報告");
         const report=()=>document.querySelector(".handoff-document").innerText;
         for(const term of ["75–84","需 2 人以上協助","洗腎","每週 3 次","目前無人替班","3 層","每週規劃","原始說明","待確認"]) check(report().includes(term),"report "+term);
+        check(report().includes("居家照顧，尚在等候，時段不合"),"independent service detail");
         check(!report().includes("SECRET"),"privacy");
         check(document.documentElement.scrollWidth<=innerWidth+1,"report overflow");
         let copied="";
@@ -80,9 +95,10 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         click("button","下一段");
         check(!find(".handoff legend","外出目的"),"conditional questions");
         for(let i=0;i<4;i++) click("button","下一段");
+        click(".handoff button","移除居家照顧明細");
         click("label","將以上規劃");
         click("button","產生並預覽報告");
-        check(!report().includes("洗腎")&&!report().includes("每週規劃"),"exclude stale and opt-out");
+        check(!report().includes("尚在等候")&&!report().includes("洗腎")&&!report().includes("每週規劃"),"exclude stale and opt-out");
         click(".ft-quick button","每月費用");
         check(find("legend","交通接送").getClientRects().length,"cost shortcut");
         flow("/");
@@ -102,6 +118,11 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         click("summary","照顧者近況");
         click("label","工作和照顧");
         click("summary","每月服務回顧");
+        click("label","需要增加服務");
+        click("label","新增交通需求");
+        check(find(".ft-note","家屬通話準備").textContent.includes("新增交通需求"),"phone outline");
+        click("label","新增交通需求");
+        check(!find(".ft-note","家屬通話準備").textContent.includes("新增交通需求"),"removed phone request");
         click("label","新增交通需求");
         click("label","把分工");
         click("summary","家庭照顧建議書");
@@ -111,6 +132,10 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         check(document.querySelectorAll(".ft-events li").length>=5,"calendar");
         check(document.documentElement.scrollWidth<=innerWidth+1,"overflow "+document.documentElement.scrollWidth+"/"+innerWidth);
         check(Math.abs(innerWidth-${width})<=2,"viewport "+innerWidth);
+        window.confirm=()=>false;
+        click("button","清空工具箱");
+        check(document.querySelector(".ft-events li"),"cancel reset");
+        window.confirm=()=>true;
         click("button","清空工具箱");
         check(!document.querySelector(".ft-events li")&&!find(".ft-note","新增交通需求"),"reset");
         click("summary","長照法規、服務碼別");
@@ -142,7 +167,7 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
       define:{"import.meta.env":"{}","process.env.NODE_ENV":'"production"'}});
     const page=join(dir,"index.html");
     // Chrome enforces a minimum outer window width. The frame supplies the actual CSS viewport.
-    await writeFile(page, `<!doctype html><meta charset="utf-8"><iframe width="${width}" height="900" srcdoc='<link rel="stylesheet" href="app.css"><div id="app"></div><script src="app.js"></script>'></iframe>`);
+    await writeFile(page, `<!doctype html><meta charset="utf-8"><iframe width="${width}" height="844" srcdoc='<link rel="stylesheet" href="app.css"><div id="app"></div><script src="app.js"></script>'></iframe>`);
     const html=execFileSync("google-chrome",["--headless","--no-first-run","--disable-background-networking",
       "--user-data-dir="+join(dir,"profile"),"--window-size=1440,1000","--virtual-time-budget=5000","--dump-dom",pathToFileURL(page).href],
       {encoding:"utf8",timeout:25000,maxBuffer:2000000});

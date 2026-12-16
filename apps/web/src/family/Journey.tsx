@@ -1,3 +1,4 @@
+import { useSelection } from "./Selection";
 import { RegulationFinder } from "../regulations/RegulationFinder";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -6,6 +7,7 @@ import { choices, days, glossary, periods, progressCode, restore, search, servic
 import { version } from "./planning";
 
 export function Lookup({ day, onPlan }: { day: string; onPlan: (name:string) => void }) {
+  const {picks,edit}=useSelection();
   const [input,set] = useState("");
   const [expanded, show] = useState(false);
   const q = input.trim();
@@ -15,7 +17,7 @@ export function Lookup({ day, onPlan }: { day: string; onPlan: (name:string) => 
     <label>今天想為家人解決什麼問題？
       <input type="search" autoComplete="off" maxLength={160} value={input} placeholder="輸入生活情境、服務或代碼" onChange={e => {set(e.target.value); show(false);}} />
     </label>
-    <small>本頁關鍵字比對，請勿輸入姓名、電話或地址。</small>
+    <small>碼別是服務項目的代號，CMS 是長照需要等級。本頁關鍵字比對，請勿輸入姓名、電話或地址。</small>
     <div className="jr-pills">{["洗腎接送","爸爸需要洗澡","看護請假","BA14"].map(s =>
       <button type="button" key={s} onClick={() => {set(s); show(false);}}>{s}</button>)}
       <button type="button" onClick={() => {set(""); show(q ? true : !expanded);}}>{expanded && !q ? "收起碼別" : "常用服務碼別"}</button>
@@ -28,7 +30,9 @@ export function Lookup({ day, onPlan }: { day: string; onPlan: (name:string) => 
       {results.map(([code,title,,description,index]) => <article className="jr-card" key={code}>
         <h3>{code} · {title}</h3><p>{description}</p>
         {!(code === "BA14" && /洗腎|透析|定期.*復健/.test(q)) &&
-          <button className="button secondary" type="button" onClick={() => onPlan(services[index])}>安排{services[index]}</button>}
+          <><button type="button" className="button primary" disabled={!!picks[services[index]]}
+            onClick={()=>edit(services[index],{})}>{picks[services[index]]?"已加入本次評估":"加入本次評估"}</button>
+          <button className="button secondary" type="button" onClick={() => onPlan(services[index])}>安排{services[index]}</button></>}
         {code === "DA01" && <a href={KAREOCAR_URL} target="_blank" rel="noreferrer"> 查詢 Kareocar 接送 ↗</a>}
       </article>)}
       {!!results.length && <p><a href={source} target="_blank" rel="noreferrer">行政院公報 · 2025/06/19 附表四 ↗</a>　<Link to="/resources">找服務單位</Link></p>}

@@ -1,5 +1,6 @@
 import { FamilyFlow } from "./family/FamilyFlow";
-import { useCallback, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { useEffect,useRef,useCallback, useMemo, useState } from "react";
 import { BrowserRouter, HashRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { api } from "./api";
 import { demoMode, localAnalysisMode, publicAnalysisMode } from "./demo";
@@ -25,7 +26,7 @@ import { SessionContext } from "./session/SessionContext";
 
 // All answers, results and contact details live only in this component's memory (never URL or
 // localStorage). The session token is kept in sessionStorage by the real API adapter (API_CONTRACT §6).
-function AppRoutes() {
+export function AppRoutes() {
   const navigate = useNavigate();
   const [sessionId, setSessionId] = useState("");
   const [hasConsent, setHasConsent] = useState(false);
@@ -33,6 +34,47 @@ function AppRoutes() {
   const [location, setLocation] = useState<AssessmentLocation | null>(null);
   const [form, setForm] = useState<AssessmentForm>(defaultAssessmentForm);
 
+  const path=useLocation().pathname;
+  const active=localAnalysisMode && ["/assessment","/consent","/result"].includes(path);
+  const privacy=useRef<HTMLDialogElement>(null);
+  const dirty=useRef(false);
+  const [large,enlarge]=useState(false);
+  useEffect(()=>{
+    document.documentElement.classList.toggle("care-large",active && large);
+    return ()=>document.documentElement.classList.remove("care-large");
+  },[large,active]);
+  useEffect(()=>{
+    if(!active) {dirty.current=false;return;}
+    function mark(){dirty.current=true;}
+    function leave(e:BeforeUnloadEvent){
+      if(dirty.current){e.preventDefault();e.returnValue=true;}
+    }
+    function link(e:MouseEvent){
+      if(!(e.target instanceof Element)) return;
+      const a=e.target.closest("a");
+      if(!a){
+        if(e.target.closest(".jr-week button,.jr-card .primary")) mark();
+        return;
+      }
+      if(a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button!==0) return;
+      const to=demoMode?a.hash.slice(1):a.pathname;
+      if(a.origin!==window.location.origin || a.getAttribute("href")?.startsWith("#main")) return;
+      if(to==="/privacy"){
+        e.preventDefault();e.stopPropagation();privacy.current?.showModal();return;
+      }
+      if(dirty.current && !confirm("離開可能清除未保留的內容。按取消可先複製摘要或討論清單。確定離開？")){
+        e.preventDefault();e.stopPropagation();
+      }
+    }
+    document.addEventListener("input",mark,true);
+    document.addEventListener("click",link,true);
+    window.addEventListener("beforeunload",leave);
+    return ()=>{
+      document.removeEventListener("input",mark,true);
+      document.removeEventListener("click",link,true);
+      window.removeEventListener("beforeunload",leave);
+    };
+  },[active]);
   const clearState = useCallback(() => {
     api.forgetLocalSession();
     setSessionId("");
@@ -44,6 +86,8 @@ function AppRoutes() {
 
   const session = useMemo(() => ({
     restart() {
+      if(localAnalysisMode && dirty.current && !confirm("重新開始會清除本次回答與工具箱。按取消可先複製摘要。確定清除？")) return;
+      dirty.current=false;
       clearState();
       navigate("/session-ended", { state: { kind: "restarted" } });
     },
@@ -87,6 +131,14 @@ function AppRoutes() {
         </nav>
       </header>
       {demoMode && <aside className="demo-notice" aria-label="Demo 版說明"><strong>Demo・公開資料版</strong>｜依輸入條件分析需求、查詢真實機構。請以虛構情境試用；回答只在本分頁使用，不建立媒合案件。機構資料核對：2026/09/29–10/11；知識快照：2026/10/08。</aside>}
+      {active && <div className="content care-controls">
+        <button className="button secondary" type="button" aria-pressed={large} onClick={()=>enlarge(!large)}>{large?"標準字級":"大字模式"}</button>
+        <button className="button secondary" type="button" onClick={()=>privacy.current?.showModal()}>資料使用說明</button>
+        <dialog ref={privacy} className="care-drawer" aria-label="資料使用說明">
+          <div className="care-head"><button type="button" className="button secondary" onClick={()=>privacy.current?.close()}>返回評估</button></div>
+          <PrivacyPage embedded/>
+        </dialog>
+      </div>}
       <FamilyFlow profile={result?.careNeedProfile} located={!!location && location.precision !== "NONE"}>
       <Routes>
         <Route path="/admin/knowledge" element={localAnalysisMode ? <Navigate to="/" replace /> : <AdminKnowledgePage />} />

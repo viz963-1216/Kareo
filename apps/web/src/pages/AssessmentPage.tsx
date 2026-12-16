@@ -1,3 +1,4 @@
+import { Selections,useSelection } from "../family/Selection";
 import { FamilySlot } from "../family/FamilyFlow";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -59,7 +60,15 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
   const mockState = useMockState();
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState<unknown>(null);
-  const [form, setForm] = useState<AssessmentForm>(initialForm);
+  const [original, setForm] = useState<AssessmentForm>(initialForm);
+  const {picks,edit}=useSelection();
+  const chosen=localAnalysisMode ? Object.keys(picks) : [];
+  const home=chosen.some(v=>v!=="交通接送");
+  const trip=chosen.includes("交通接送");
+  const form:AssessmentForm={...original,
+    homeCare:home && original.homeCare==="UNKNOWN"?"YES":original.homeCare,
+    transportation:trip && original.transportation==="UNKNOWN"?"YES":original.transportation};
+  const conflict=(home && original.homeCare==="NO") || (trip && original.transportation==="NO");
   const [locationErrors, setLocationErrors] = useState<LocationErrors>({});
   const [showLocationNotice, setShowLocationNotice] = useState(false);
   const [step, setStep] = useState<1 | 2>((routerLocation.state as { step?: number } | null)?.step === 2 ? 2 : 1);
@@ -71,7 +80,13 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
   const districtRef = useRef<HTMLSelectElement>(null);
   const submitting = useRef(false);
 
-  const set = (key: FormKey, value: string) => setForm((current) => ({ ...current, [key]: value }));
+  const set = (key: FormKey, value: string) => {
+    if(value!=="YES" && ((key==="homeCare" && home) || (key==="transportation" && trip))){
+      if(!confirm("服務選項與已加入的需求不同。要移除對應的工具箱需求並採用新回答嗎？")) return;
+      for(const name of chosen) if((key==="transportation")===(name==="交通接送")) edit(name);
+    }
+    setForm(current=>({...current,[key]:value}));
+  };
 
   // 「補充位置」 on the result/recommendation page returns here with the answers kept (D-13b).
   useEffect(() => {
@@ -123,6 +138,7 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
       return;
     }
     setLocationErrors({});
+    if(step===2 && conflict) { document.querySelector<HTMLElement>(".assessment-form")?.scrollIntoView(); return; }
     if (step === 1) { setError(null); setStatus("idle"); setStep(2); return; }
     submitting.current = true;
     setStatus("loading");
@@ -175,6 +191,8 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
       <p>請依自己或家人的實際狀況填寫；初始選項為「不確定」。上一步、下一步會保留本次回答，重新整理則會清除。</p>
       <FormalAssessmentReminder />
       <FamilySlot />
+      <Selections />
+      {conflict && <p role="alert">選取的需求與第二步的「否」不同。請移除需求或修改服務選項，原回答已保留。</p>}
       <form className="assessment-form" onSubmit={handleSubmit} aria-busy={status === "loading"} noValidate>
         {step === 1 && <>
         <fieldset>
@@ -304,6 +322,7 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
           <legend>可能需要的服務</legend>
           {["NO_CAREGIVER","FAMILY_LIMITED"].includes(form.caregiverSituation) && <p className="field-hint">照顧人手有限，可先想想哪些時段缺人。看完初評後，可在個管師報告補充替班需求。</p>}
           {["WHEELCHAIR","NEEDS_ASSISTANCE","BEDRIDDEN"].includes(form.mobilityLevel) && <p className="field-hint">移動需要協助時，也可以考慮就醫接送與輔具。詳細出入動線可在初評後再填。</p>}
+          {!!chosen.length && <p>已帶入 {chosen.join("、")}。若無此需求，請在上方移除。</p>}
           {select("居家照顧", "homeCare", yesNo)}
           {select("居家醫療／護理", "medicalNursing", yesNo)}
           {select("輔具", "assistiveDevice", yesNo)}
