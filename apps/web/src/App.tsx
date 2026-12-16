@@ -1,3 +1,4 @@
+import { FamilyFlow } from "./family/FamilyFlow";
 import { useCallback, useMemo, useState } from "react";
 import { BrowserRouter, HashRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { api } from "./api";
@@ -86,6 +87,7 @@ function AppRoutes() {
         </nav>
       </header>
       {demoMode && <aside className="demo-notice" aria-label="Demo 版說明"><strong>Demo・公開資料版</strong>｜依輸入條件分析需求、查詢真實機構。請以虛構情境試用；回答只在本分頁使用，不建立媒合案件。機構資料核對：2026/09/29–10/11；知識快照：2026/10/08。</aside>}
+      <FamilyFlow profile={result?.careNeedProfile} located={!!location && location.precision !== "NONE"}>
       <Routes>
         <Route path="/admin/knowledge" element={localAnalysisMode ? <Navigate to="/" replace /> : <AdminKnowledgePage />} />
         <Route path="/" element={<HomePage />} />
@@ -107,6 +109,7 @@ function AppRoutes() {
         <Route path="/session-ended" element={<SessionEndedPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </FamilyFlow>
       <footer>
         <p><Link to="/privacy">隱私告知</Link></p>
         <FormalAssessmentReminder compact />

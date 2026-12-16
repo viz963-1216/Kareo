@@ -1,3 +1,4 @@
+import { FamilySlot } from "../family/FamilyFlow";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { isSessionProblem, preciseLocationEnabled } from "../api";
@@ -173,6 +174,7 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
       </nav>
       <p>請依自己或家人的實際狀況填寫；初始選項為「不確定」。上一步、下一步會保留本次回答，重新整理則會清除。</p>
       <FormalAssessmentReminder />
+      <FamilySlot />
       <form className="assessment-form" onSubmit={handleSubmit} aria-busy={status === "loading"} noValidate>
         {step === 1 && <>
         <fieldset>

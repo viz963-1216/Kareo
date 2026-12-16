@@ -14,14 +14,44 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
     await build({stdin:{contents:`
       import {createRoot} from "react-dom/client";
       import {flushSync} from "react-dom";
-      import {MemoryRouter} from "react-router-dom";
+      import {MemoryRouter,Router} from "react-router-dom";
       import "./src/styles.css";
       import {FamilyTools} from "./src/family/FamilyTools";
+      import {FamilyFlow,FamilySlot} from "./src/family/FamilyFlow";
+      import {HomePage} from "./src/pages/HomePage";
       function check(ok,reason){if(!ok) throw new Error(reason);}
       const find=(selector,t)=>[...document.querySelectorAll(selector)].find(x=>x.textContent.includes(t));
       const click=(selector,t)=>flushSync(()=>find(selector,t).click());
       try {
         const root=createRoot(document.getElementById("app"));
+        const flow=path=>flushSync(()=>root.render(
+          <Router location={path} navigator={{createHref:()=>"/"}}>
+            <FamilyFlow profile={{priority:["ASSISTIVE_DEVICE"],careNeeds:["TRANSPORTATION","ASSISTIVE_DEVICE"]}} located={false}>
+              {path==="/" ? <HomePage/> : <main className="content"><FamilySlot key={path} analysis={path==="/result"}/></main>}
+            </FamilyFlow>
+          </Router>));
+        flow("/");
+        check(find("a","開始免費長照評估")&&!document.querySelector(".family-tools,.ft-entry"),"clean home");
+        flow("/consent");
+        click("button","開啟工具箱");
+        click("button","洗腎接送");
+        click("button","安排交通接送");
+        const saved=document.querySelector(".jr-week button");
+        flushSync(()=>saved.click());
+        flow("/assessment");
+        check(!saved.getClientRects().length,"collapsed assessment");
+        click("button","開啟工具箱");
+        check(saved.getClientRects().length,"saved slot");
+        flow("/result");
+        check(document.querySelector(".ft-quick strong").textContent.includes("輔具"),"priority");
+        check(find(".ft-quick span","交通接送"),"schedule summary");
+        check(document.documentElement.scrollWidth<=innerWidth+1,"result overflow");
+        click(".ft-quick button","每月費用");
+        check(find("legend","交通接送").getClientRects().length,"cost shortcut");
+        flow("/");
+        flow("/assessment");
+        click("button","開啟工具箱");
+        check(!document.querySelector('.jr-week button[aria-pressed="true"]'),"exit resets");
         flushSync(()=>root.render(<MemoryRouter><main className="content"><FamilyTools/></main></MemoryRouter>));
         click("button","洗腎接送");
         check(find("h3","DA01"),"search");

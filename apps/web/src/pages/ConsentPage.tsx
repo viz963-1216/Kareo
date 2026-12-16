@@ -1,3 +1,4 @@
+import { FamilySlot } from "../family/FamilyFlow";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiMode, consentArchive, consentIsDraft, consentVersions, getConsentDocument } from "../api";
@@ -48,6 +49,7 @@ export function ConsentPage({ onAccept }: Props) {
   if (localAnalysisMode) return <main id="main-content" className="content">
     <p className="eyebrow">開始前確認</p><h1>開始免費長照評估</h1>
     <p>接下來是兩步填答：照護狀況 → 服務需求 → 初步結果。</p>
+    <FamilySlot />
     <section className="panel" aria-labelledby="usage-notice-heading"><h2 id="usage-notice-heading">開始前，了解這些資訊</h2>
       <ul className="notice-list">
         <li><strong>初步整理：</strong>使用固定規則與已發布知識快照，依實際填答產生資訊，不是資格、補助核定或醫療診斷。</li>
@@ -74,6 +76,7 @@ export function ConsentPage({ onAccept }: Props) {
     <main id="main-content" className="content">
       <p className="eyebrow">開始前確認</p>
       <h1>服務說明與同意</h1>
+      <FamilySlot />
       {consentIsDraft && <p><DraftBadge>草案版本・正式啟用驗證尚未完成</DraftBadge></p>}
       <FormalAssessmentReminder />
       {consentArchive && <section className="panel" aria-label="本次同意文件">

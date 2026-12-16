@@ -50,3 +50,13 @@
 .family-tools ul.ft-note { padding-left:2rem; }
 .family-tools .jr-step input[type="checkbox"] { flex-shrink:0; }
 .family-tools input[type="date"] { min-width:0; max-width:100%; }
+
+.ft-entry { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem 1rem; margin-block:1rem; }
+.ft-entry span { flex:1 1 16rem; font-size:.94rem; }
+.ft-quick { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.75rem; margin:1rem 0; }
+.ft-quick button { display:grid; align-content:start; gap:.4rem; text-align:left; font:inherit; color:inherit; background:#f4faf7; border:1px solid #bdd8cb; border-radius:1rem; padding:1rem; cursor:pointer; overflow-wrap:anywhere; }
+.ft-quick strong { color:var(--kareo-color-primary); }
+.ft-quick span { font-size:.94rem; line-height:1.55; }
+.ft-quick button:hover { border-color:var(--kareo-color-primary); }
+.ft-quick button:focus-visible { outline:3px solid var(--kareo-color-focus); outline-offset:2px; }
+@media print { .ft-entry, .ft-quick, .family-tools button[aria-controls="ft-content"] { display:none; } }

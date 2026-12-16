@@ -1,5 +1,5 @@
 import { FamilyFollowUp } from "./FamilyFollowUp";
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Lookup, WeekPlanner, Progress } from "./Journey.tsx";
 import { steps, progressCode, schedule, services, type Week } from "./journey.ts";
 import { Benefits } from "./Benefits";
@@ -27,7 +27,7 @@ const topics: Record<CareNeed, string> = {
 };
 const money = (n: number) => n.toLocaleString("zh-TW") + " 元";
 
-export function FamilyTools({ needs = [], located = false }: { needs?: readonly CareNeed[]; located?: boolean }) {
+export function FamilyTools({ needs = [], located = false, analysis = false }: { analysis?: boolean; needs?: readonly CareNeed[]; located?: boolean }) {
   const [followUp,setFollowUp] = useState("");
   const [scenario, setScenario] = useState("");
   const [comparison, setComparison] = useState("");
@@ -43,6 +43,17 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
   const [done, setDone] = useState(steps.map(()=>false));
   const planner = useRef<HTMLDetailsElement>(null);
   const costs = useRef<HTMLDetailsElement>(null);
+  const equipment = useRef<HTMLDetailsElement>(null);
+  const coverage = useRef<HTMLDetailsElement>(null);
+  const discussion = useRef<HTMLDetailsElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [target, setTarget] = useState<HTMLDetailsElement | null>(null);
+  useLayoutEffect(() => {
+    if (target) {
+      reveal(target);
+      setTarget(null);
+    }
+  }, [target]);
   const plan = schedule(week,month);
   const counts = plan?.counts ?? {};
   const active = {...rows};
@@ -78,6 +89,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
     plan?.lines.length ? month + " 每週安排：" + plan.lines.join("；") : "",
     done.some(Boolean) && "家庭自記進度 " + progressCode(done) + "，已勾選：" + steps.filter((_,i)=>done[i]).map(([name])=>name).join("、"),
     needs.length && "初評建議討論：" + needs.map(n => topics[n]).join("、"),
+    needs.includes("HOME_MEDICAL_NURSING") && "居家醫療與護理能提供哪些到宅服務？首次聯絡要準備哪些紀錄？",
     gaps.length && "缺人照顧：" + gaps.join("、") + "。哪些時段可安排居服或喘息？有臨時替代人力嗎？",
     ...aids.map(([name, aid, question]) => name + "｜想了解" + aid + "。" + question),
     aids.length && "購買或租借前要先申請嗎？評估、運送和安裝如何收費？",
@@ -105,10 +117,42 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
     catch { setCopied("manual"); }
   }
 
+  const cards = {
+    HOME_CARE: { title: "盤點照顧空檔", hint: gaps.length ? gaps.join("、") : "確認哪些時段需要人手", ref: coverage },
+    ASSISTIVE_DEVICE: { title: "挑選輔具與改善環境", hint: aids.length ? aids.map(a => a[1]).join("、") : "從洗澡、如廁或移位困難開始", ref: equipment },
+    TRANSPORTATION: { title: transport ? "安排每週照顧與接送" : "安排每週照顧", hint: plan?.lines.length ? plan.lines.join("、") : "把固定需求排進一週行程", ref: planner },
+    HOME_MEDICAL_NURSING: { title: needs.includes("HOME_MEDICAL_NURSING") ? "居家醫護與家庭討論清單" : "家庭討論清單", hint: needs.includes("HOME_MEDICAL_NURSING") ? "查看到宅服務與應備紀錄的提問" : "整理需求，帶著問題詢問 1966", ref: discussion },
+    cost: { title: "每月費用試算", hint: entries.length ? total : "填入服務單價和次數，估算自付額", ref: costs },
+  };
+  const order = new Set<keyof typeof cards>(needs);
+  if (gaps.length) order.add("HOME_CARE");
+  if (aids.length) order.add("ASSISTIVE_DEVICE");
+  order.add("TRANSPORTATION");
+  order.add("cost");
+  order.add("HOME_MEDICAL_NURSING");
+
   return (
     <section className="panel family-tools" aria-labelledby="family-title">
-      <h2 id="family-title">家庭照顧工具箱</h2>
-      <p>選一項開始，最後可複製清單。資料只留在本頁，離開前請先複製。</p>
+      <h2 id="family-title">{analysis ? "依初評整理的照顧工具" : "家庭照顧工具箱"}</h2>
+      {analysis && <>
+        <div className="ft-quick">
+          {[...order].map(key => {
+            const card = cards[key];
+            return <button type="button" key={key} onClick={() => {
+              if (key === "TRANSPORTATION" && transport) select("交通接送");
+              setExpanded(true);
+              setTarget(card.ref.current);
+            }}>
+              <strong>{card.title} →</strong>
+              <span>{card.hint}</span>
+            </button>;
+          })}
+        </div>
+        <button type="button" className="button secondary" aria-expanded={expanded} aria-controls="ft-content"
+          onClick={() => setExpanded(!expanded)}>{expanded ? "收合完整工具箱" : "開啟完整工具箱"}</button>
+      </>}
+      <p className="field-hint">工具箱內容只保留在本次評估，重新整理或離開評估流程前，請先複製討論清單。</p>
+      <div id="ft-content" hidden={analysis && !expanded}>
       <Lookup key={"lookup"+generation} day={day} onPlan={name => {select(name);reveal(planner.current);}} />
       <Progress key={"progress"+generation} done={done} change={setDone} />
       <details ref={planner}>
@@ -154,7 +198,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
       </details>
       <Benefits key={"benefits"+generation} onNote={setScenario} />
       <Compare key={"compare"+generation} onNote={setComparison} />
-      <details open={needs.includes("ASSISTIVE_DEVICE")}>
+      <details ref={equipment}>
         <summary>哪些輔具值得先問？</summary>
         <p>選擇生活中遇到的困難。品項供討論，請在購買前確認評估、補助與租借條件。</p>
         {guides.map(([name, aid, question], index) =>
@@ -165,7 +209,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
         )}
         <Link to={resource}>{resource === "/resources" ? "查詢輔具店與資源中心" : "查看初評推薦的輔具店"}</Link>
       </details>
-      <details>
+      <details ref={coverage}>
         <summary>哪些時段還沒有人照顧？</summary>
         <div className="ft-grid">{shifts.map(name =>
           <label key={name}><input type="checkbox" checked={picked.includes(name)} onChange={() => toggle(name)} />{name}</label>
@@ -173,7 +217,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
         {!!gaps.length && <p>洽詢時請先說明{gaps.join("、")}的空檔，確認居服、喘息或替代人力能否配合。若已聘外籍看護，也請確認休假期間的安排。</p>}
       </details>
       <FamilyFollowUp key={generation} week={week} month={month} today={day} onNote={setFollowUp} />
-      <details>
+      <details ref={discussion}>
         <summary>家庭照顧建議書與討論清單</summary>
         <div className="ft-note">{note}</div>
         <div className="button-row">
@@ -186,6 +230,7 @@ export function FamilyTools({ needs = [], located = false }: { needs?: readonly 
       {transport && <p><a href={KAREOCAR_URL} target="_blank" rel="noopener noreferrer">到 Kareocar 查詢接送（開啟新分頁）</a></p>}
       <button type="button" className="button secondary"
         onClick={() => { setFollowUp(""); setWeek({}); setDone(steps.map(()=>false)); select(services[0]); setMonth(day.slice(0,7)); reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>
+      </div>
     </section>
   );
 }

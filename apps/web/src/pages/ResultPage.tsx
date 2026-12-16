@@ -1,4 +1,4 @@
-import { FamilyTools } from "../family/FamilyTools";
+import { FamilySlot } from "../family/FamilyFlow";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, isSessionProblem } from "../api";
@@ -96,6 +96,7 @@ export function ResultPage({ result, location, onSessionClosed }: Props) {
         <ul className="warnings">{profile.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
       </section>
 
+      <FamilySlot analysis />
       {profile.careNeeds.length ? (
         <>
           <section className="panel" aria-labelledby="needs-heading">
@@ -134,7 +135,6 @@ export function ResultPage({ result, location, onSessionClosed }: Props) {
         </section>
       )}
 
-      <FamilyTools needs={profile.careNeeds} located={!noLocation} />
 
       <section className="panel" aria-labelledby="case-summary-entry-heading">
         <h2 id="case-summary-entry-heading">和個管師或 1966 討論前</h2>
