@@ -8,7 +8,8 @@ export function Handoff({base,needs,summary,close}:{
   base:Base; needs:CareNeed[]; summary:CaseManagerSummaryModel; close:()=>void;
 }) {
   const notes = useContext(ToolNotes);
-  const [include,setInclude] = useState(false);
+  const [approvedNotes,approve] = useState("");
+  const include = !!notes && approvedNotes===notes;
   const [answers,setAnswers] = useState<Answers>({});
   const [step,setStep] = useState(0);
   const [status,setStatus] = useState("");
@@ -33,6 +34,10 @@ export function Handoff({base,needs,summary,close}:{
     }
     return <section className="panel case-manager-summary handoff-preview">
       <h2 className="summary-actions" ref={heading} tabIndex={-1}>核對報告後再交給個管師</h2>
+      <div className="button-row summary-actions">
+        <button type="button" className="button secondary" onClick={()=>setStep(0)}>返回修改</button>
+        <button type="button" className="button primary" onClick={()=>window.print()}>列印／另存 PDF</button>
+      </div>
       <div className="handoff-document">{text.split("\n").map((line,i)=>
         /^(Kareo｜|[一二三四五六]、|附錄｜|家庭工具箱紀錄|建議個管師訪談時核對)/.test(line)
           ? <h3 key={i}>{line}</h3> : line && <p key={i}>{line}</p>)}</div>
@@ -61,7 +66,7 @@ export function Handoff({base,needs,summary,close}:{
     </fieldset>)}
     {last && notes && <fieldset><legend>工具箱資料</legend>
       <p style={{whiteSpace:"pre-line"}}>{notes}</p>
-      <label><input type="checkbox" checked={include} onChange={e=>setInclude(e.target.checked)}/>將以上規劃一併放入報告</label>
+      <label><input type="checkbox" checked={include} onChange={e=>approve(e.target.checked ? notes : "")}/>將以上規劃一併放入報告</label>
     </fieldset>}
     <div className="button-row">
       {step>0 && <button type="button" className="button secondary" onClick={()=>setStep(step-1)}>上一段</button>}

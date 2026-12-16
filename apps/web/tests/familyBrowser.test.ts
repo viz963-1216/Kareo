@@ -29,7 +29,7 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         const flow=path=>flushSync(()=>root.render(
           <Router location={path} navigator={{createHref:()=>"/"}}>
             <FamilyFlow profile={{priority:["ASSISTIVE_DEVICE"],careNeeds:["TRANSPORTATION","ASSISTIVE_DEVICE"]}} located={false}>
-              {path==="/" ? <HomePage/> : <main className="content">{path==="/result" && <Handoff base={{...defaultAssessmentForm,ageRange:"75_84",residenceAddress:"SECRET",freeText:"SECRET"}} needs={[]}
+              {path==="/" ? <HomePage/> : <main className="content">{path==="/result" && <Handoff base={{...defaultAssessmentForm,ageRange:"75_84",mobilityLevel:"WHEELCHAIR",residenceAddress:"SECRET",freeText:"SECRET"}} needs={[]}
               summary={{generatedDate:"2026",knowledgeVersion:"test",careNeeds:[],priority:[],summaryLines:["原始說明"]}} close={()=>{}}/>}
               <FamilySlot key={path} analysis={path==="/result"}/></main>}
             </FamilyFlow>
@@ -52,6 +52,7 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         check(document.documentElement.scrollWidth<=innerWidth+1,"result overflow");
         click("label","就醫接送");
         click("button","下一段");
+        click(".handoff label","需 2 人以上協助");
         click("label","洗腎");
         click("label","每週 3 次");
         click("button","下一段");
@@ -66,9 +67,14 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         click("label","將以上規劃");
         click("button","產生並預覽報告");
         const report=()=>document.querySelector(".handoff-document").innerText;
-        for(const term of ["75–84","洗腎","每週 3 次","目前無人替班","3 層","每週規劃","原始說明","待確認"]) check(report().includes(term),"report "+term);
+        for(const term of ["75–84","需 2 人以上協助","洗腎","每週 3 次","目前無人替班","3 層","每週規劃","原始說明","待確認"]) check(report().includes(term),"report "+term);
         check(!report().includes("SECRET"),"privacy");
         check(document.documentElement.scrollWidth<=innerWidth+1,"report overflow");
+        let copied="";
+        Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{copied=text;}}});
+        click("button","複製完整報告");
+        check(copied.includes("每週 3 次")&&copied.includes("原始說明")&&!copied.includes("SECRET"),"copy report");
+        delete navigator.clipboard;
         click("button","修改補充回答");
         click("label","就醫接送");
         click("button","下一段");
