@@ -29,7 +29,8 @@ test('actual consent page permits draft reading acknowledgement without offering
       const checkbox = html.match(/<input[^>]*type="checkbox"[^>]*>/)?.[0];
       assert.ok(checkbox, 'actual page renders its acknowledgement control');
       assert.doesNotMatch(checkbox, /disabled|checked=""/, 'reading confirmation is enabled and opt-in');
-      const button = html.match(/<button[^>]*>[^<]*<\/button>/)?.[0];
+      assert.match(html, /<button type="button"[^>]*aria-expanded="false"[^>]*>開啟工具箱<\/button>/);
+      const button = html.match(/<button[^>]*type="submit"[^>]*>[^<]*<\/button>/)?.[0];
       assert.ok(button);
       assert.match(button, /disabled/, 'unchecked form cannot submit');
       if (mode === 'real') {
