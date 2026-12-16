@@ -98,7 +98,7 @@ function AppRoutes() {
           path="/assessment"
           element={hasConsent ? <AssessmentPage sessionId={sessionId} initialForm={form} onSubmit={submitAssessment} /> : <Navigate to="/consent" replace />}
         />
-        <Route path="/result" element={<ResultPage result={result} location={location} onSessionClosed={sessionClosed} />} />
+        <Route path="/result" element={<ResultPage form={form} result={result} location={location} onSessionClosed={sessionClosed} />} />
         <Route path="/resources" element={<ResourceLookupPage />} />
         <Route path="/providers/:providerId" element={<ProviderDetailPage />} />
         <Route

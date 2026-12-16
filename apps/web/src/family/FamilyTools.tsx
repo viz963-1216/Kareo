@@ -27,7 +27,7 @@ const topics: Record<CareNeed, string> = {
 };
 const money = (n: number) => n.toLocaleString("zh-TW") + " 元";
 
-export function FamilyTools({ needs = [], located = false, analysis = false }: { analysis?: boolean; needs?: readonly CareNeed[]; located?: boolean }) {
+export function FamilyTools({ needs = [], located = false, analysis = false, onNotes }: { onNotes?:(value:string)=>void; analysis?: boolean; needs?: readonly CareNeed[]; located?: boolean }) {
   const [followUp,setFollowUp] = useState("");
   const [scenario, setScenario] = useState("");
   const [comparison, setComparison] = useState("");
@@ -84,6 +84,14 @@ export function FamilyTools({ needs = [], located = false, analysis = false }: {
   if (aids.length) actions.add("ASSISTIVE_DEVICE");
   if (transport) actions.add("TRANSPORTATION");
   if (gaps.length || entries.some(([name]) => name !== "交通接送")) actions.add("HOME_CARE");
+  // Only structured planning choices, never clipboard text or personal notes.
+  const reportNotes = [
+    plan?.lines.length ? month+" 每週規劃："+plan.lines.join("；") : "",
+    gaps.length ? "待補時段："+gaps.join("、") : "",
+    ...aids.map(([task,aid])=>task+"，想詢問："+aid),
+    entries.length && !("error" in bill) ? "家庭試算："+total : "",
+  ].filter(Boolean).join("\n");
+  useLayoutEffect(()=>{ onNotes?.(reportNotes); },[onNotes,reportNotes]);
   const note = [
     "Kareo 家庭討論清單｜初步預估，請向 1966 或照管中心確認服務與補助。",
     plan?.lines.length ? month + " 每週安排：" + plan.lines.join("；") : "",

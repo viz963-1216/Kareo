@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 import type { AssessmentResponse } from "../types/api";
 import { FamilyTools } from "./FamilyTools";
 
+export const ToolNotes = createContext("");
 const Host = createContext<HTMLDivElement | null>(null);
 
 // Move the same DOM host between steps so even unfinished tool inputs survive
@@ -18,11 +19,13 @@ export function FamilyFlow({ children, profile, located }: {
   const analysis = route === "/result" && !!profile;
   const active = analysis || route === "/consent" || route === "/assessment";
   const [host] = useState(() => typeof document === "undefined" ? null : document.createElement("div"));
+  const [notes,setNotes] = useState("");
+  useLayoutEffect(()=>{ if (!analysis) setNotes(""); },[analysis]);
   const needs = analysis ? [...new Set([...profile.priority, ...profile.careNeeds])] : [];
   return <Host.Provider value={host}>
-    {children}
+    <ToolNotes.Provider value={analysis ? notes : ""}>{children}</ToolNotes.Provider>
     {active && host && createPortal(
-      <FamilyTools needs={needs} located={analysis && located} analysis={analysis} />, host
+      <FamilyTools onNotes={analysis ? setNotes : undefined} needs={needs} located={analysis && located} analysis={analysis} />, host
     )}
   </Host.Provider>;
 }

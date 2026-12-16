@@ -18,6 +18,8 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
       import "./src/styles.css";
       import {FamilyTools} from "./src/family/FamilyTools";
       import {FamilyFlow,FamilySlot} from "./src/family/FamilyFlow";
+      import {Handoff} from "./src/summary/HandoffReport";
+      import {defaultAssessmentForm} from "./src/assessment/assessmentRequest";
       import {HomePage} from "./src/pages/HomePage";
       function check(ok,reason){if(!ok) throw new Error(reason);}
       const find=(selector,t)=>[...document.querySelectorAll(selector)].find(x=>x.textContent.includes(t));
@@ -27,7 +29,9 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         const flow=path=>flushSync(()=>root.render(
           <Router location={path} navigator={{createHref:()=>"/"}}>
             <FamilyFlow profile={{priority:["ASSISTIVE_DEVICE"],careNeeds:["TRANSPORTATION","ASSISTIVE_DEVICE"]}} located={false}>
-              {path==="/" ? <HomePage/> : <main className="content"><FamilySlot key={path} analysis={path==="/result"}/></main>}
+              {path==="/" ? <HomePage/> : <main className="content">{path==="/result" && <Handoff base={{...defaultAssessmentForm,ageRange:"75_84",residenceAddress:"SECRET",freeText:"SECRET"}} needs={[]}
+              summary={{generatedDate:"2026",knowledgeVersion:"test",careNeeds:[],priority:[],summaryLines:["原始說明"]}} close={()=>{}}/>}
+              <FamilySlot key={path} analysis={path==="/result"}/></main>}
             </FamilyFlow>
           </Router>));
         flow("/");
@@ -46,6 +50,33 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         check(document.querySelector(".ft-quick strong").textContent.includes("輔具"),"priority");
         check(find(".ft-quick span","交通接送"),"schedule summary");
         check(document.documentElement.scrollWidth<=innerWidth+1,"result overflow");
+        click("label","就醫接送");
+        click("button","下一段");
+        click("label","洗腎");
+        click("label","每週 3 次");
+        click("button","下一段");
+        click("label","平日上午");
+        click("label","目前無人替班");
+        click("button","下一段");
+        click("label","必須走樓梯");
+        click("label","3 層");
+        click("button","下一段");
+        click("label","安排下一次就醫");
+        click("button","下一段");
+        click("label","將以上規劃");
+        click("button","產生並預覽報告");
+        const report=()=>document.querySelector(".handoff-document").innerText;
+        for(const term of ["75–84","洗腎","每週 3 次","目前無人替班","3 層","每週規劃","原始說明","待確認"]) check(report().includes(term),"report "+term);
+        check(!report().includes("SECRET"),"privacy");
+        check(document.documentElement.scrollWidth<=innerWidth+1,"report overflow");
+        click("button","修改補充回答");
+        click("label","就醫接送");
+        click("button","下一段");
+        check(!find(".handoff legend","外出目的"),"conditional questions");
+        for(let i=0;i<4;i++) click("button","下一段");
+        click("label","將以上規劃");
+        click("button","產生並預覽報告");
+        check(!report().includes("洗腎")&&!report().includes("每週規劃"),"exclude stale and opt-out");
         click(".ft-quick button","每月費用");
         check(find("legend","交通接送").getClientRects().length,"cost shortcut");
         flow("/");

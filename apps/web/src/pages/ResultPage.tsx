@@ -1,3 +1,5 @@
+import { Handoff } from "../summary/HandoffReport";
+import type { Base } from "../summary/handoff";
 import { FamilySlot } from "../family/FamilyFlow";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -21,6 +23,7 @@ import {
 
 const labels: Record<CareNeed, string> = { HOME_CARE: "居家照顧", HOME_MEDICAL_NURSING: "居家醫療與護理", ASSISTIVE_DEVICE: "輔具", TRANSPORTATION: "長照交通" };
 interface Props {
+  form?: Base;
   result: AssessmentResponse | null;
   location: AssessmentLocation | null;
   onSessionClosed: (closure: SessionClosure) => void;
@@ -40,7 +43,8 @@ function locationText(location: AssessmentLocation | null) {
   return `${location.city}${location.district}${location.precision === "GPS" ? "，並提供目前位置" : ""}`;
 }
 
-export function ResultPage({ result, location, onSessionClosed }: Props) {
+export function ResultPage({ form, result, location, onSessionClosed }: Props) {
+  const [report,setReport] = useState<CaseManagerSummaryModel | null>(null);
   const [summary, setSummary] = useState<CaseManagerSummaryModel | null>(null);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
   if (!result) {
@@ -96,6 +100,17 @@ export function ResultPage({ result, location, onSessionClosed }: Props) {
         <ul className="warnings">{profile.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
       </section>
 
+      {form && (report ?
+        <Handoff base={form} summary={report} needs={profile.careNeeds} close={()=>setReport(null)} />
+        : <section className="panel handoff-start">
+          <h2>準備和個管師討論？</h2>
+          <p>帶入初評，再補充家庭照顧、居家環境與服務安排。可先預覽，再自行列印或複製。</p>
+          <button type="button" className="button primary" onClick={()=>{
+            setSummary(null);
+            setReport(buildCaseManagerSummary(result,new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",dateStyle:"long"}).format(new Date())));
+          }}>準備個管師報告</button>
+        </section>)}
+
       <FamilySlot analysis />
       {profile.careNeeds.length ? (
         <>
@@ -136,11 +151,11 @@ export function ResultPage({ result, location, onSessionClosed }: Props) {
       )}
 
 
-      <section className="panel" aria-labelledby="case-summary-entry-heading">
+      {!report && <section className="panel" aria-labelledby="case-summary-entry-heading">
         <h2 id="case-summary-entry-heading">和個管師或 1966 討論前</h2>
         <p>可將本次初評結果整理成不含姓名、電話、自由文字、地址或座標的需求摘要。</p>
         <button className="button secondary" type="button" onClick={openSummary}>產生給個管師／1966 的需求摘要</button>
-      </section>
+      </section>}
 
       {summary && (
         <section className="panel case-manager-summary" aria-labelledby="case-manager-summary-heading">
