@@ -123,6 +123,14 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
     "下一步：確認可開始日期、每月自付金額與應備文件。",
   ].filter(Boolean).join("\n");
 
+  function clearTools(){
+    if((Object.keys(picks).length || Object.keys(week).length || picked.length || entries.length || done.some(Boolean) || followUp || comparison || scenario) &&
+      !window.confirm("清除本次工具箱與已加入需求？按取消可先複製討論清單。")) return;
+    Object.keys(picks).forEach(name=>edit(name));
+    setTeam({}); setFollowUp(""); setWeek({}); setDone(steps.map(()=>false)); select(services[0]);
+    setMonth(day.slice(0,7)); reset(g=>g+1); setScenario(""); setComparison(""); setRows({});
+    setPicked([]); setDiscount(""); setCopied("");
+  }
   function toggle(name: string) {
     setPicked(prev => prev.includes(name) ? prev.filter(x => x !== name) : [...prev, name]);
     setCopied("");
@@ -261,7 +269,7 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
       </details>
       {transport && <p><a href={KAREOCAR_URL} target="_blank" rel="noopener noreferrer">到 Kareocar 查詢接送（開啟新分頁）</a></p>}
       <button type="button" className="button secondary"
-        onClick={() => { Object.keys(picks).forEach(name=>edit(name)); setTeam({}); setFollowUp(""); setWeek({}); setDone(steps.map(()=>false)); select(services[0]); setMonth(day.slice(0,7)); reset(g => g + 1); setScenario(""); setComparison(""); setRows({}); setPicked([]); setDiscount(""); setCopied(""); }}>清空工具箱</button>
+        onClick={clearTools}>清空工具箱</button>
       </div>
     </section>
   );

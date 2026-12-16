@@ -54,6 +54,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         check(select("dialog[open]").innerText.includes("Cloudflare"),"privacy");
         click("dialog[open] button","返回評估");
         check(select(".assessment-form").innerText.includes("已帶入 協助沐浴"),"return step");
+        document.documentElement.style.fontSize="200%";
         click(".assessment-actions .primary");
         await waitFor("#summary-heading");
         click("button","產生給個管師");

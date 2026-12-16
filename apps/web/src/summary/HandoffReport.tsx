@@ -50,6 +50,11 @@ export function Handoff({base,needs,summary,close}:{
     const visible = new Set(interview(base,needs,next).flatMap(g=>g.fields.map(f=>f.key)));
     setAnswers(Object.fromEntries(Object.entries(next).filter(([k])=>visible.has(k))));
   }
+  function discard(){
+    if((Object.keys(rows).length || Object.keys(answers).length || include) &&
+      !window.confirm("清除補充回答？按取消可先預覽及複製報告。")) return;
+    close();
+  }
   if (!group) {
     const text = handoffText(base,needs,answers,summary,include?notes:"",detail);
     async function copy() {
@@ -69,7 +74,7 @@ export function Handoff({base,needs,summary,close}:{
         <button type="button" className="button primary" onClick={()=>window.print()}>列印／另存 PDF</button>
         <button type="button" className="button secondary" onClick={copy}>複製完整報告</button>
         <button type="button" className="button secondary" onClick={()=>setStep(0)}>修改補充回答</button>
-        <button type="button" className="button secondary" onClick={close}>清除補充回答並關閉</button>
+        <button type="button" className="button secondary" onClick={discard}>清除補充回答並關閉</button>
       </div>
       <p role="status">{status}</p>
     </section>;
@@ -98,7 +103,7 @@ export function Handoff({base,needs,summary,close}:{
     <div className="button-row">
       {step>0 && <button type="button" className="button secondary" onClick={()=>setStep(step-1)}>上一段</button>}
       <button type="button" className="button primary" onClick={()=>setStep(step+1)}>{last?"產生並預覽報告":"下一段"}</button>
-      <button type="button" className="button secondary" onClick={close}>清除補充回答並關閉</button>
+      <button type="button" className="button secondary" onClick={discard}>清除補充回答並關閉</button>
     </div>
   </section>;
 }

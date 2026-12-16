@@ -84,3 +84,12 @@
 @media print { .care-drawer,.care-controls,.start-bar {display:none!important} }
 .content.care-controls { display:flex; flex-wrap:wrap; gap:.5rem; padding-block:.5rem; margin-block:0; }
 body:has(dialog[open]) { overflow:hidden; }
+
+.handoff .care-fields input { width:100%; min-height:44px; height:auto; }
+.care-fields select { text-overflow:ellipsis; }
+.care-controls-list label { display:flex; gap:.6rem; align-items:baseline; margin-bottom:.75rem; }
+.care-controls-list input { flex:none; width:1.2rem; height:1.2rem; }
+@media print {
+  .handoff-document p { white-space:pre-line; break-inside:avoid; }
+  .care-controls-list {display:none!important}
+}

@@ -22,8 +22,12 @@ export function coverage(r:Row){
 }
 export function callText(items:string[],r:Row){
   if(!items.length && !Object.values(r).some(Boolean)) return "";
+  const prompts:Record<string,string>={
+    "新增交通需求":"新增交通需求，能否確認往返接送、輪椅空間和陪同安排？",
+    "需要增加服務":"需要增加服務，哪些時段有人力，最快何時能增加次數？",
+  };
   const requests=[...new Set([...items,r.adjust].filter(Boolean))];
   return ["家屬通話準備，尚未聯繫",r.change && "近期改變："+r.change,r.service && "受影響服務："+r.service,
-    ...requests.map(x=>"想請個管師協助："+x),
+    ...requests.map(x=>"想請個管師協助："+(prompts[x]||x)),
     "後續要向哪位服務窗口確認？",r.date?"可以在 "+r.date+" 前回覆嗎？":"請問何時方便回覆？"].filter(Boolean).join("\n");
 }
