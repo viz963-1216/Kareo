@@ -10,13 +10,14 @@ for(const [path,name,method] of [...endpoints,["/api/v1/session","session","DELE
     assert.ok(config.includes('from = "'+path+'"\n  to = "/.netlify/functions/'+name+'"'));
     const route=path.replace(/:\w+/g,"TEST_1");
     const req=new Request(base+route+"?status=NEEDS_REVIEW",{method,
-      headers:{"x-kareo-session-token":"session","x-kareo-admin-token":"admin","cookie":"private","x-forwarded-for":"ignored"},
+      headers:{"x-kareo-session-token":"session","x-kareo-admin-token":"admin","cookie":"private","idempotency-key":"test-123","x-forwarded-for":"ignored"},
       body:method==="POST"?"{}":null});
     assert.equal((await publicRouter({})(req)).status,404);
     let captured;
     const res=await privateRouter({[name]:async e=>{captured=e;return {statusCode:200,body:"{}"};}})(req);
     assert.equal(res.status,200);
     assert.equal(res.headers.get("cache-control"),"no-store");
+    assert.equal(captured.headers["idempotency-key"],name==="leads"?"test-123":undefined);
     assert.equal(captured.path,route);
     assert.equal(captured.queryStringParameters.status,"NEEDS_REVIEW");
     assert.equal(captured.body,method==="POST"?"{}":null);

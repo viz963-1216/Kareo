@@ -28,6 +28,8 @@ export function privateRouter(handlers) {
     const headers={"x-nf-client-connection-ip":request.headers.get("cf-connecting-ip")??undefined};
     const token=item.name.startsWith("admin")?"x-kareo-admin-token":"x-kareo-session-token";
     if(request.headers.has(token)) headers[token]=request.headers.get(token);
+    if(item.name==="leads" && request.headers.has("idempotency-key"))
+      headers["idempotency-key"]=request.headers.get("idempotency-key");
     const chunks=[];
     let size=0;
     try{

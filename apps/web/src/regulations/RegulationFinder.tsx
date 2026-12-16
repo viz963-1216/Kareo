@@ -4,7 +4,7 @@ import { addLetters,indexEntries,lookup,types } from "./indexing";
 import "./regulations.css";
 
 type Index = ReturnType<typeof indexEntries>;
-export const revision = "TW-LTC-20261216-r3";
+export const revision = "TW-LTC-20261216-r4";
 // No unpublished material may be used by assessment or benefit calculation.
 // Official bibliographic records link out. Unreviewed transcriptions stay in local development.
 async function readIndex() {
@@ -74,9 +74,10 @@ function Results({ index, initial }: { index:Index; initial:string }) {
         {r.notice && <details><summary>分階段施行或日期說明</summary><p>{r.notice}</p></details>}
         {body && <details><summary>{r.kind==="條文"?"閱讀條文":r.kind==="碼別"?"查閱附表摘錄":r.kind==="已發布資訊"?"閱讀制度說明":"檢視函文節錄"}</summary><p className="lr-body">{body}</p></details>}
         {!body && <p>書目索引 · 需開啟來源查閱內文</p>}
+        {r.locator && <p>{r.locator}。若未自動定位，請在官方頁面搜尋「{r.no || (r.id==="notice-142"?"20-附件":r.id==="notice-116"?"標註修訂版":r.title)}」。</p>}
         <div className="lr-actions">
-          <a target="_blank" rel="noreferrer" href={r.url}>{r.url.includes("ltc.tainan.gov.tw/mode04")?"臺南市函釋專區 ↗":r.url.includes("/agecare/")?"新北市年度彙整 ↗":r.kind==="附表"||r.kind==="碼別"?"官方附件 ↗":"官方來源 ↗"}</a>
-          {r.direct && <a target="_blank" rel="noreferrer" href={r.direct}>{r.direct.toLowerCase().includes(".pdf") ? "相關公文 PDF ↗" : "相關公文 ↗"}</a>}
+          <a target="_blank" rel="noreferrer" href={r.url}>{r.locator?"開啟官方目錄 ↗":r.url.includes("ltc.tainan.gov.tw/mode04")?"臺南市函釋專區 ↗":r.url.includes("/agecare/")?"新北市年度彙整 ↗":r.kind==="附表"||r.kind==="碼別"?"官方附件 ↗":"官方來源 ↗"}</a>
+          {r.direct && <a target="_blank" rel="noreferrer" href={r.direct}>{/\.(zip|7z)$/i.test(r.direct) ? "官方壓縮檔（"+r.direct.split(".").pop()?.toUpperCase()+"）↗" : r.direct.toLowerCase().includes(".pdf") ? "相關公文 PDF ↗" : "相關公文 ↗"}</a>}
           {r.kind==="條文" && <a target="_blank" rel="noreferrer" href={r.url.split("&flno=")[0].replace("LawSingle","LawAll")}>完整法規 ↗</a>}
         </div>
       </article>)}

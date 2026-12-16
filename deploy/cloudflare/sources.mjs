@@ -3,7 +3,7 @@ import {pathToFileURL} from "node:url";
 
 export function registry(){
   const read=name=>JSON.parse(readFileSync(new URL("../../apps/web/src/regulations/"+name+".json",import.meta.url),"utf8"));
-  const {refs,extra}=read("letters");
+  const {refs,extra,locations}=read("letters");
   const sources=new Map();
   function add(raw,row,law){
     const url=new URL(raw);
@@ -21,7 +21,7 @@ export function registry(){
       if(!code || !/^[A-Z]\d{7}$/.test(code)) throw Error("Invalid PCode");
       add("https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode="+code,r,{code,title:r.title,date:r.date,notice:r.notice});
     }else{
-      add(r.url,r);
+      add(locations.find(x=>x.id===r.id&&x.title===r.title&&x.no===r.no)?.url??r.url,r);
       const direct=refs.find(x=>x.id===r.id&&x.no===r.no)?.direct??r.direct;
       if(direct) add(direct,r);
     }

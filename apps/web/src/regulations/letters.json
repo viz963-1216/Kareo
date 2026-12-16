@@ -117,7 +117,8 @@
       "no": "衛部顧字第1151962154號函",
       "date": "2026-07-30",
       "title": "A單位個管人員兼任其他職務",
-      "url": "https://ltc.tainan.gov.tw/mode04.asp?m=20251201094516438&t=list"
+      "url": "https://ltc.tainan.gov.tw/mode04.asp?m=20251201094516438&t=list",
+      "direct": "https://ltc.tainan.gov.tw/upload/Case120260807110343.7z"
     },
     {
       "id": "notice-1151962366",
@@ -166,7 +167,8 @@
       "no": "衛部顧字第1150125928號函",
       "date": "2026-06-22",
       "title": "特約管理辦法第25條與長服法第32條之2的裁罰適用",
-      "url": "https://ltc.tainan.gov.tw/mode04.asp?m=20251201094516438&t=list"
+      "url": "https://ltc.tainan.gov.tw/mode04.asp?m=20251201094516438&t=list",
+      "direct": "https://ltc.tainan.gov.tw/upload/Case120260701092054.zip"
     },
     {
       "id": "notice-1150123051",
@@ -801,6 +803,592 @@
       "no": "",
       "direct": "https://www.mohw.gov.tw/dl-93112-e78219b0-99c8-4739-995a-58d50ef425ee.html#page=1",
       "topic": "長期照顧到宅沐浴車服務之標準化課程及辦訓單位規定事項"
+    }
+  ],
+  "locations": [
+    {
+      "id": "notice-2",
+      "no": "衛部顧字第1151962402號函",
+      "title": "安置於兒童及少年團體之身障兒童是否適用長照服務釋疑",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111524090375?id=26033111470133074",
+      "keyword": "1151962402號",
+      "hint": "新北市 115 年函釋 · 1151962402號"
+    },
+    {
+      "id": "notice-11",
+      "no": "衛部顧字第1141963228號函",
+      "title": "社區長照機構申請停業期間，業務負責人於照管系統登錄案",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111253858824?id=26033111253300860",
+      "keyword": "1141963228號",
+      "hint": "新北市 114 年彙整檔 · 11"
+    },
+    {
+      "id": "notice-13",
+      "no": "衛部顧字第1141963263號函",
+      "title": "住宿式及含住宿式之綜合式長期照顧服務機構之住民資料相關提醒",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111253858824?id=26033111253300860",
+      "keyword": "1141963263號",
+      "hint": "新北市 114 年彙整檔 · 10"
+    },
+    {
+      "id": "notice-14",
+      "no": "衛部顧字第1141961885號函",
+      "title": "長照喘息服務與身心障礙者臨時及短期照顧服務相關規範",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111253858824?id=26033111253300860",
+      "keyword": "1141961885號",
+      "hint": "新北市 114 年彙整檔 · 09"
+    },
+    {
+      "id": "notice-15",
+      "no": "衛部顧字第1141961785號函",
+      "title": "轄內住宿式長照機構落實於本部長照機構暨長照人員相關管理資訊系統住民登打住民資料",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111253858824?id=26033111253300860",
+      "keyword": "1141961785號",
+      "hint": "新北市 114 年彙整檔 · 08"
+    },
+    {
+      "id": "notice-16",
+      "no": "",
+      "title": "1140623衛福部長照機構暨人員管理系統OG100機構管理新增喘息功能操作說明",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111253858824?id=26033111253300860",
+      "keyword": "08附件-1140623衛福部長照機構暨人員管理系統OG100機構管理新增喘息功能操作說明",
+      "hint": "新北市 114 年彙整檔 · 08附件"
+    },
+    {
+      "id": "notice-17",
+      "no": "衛部顧字第1141961799號函",
+      "title": "修正「為民眾申報長照特別扣除額之需求，特約單位依規定格式開立收據」",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111253858824?id=26033111253300860",
+      "keyword": "1141961799號",
+      "hint": "新北市 114 年彙整檔 · 07"
+    },
+    {
+      "id": "notice-18",
+      "no": "衛部顧字第1141961748號函",
+      "title": "特約長照服務提供單位之老人福利機構接受機構喘息(GA05)服務",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111253858824?id=26033111253300860",
+      "keyword": "1141961748號",
+      "hint": "新北市 114 年彙整檔 · 06"
+    },
+    {
+      "id": "notice-19",
+      "no": "衛部顧字第1140117912號函",
+      "title": "GA05若有定期回診需求，陪診費及交通費相關函釋",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111253858824?id=26033111253300860",
+      "keyword": "1140117912號",
+      "hint": "新北市 114 年彙整檔 · 05"
+    },
+    {
+      "id": "notice-20",
+      "no": "衛部顧字第1140116039號函",
+      "title": "GA09與DA01申報上應不互斥",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111253858824?id=26033111253300860",
+      "keyword": "1140116039號",
+      "hint": "新北市 114 年彙整檔 · 04"
+    },
+    {
+      "id": "notice-21",
+      "no": "衛部顧字第1141961087號函",
+      "title": "GA07支審系統檢核登錄",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111253858824?id=26033111253300860",
+      "keyword": "1141961087號",
+      "hint": "新北市 114 年彙整檔 · 03"
+    },
+    {
+      "id": "notice-22",
+      "no": "衛部顧字第1141960602號",
+      "title": "GA05儀器設備支付",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111253858824?id=26033111253300860",
+      "keyword": "1141960602號",
+      "hint": "新北市 114 年彙整檔 · 02"
+    },
+    {
+      "id": "notice-24",
+      "no": "衛部顧字第1131963620號函",
+      "title": "喘息核銷新增檢核條件",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111210369624?id=26033111194058833",
+      "keyword": "1131963620號",
+      "hint": "新北市 113 年彙整檔 · 07"
+    },
+    {
+      "id": "notice-25",
+      "no": "衛部顧字第1130154540號函",
+      "title": "1070430衛部顧字第1071960579號函適用疑義(居服員薪資)",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111210369624?id=26033111194058833",
+      "keyword": "1130154540號",
+      "hint": "新北市 113 年彙整檔 · 08"
+    },
+    {
+      "id": "notice-26",
+      "no": "衛部顧字第1130142514號函",
+      "title": "機構喘息服務使用氧氣是否另收設備相關費用一案",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111210369624?id=26033111194058833",
+      "keyword": "1130142514號",
+      "hint": "新北市 113 年彙整檔 · 06"
+    },
+    {
+      "id": "notice-28",
+      "no": "衛部顧字第1131961919號函",
+      "title": "陪同外出(BA13)服務使用範圍及陪同就醫(BA14)得否陪同手術",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111210369624?id=26033111194058833",
+      "keyword": "1131961919號",
+      "hint": "新北市 113 年彙整檔 · 04"
+    },
+    {
+      "id": "notice-30",
+      "no": "衛部顧字第1130117498號函",
+      "title": "有關居家喘息服務(GA09)服務內容疑義一案",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111210369624?id=26033111194058833",
+      "keyword": "1130117498號",
+      "hint": "新北市 113 年彙整檔 · 03"
+    },
+    {
+      "id": "notice-31",
+      "no": "衛部顧字第1131960954號函",
+      "title": "有關喘息服務及短照服務之使用目的及對象一案",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111210369624?id=26033111194058833",
+      "keyword": "1131960954號",
+      "hint": "新北市 113 年彙整檔 · 02"
+    },
+    {
+      "id": "notice-34",
+      "no": "衛部顧字第1121962390號函",
+      "title": "重申GA06服務對象內容及方式，並請多加利用日照、小規機之居服",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111043503986?id=26033111024058123",
+      "keyword": "1121962390號",
+      "hint": "新北市 112 年彙整檔 · 09"
+    },
+    {
+      "id": "notice-35",
+      "no": "衛部顧字第1120132008號函",
+      "title": "GA09實務疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111043503986?id=26033111024058123",
+      "keyword": "1120132008號",
+      "hint": "新北市 112 年彙整檔 · 08"
+    },
+    {
+      "id": "notice-36",
+      "no": "衛部顧字第1121962108號函",
+      "title": "GA05核定及適用範圍疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111043503986?id=26033111024058123",
+      "keyword": "1121962108號",
+      "hint": "新北市 112 年彙整檔 · 07"
+    },
+    {
+      "id": "notice-38",
+      "no": "衛部顧字第1121961287號函",
+      "title": "GA05核定及適用範圍",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111043503986?id=26033111024058123",
+      "keyword": "1121961287號",
+      "hint": "新北市 112 年彙整檔 · 05"
+    },
+    {
+      "id": "notice-40",
+      "no": "衛部顧字第1121960027號",
+      "title": "居家照顧服務員薪資規定及勞動契約清楚註明薪資給付方式",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111043503986?id=26033111024058123",
+      "keyword": "1121960027號",
+      "hint": "新北市 112 年彙整檔 · 03"
+    },
+    {
+      "id": "notice-41",
+      "no": "衛部顧字第1121960131號",
+      "title": "外看請假返回來源國期間，可銜接使用長照服務一案",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111043503986?id=26033111024058123",
+      "keyword": "1121960131號",
+      "hint": "新北市 112 年彙整檔 · 02"
+    },
+    {
+      "id": "notice-42",
+      "no": "衛部護字第1121460002號",
+      "title": "衛部護字第1121460002號-長照人員為身權法責任通報人員",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111043503986?id=26033111024058123",
+      "keyword": "1121460002號",
+      "hint": "新北市 112 年彙整檔 · 01"
+    },
+    {
+      "id": "notice-47",
+      "no": "衛部顧字第1111962065號",
+      "title": "釋示機構住宿式喘息服務照顧組合給付單位機算基準疑義一案",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111020629658?id=26033111005727121",
+      "keyword": "1111962065號",
+      "hint": "新北市 111 年彙整檔 · 22"
+    },
+    {
+      "id": "notice-50",
+      "no": "衛部顧字第1111962270號",
+      "title": "有關長期照顧服務申請及給付辦法之日間照顧服務(BB01至BB14)支付內容",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111020629658?id=26033111005727121",
+      "keyword": "1111962270號",
+      "hint": "新北市 111 年彙整檔 · 17"
+    },
+    {
+      "id": "notice-54",
+      "no": "衛部顧字第1110129543號",
+      "title": "居服員自行提供交通工具搭載個案期間不得申報BA13，若個案有交通接送應由符合資格之交通業者或交通特約單位提供",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111020629658?id=26033111005727121",
+      "keyword": "1110129543號",
+      "hint": "新北市 111 年彙整檔 · 13"
+    },
+    {
+      "id": "notice-55",
+      "no": "衛部顧字第1110125518號",
+      "title": "家務協助及代購服務(BA15、BA16)服務對象需在宅之疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111020629658?id=26033111005727121",
+      "keyword": "1110125518號",
+      "hint": "新北市 111 年彙整檔 · 12"
+    },
+    {
+      "id": "notice-56",
+      "no": "衛部顧字第1111961129號函",
+      "title": "巡視服務(BA22)內容與執行列計之疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111020629658?id=26033111005727121",
+      "keyword": "1111961129號",
+      "hint": "新北市 111 年彙整檔 · 10"
+    },
+    {
+      "id": "notice-62",
+      "no": "勞動條2字第1110049762號",
+      "title": "勞動條2字第1110049762號-勞工未休特別休假工資計算疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111020629658?id=26033111005727121",
+      "keyword": "1110049762號",
+      "hint": "新北市 111 年彙整檔 · 06"
+    },
+    {
+      "id": "notice-64",
+      "no": "衛部顧字第1111960186號",
+      "title": "長照交通接送服務增修部分",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111020629658?id=26033111005727121",
+      "keyword": "1111960186號",
+      "hint": "新北市 111 年彙整檔 · 02"
+    },
+    {
+      "id": "notice-65",
+      "no": "勞職授字第1110200035號",
+      "title": "勞職授字第1110200035號-有關貴府送貴轄特約長期照顧服務機構反應照服員「AA碼加給」疑義一案",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111020629658?id=26033111005727121",
+      "keyword": "1110200035號",
+      "hint": "新北市 111 年彙整檔 · 05"
+    },
+    {
+      "id": "notice-67",
+      "no": "衛部顧字第1101963398號",
+      "title": "長照交通接送服務獎助補助車輛租金疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111001913277?id=26033110590947682",
+      "keyword": "1101963398號",
+      "hint": "新北市 110 年彙整檔 · 12"
+    },
+    {
+      "id": "notice-73",
+      "no": "衛部顧字第1100123937號",
+      "title": "長照交通接送獎助車輛租金辦理規定",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111001913277?id=26033110590947682",
+      "keyword": "1100123937號",
+      "hint": "新北市 110 年彙整檔 · 09"
+    },
+    {
+      "id": "notice-75",
+      "no": "衛部顧字第1101961616號",
+      "title": "服務起訖點可以接送醫療院所設置社區疫苗注射站",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111001913277?id=26033110590947682",
+      "keyword": "1101961616號",
+      "hint": "新北市 110 年彙整檔 · 07"
+    },
+    {
+      "id": "notice-78",
+      "no": "衛部顧字第1101960884號",
+      "title": "定期復健或洗腎可非自案家出發或抵達者得申報BA13服務費用",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111001913277?id=26033110590947682",
+      "keyword": "1101960884號",
+      "hint": "新北市 110 年彙整檔 · 04"
+    },
+    {
+      "id": "notice-79",
+      "no": "衛部顧字第1101960737號",
+      "title": "有關服務單位因長照服務個案家境特殊情形自付額一案",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111001913277?id=26033110590947682",
+      "keyword": "1101960737號",
+      "hint": "新北市 110 年彙整檔 · 03"
+    },
+    {
+      "id": "notice-80",
+      "no": "衛部顧字第1100109390號",
+      "title": "陪同外出(BA13)起訖一端點需在案家，得申報服務費用",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111001913277?id=26033110590947682",
+      "keyword": "1100109390號",
+      "hint": "新北市 110 年彙整檔 · 02"
+    },
+    {
+      "id": "notice-81",
+      "no": "衛部顧字第1100105326號",
+      "title": "同性婚姻之親屬請領長照服務費用疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111001913277?id=26033110590947682",
+      "keyword": "1100105326號",
+      "hint": "新北市 110 年彙整檔 · 01"
+    },
+    {
+      "id": "notice-83",
+      "no": "勞動關2字第1090128853號",
+      "title": "勞動關2字第1090128853號-廠商涉有偽造照顧服務員證件及苛刻員工等情事",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110575829231?id=26033110544340505",
+      "keyword": "1090128853號",
+      "hint": "新北市 109 年彙整檔 · 17"
+    },
+    {
+      "id": "notice-86",
+      "no": "衛部顧字第1091962544號",
+      "title": "居家喘息服務項目(進食)內容",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110575829231?id=26033110544340505",
+      "keyword": "1091962544號",
+      "hint": "新北市 109 年彙整檔 · 13"
+    },
+    {
+      "id": "notice-88",
+      "no": "衛部顧字第1091962464號",
+      "title": "社會福利別轉換給付疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110575829231?id=26033110544340505",
+      "keyword": "1091962464號",
+      "hint": "新北市 109 年彙整檔 · 11"
+    },
+    {
+      "id": "notice-90",
+      "no": "衛部醫字第1091665312號",
+      "title": "衛部醫字第1091665312號-非醫事人員執行之適法性",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110575829231?id=26033110544340505",
+      "keyword": "1091665312號",
+      "hint": "新北市 109 年彙整檔 · 14"
+    },
+    {
+      "id": "notice-96",
+      "no": "衛部顧字第1091960405號",
+      "title": "「居家失能個案家庭醫師照護方案」執行之延長開立期限.課程受訓期限",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110575829231?id=26033110544340505",
+      "keyword": "1091960405號",
+      "hint": "新北市 109 年彙整檔 · 05"
+    },
+    {
+      "id": "notice-102",
+      "no": "衛部顧字第1081963051號",
+      "title": "CB03-04執行模式",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1081963051號",
+      "hint": "新北市 108 年彙整檔 · 23"
+    },
+    {
+      "id": "notice-103",
+      "no": "衛部顧字第1081962810號",
+      "title": "居家喘息服務實務使用疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1081962810號",
+      "hint": "新北市 108 年彙整檔 · 25"
+    },
+    {
+      "id": "notice-106",
+      "no": "衛部顧字第1081962574A號",
+      "title": "修正「擴大外籍看護工家庭使用喘息服務」計畫放寬適用對象條件",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1081962574A號",
+      "hint": "新北市 108 年彙整檔 · 20"
+    },
+    {
+      "id": "notice-108",
+      "no": "衛部顧字第1081962276號",
+      "title": "喘息服務(G碼)有關到校陪同就讀",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1081962276號",
+      "hint": "新北市 108 年彙整檔 · 19"
+    },
+    {
+      "id": "notice-109",
+      "no": "衛部顧字第1080127162號",
+      "title": "喘息服務(G碼)所述交通服務還蓋範圍",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1080127162號",
+      "hint": "新北市 108 年彙整檔 · 18"
+    },
+    {
+      "id": "notice-111",
+      "no": "衛部顧字第1080122529號",
+      "title": "釋疑「擴大外籍看護工家庭使用喘息服務」計畫疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1080122529號",
+      "hint": "新北市 108 年彙整檔 · 15"
+    },
+    {
+      "id": "notice-116",
+      "no": "",
+      "title": "1080507衛福部-CMS量表修訂-標註版",
+      "url": "https://1966.gov.tw/LTC/cp-6440-47563-207.html",
+      "keyword": "1080507公告--照顧管理評估量表(標註修訂版).pdf",
+      "hint": "衛福部附件第 3 項 · 標註修訂版"
+    },
+    {
+      "id": "notice-118",
+      "no": "衛部顧字第1081960400號",
+      "title": "公會簽訂特約適格函釋",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1081960400號",
+      "hint": "新北市 108 年彙整檔 · 10"
+    },
+    {
+      "id": "notice-119",
+      "no": "衛部顧字第1080111954號",
+      "title": "基準收費疑義函釋",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1080111954號",
+      "hint": "新北市 108 年彙整檔 · 11"
+    },
+    {
+      "id": "notice-121",
+      "no": "衛部顧字第1080111945號",
+      "title": "函釋有關外籍看護工使用喘息服務計畫",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1080111945號",
+      "hint": "新北市 108 年彙整檔 · 09"
+    },
+    {
+      "id": "notice-126",
+      "no": "衛部顧字第1081960120號",
+      "title": "有關長照機構收費開立收據疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1081960120號",
+      "hint": "新北市 108 年彙整檔 · 02"
+    },
+    {
+      "id": "notice-127",
+      "no": "衛部顧字第1081960337號",
+      "title": "長照交通接送獎助車輛租金疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1081960337號",
+      "hint": "新北市 108 年彙整檔 · 03"
+    },
+    {
+      "id": "notice-128",
+      "no": "衛部顧字第1081960114號",
+      "title": "醫事人員投入長照專業之建議",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "1081960114號",
+      "hint": "新北市 108 年彙整檔 · 01"
+    },
+    {
+      "id": "notice-130",
+      "no": "衛部顧字第1071962275A號",
+      "title": "公告聘有外籍看護個案喘息服務使用原則",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110520541608?id=26033110475838647",
+      "keyword": "1071962275A號",
+      "hint": "新北市 107 年彙整檔 · 12"
+    },
+    {
+      "id": "notice-132",
+      "no": "衛部顧字第1071962102號",
+      "title": "修訂「長照專業服務手冊」",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110520541608?id=26033110475838647",
+      "keyword": "1071962102號",
+      "hint": "新北市 107 年彙整檔 · 10"
+    },
+    {
+      "id": "notice-133",
+      "no": "衛部顧字第1071961837號",
+      "title": "長照107年8月份特約費用申報請比照1至7月辦理",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110520541608?id=26033110475838647",
+      "keyword": "1071961837號",
+      "hint": "新北市 107 年彙整檔 · 09"
+    },
+    {
+      "id": "notice-135",
+      "no": "衛部顧字第1071961529號",
+      "title": "長照107年7月份特約費用申報比照1至6月辦理",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110520541608?id=26033110475838647",
+      "keyword": "1071961529號",
+      "hint": "新北市 107 年彙整檔 · 07"
+    },
+    {
+      "id": "notice-136",
+      "no": "衛部顧字第1071961468號",
+      "title": "交通接送(DA01碼)適用範圍",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110520541608?id=26033110475838647",
+      "keyword": "1071961468號",
+      "hint": "新北市 107 年彙整檔 · 06"
+    },
+    {
+      "id": "notice-137",
+      "no": "衛部顧字第1071960779號",
+      "title": "長照給付支付基準BA04釋疑",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110520541608?id=26033110475838647",
+      "keyword": "1071960779號",
+      "hint": "新北市 107 年彙整檔 · 05"
+    },
+    {
+      "id": "notice-139",
+      "no": "衛部顧字第1070105225號",
+      "title": "巷弄長照站規格疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110520541608?id=26033110475838647",
+      "keyword": "1070105225號",
+      "hint": "新北市 107 年彙整檔 · 03"
+    },
+    {
+      "id": "notice-140",
+      "no": "衛部顧字第1071960143號",
+      "title": "輔具執行疑義補充說明",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110520541608?id=26033110475838647",
+      "keyword": "1071960143號",
+      "hint": "新北市 107 年彙整檔 · 02"
+    },
+    {
+      "id": "notice-141",
+      "no": "衛部顧字第1070102113號",
+      "title": "輔具執行疑義",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110520541608?id=26033110475838647",
+      "keyword": "1070102113號",
+      "hint": "新北市 107 年彙整檔 · 01"
+    },
+    {
+      "id": "notice-142",
+      "no": "",
+      "title": "20附件",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110541563501?id=26033110521866015",
+      "keyword": "20-附件",
+      "hint": "新北市 108 年彙整檔 · 20 · 第 20 號函附件，請核對原檔"
+    },
+    {
+      "id": "notice-144",
+      "no": "",
+      "title": "03附件1_應登載於照顧服務管理資訊平台之專業服務紀錄內容",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033110575829231?id=26033110544340505",
+      "keyword": "03附件1_應登載於照顧服務管理資訊平台之專業服務紀錄內容",
+      "hint": "新北市 109 年彙整檔 · 03附件1_應登載於照顧服務管理資訊平台之專業服務紀錄內容"
+    },
+    {
+      "id": "notice-150",
+      "no": "",
+      "title": "原住民族委員會111年課程表-1",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111020629658?id=26033111005727121",
+      "keyword": "20附件1-原住民族委員會111年課程表-1",
+      "hint": "新北市 111 年彙整檔 · 20附件1"
+    },
+    {
+      "id": "notice-151",
+      "no": "",
+      "title": "原住民族委員會111年課程表-2",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111020629658?id=26033111005727121",
+      "keyword": "20附件2-原住民族委員會111年課程表-2",
+      "hint": "新北市 111 年彙整檔 · 20附件2"
+    },
+    {
+      "id": "notice-154",
+      "no": "",
+      "title": "申請外籍移工單次重入國許可須知",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111043503986?id=26033111024058123",
+      "keyword": "02附件-申請外籍移工單次重入國許可須知",
+      "hint": "新北市 112 年彙整檔 · 02附件"
+    },
+    {
+      "id": "notice-156",
+      "no": "",
+      "title": "喘息服務額度案例",
+      "url": "https://www.missing.ntpc.gov.tw/w/agecare/ann-central_26033111524090375?id=26033111470133074",
+      "keyword": "喘息服務額度案例",
+      "hint": "新北市 115 年函釋 · 喘息服務額度案例"
     }
   ]
 }

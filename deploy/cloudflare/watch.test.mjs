@@ -74,3 +74,20 @@ test("official redirects stay on the same HTTPS origin and stop after three hops
     assert.equal(kv.rows("report")[0].reason??null,reason);
   }
 });
+
+test("retry transient failure once, reject HTML posing as archive",async()=>{
+  let calls=0;
+  const kv=memory();
+  const src={url:"https://ltc.tainan.gov.tw/sample.7z",ids:["fixture"]};
+  const data=new Uint8Array(256);
+  data.set([55,122,188,175,39,28]);
+  const get=async()=>++calls===1?new Response(null,{status:522}):new Response(data);
+  assert.equal(await check(src,kv,start,get),"BASELINE");
+  assert.equal(kv.rows("report")[0].retryReason,"HTTP_522");
+  assert.equal(calls,2);
+  assert.equal(await check(src,kv,start+1,html({1:"a"})),"FAILED");
+  assert.equal(kv.rows("report")[0].reason,"INVALID_ARCHIVE");
+  assert.equal(await check(src,kv,start+2,async()=>{calls++;return new Response(null,{status:403})}),"FAILED");
+  assert.equal(calls,3);
+  assert.equal(kv.rows("latest").length,1);
+});

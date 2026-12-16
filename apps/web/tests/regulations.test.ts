@@ -68,7 +68,7 @@ test("regional directory covers 22 jurisdictions and uses official sources",()=>
 });
 test("supplemental references match original document numbers without publishing text",()=>{
   assert.equal(lookup(publicIndex,"","函釋與附件").length,198);
-  assert.equal(lookup(publicIndex,"","函釋與附件").filter(h=>h.row.direct).length,123);
+  assert.equal(lookup(publicIndex,"","函釋與附件").filter(h=>h.row.direct).length,125);
   assert.equal(new Set(letters.refs.map(r=>r.id)).size,67);
   assert.ok(lookup(publicIndex,"BA13","函釋與附件").some(h=>h.row.title.includes("洗腎") && h.row.direct));
   for(const ref of letters.refs) {
@@ -79,4 +79,16 @@ test("supplemental references match original document numbers without publishing
     assert.equal(addLetters([{...h.row,no:"其他文號",direct:undefined}],letters).at(-1)?.direct,undefined);
   }
   assert.ok(lookup(publicIndex,"FA23","函釋與附件","115 年").some(h=>h.row.no.includes("1151962636") && h.row.direct));
+});
+
+test("every public letter has a document or matched official directory location",()=>{
+  const rows=combined.filter(r=>r.kind==="函釋與附件");
+  assert.equal(rows.filter(r=>r.locator).length,73);
+  for(const r of rows) assert.ok(r.direct || (r.locator && r.url.includes("#:~:text=")),r.id);
+  assert.match(rows.find(r=>r.id==="notice-67")!.locator!,/110 年彙整檔/);
+  assert.match(rows.find(r=>r.id==="notice-116")!.url,/1966\.gov\.tw/);
+  for(const loc of letters.locations){
+    const row=rows.find(r=>r.id===loc.id)!;
+    assert.equal(addLetters([{...row,title:"其他",locator:undefined}],letters).at(-1)?.locator,undefined);
+  }
 });

@@ -1,4 +1,5 @@
-// Bundle and exercise rejection paths without network or service credentials.
+// Bundle and exercise synthetic session and rejection paths without network or service credentials.
+import {createHash,randomUUID} from "node:crypto";
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {mkdtemp,rm} from "node:fs/promises";
@@ -16,7 +17,7 @@ try {
   delete process.env.SUPABASE_URL;
   let network=0;
   globalThis.fetch=async()=>{network++; throw Error("Offline");};
-  const {default:worker,journal}=await import(pathToFileURL(outfile).href);
+  const {default:worker,journal,migrateJournal}=await import(pathToFileURL(outfile).href);
   const projectRef="a".repeat(20);
   const saved=new Map();
   const env={SUPABASE_URL:"https://"+projectRef+".supabase.co",DELETION_JOURNAL:{
@@ -30,6 +31,13 @@ try {
   await j.record("TEST","USER_DELETED",at);
   assert.equal((await j.record("TEST","USER_DELETED","2026-01-02T00:00:00Z")).requestedAt,at);
   assert.equal((await j.readAll()).length,1);
+  const legacy={projectRef,readAll:async()=>[{schemaVersion:1,projectRef,sessionId:"LEGACY",action:"CONSENT_WITHDRAWN",requestedAt:at}]};
+  assert.equal((await migrateJournal(legacy,j)).pending,1);
+  assert.equal((await j.readAll()).length,1);
+  await assert.rejects(migrateJournal({...legacy,projectRef:"b".repeat(20)},j),/MISMATCH/);
+  assert.equal((await migrateJournal(legacy,j,{apply:true})).verified,true);
+  assert.equal((await migrateJournal(legacy,j)).pending,0);
+  await assert.rejects(migrateJournal({...legacy,readAll:async()=>[{...(await legacy.readAll())[0],requestedAt:"2026-01-02T00:00:00Z"}]},j,{apply:true}),/CONFLICT/);
   for(const [path,name,method] of [...endpoints,["/api/v1/session","session","DELETE"]]){
     const req=new Request("https://offline.test"+path.replace(/:\w+/g,"TEST"),{method,body:method==="POST"?"{":null});
     const res=await worker.fetch(req,env);
@@ -38,5 +46,55 @@ try {
     assert.equal(res.headers.get("cache-control"),"no-store");
   }
   assert.equal(network,0);
-  console.log("Kareo private bundle offline checks passed (17 denied requests + deletion journal)");
+  // Exercise actual auth and session services against synthetic PostgREST responses only.
+  const hash=value=>createHash("sha256").update(value).digest("hex");
+  const operatorKey=randomUUID(),operatorId="SYNTHETIC";
+  let row,admin,unexpected=0;
+  process.env.SUPABASE_URL=env.SUPABASE_URL;
+  process.env.SUPABASE_SERVICE_ROLE_KEY=randomUUID();
+  globalThis.fetch=async(input,init)=>{
+    const req=new Request(input,init),url=new URL(req.url);
+    assert.equal(url.origin,env.SUPABASE_URL);
+    const route=req.method+" "+url.pathname.replace(/^\/rest\/v1\//,"");
+    const one=data=>Response.json(req.headers.get("accept")?.includes("vnd.pgrst.object")?data:[data]);
+    switch(route){
+      case "POST rpc/check_rate_limit": return Response.json({allowed:true});
+      case "GET internal_operators":
+        assert.equal(url.searchParams.get("id"),"eq."+operatorId);
+        return one({id:operatorId,roles:["KNOWLEDGE_PUBLISHER"],active:true,revoked_at:null,key_hash:hash(operatorKey)});
+      case "POST admin_sessions": admin=await req.json();break;
+      case "POST sessions": row=await req.json();break;
+      case "GET sessions":
+        assert.equal(url.searchParams.get("token_hash"),"eq."+row.token_hash);
+        return one(row);
+      case "PATCH sessions": Object.assign(row,await req.json());break;
+      case "POST rpc/request_session_deletion":
+        assert.equal((await req.json()).payload.sessionId,row.id);
+        assert.ok((await j.readAll()).some(r=>r.sessionId===row.id&&r.action==="USER_DELETED"));
+        row.status="DELETION_REQUESTED";
+        return Response.json({updated:true,leadsCancelled:0});
+      default: unexpected++; throw Error("Unexpected offline operation");
+    }
+    return new Response(null,{status:201});
+  };
+  async function call(path,body,token){
+    const headers={"cf-connecting-ip":"192.0.2.1","content-type":"application/json"};
+    if(token) headers["x-kareo-session-token"]=token;
+    const res=await worker.fetch(new Request("https://offline.test/api/v1/"+path,{
+      method:token?"DELETE":"POST",headers,body:token?undefined:JSON.stringify(body)}),env);
+    assert.equal(res.headers.get("cache-control"),"no-store");
+    return res.json();
+  }
+  const login=await call("admin/session",{operatorId,operatorKey});
+  assert.equal(login.success,true,"synthetic admin login");
+  assert.equal(hash(login.data.adminToken),admin.token_hash);
+  const created=await call("session",{});
+  assert.equal(created.success,true,"synthetic session");
+  const token=created.data.sessionToken;
+  assert.equal(hash(token),row.token_hash);
+  const removed=await call("session",null,token);
+  assert.equal(removed.data?.status,"DELETION_REQUESTED");
+  assert.equal((await call("session",null,token)).error?.code,"SESSION_INVALID");
+  assert.equal(unexpected,0);
+  console.log("Kareo offline checks passed: 17 denials, admin login, session creation, journal before deletion, token invalidation");
 } finally {await rm(dir,{recursive:true,force:true});}

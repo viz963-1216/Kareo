@@ -14,7 +14,7 @@ This parallel target uses the public-resources build and the five public GET han
 
 ## Daily official-source watch (#147)
 
-Wrangler builds a private registry from the catalog, annex URLs, letter references, municipal directory and two #88 diagnostic URLs. Cron * 16-19 * * * UTC assigns each unique URL one slot starting at midnight in Taipei. 235 slots currently finish around 03:54. Empty slots do no I/O. The Worker never accepts URLs from clients. No personal information or API credentials are sent to the monitored sites.
+Wrangler builds a private registry from the catalog, annex URLs, letter references, municipal directory and two #88 diagnostic URLs. Cron * 16-19 * * * UTC assigns each unique URL one slot starting at midnight in Taipei. 238 slots currently finish around 03:57. Empty slots do no I/O. The Worker never accepts URLs from clients. No personal information or API credentials are sent to the monitored sites.
 
 In the Cloudflare dashboard open the LAW_WATCH KV binding. Filter report/YYYY-MM-DD/ for the Taipei date, check the number of distinct reports against the build count and investigate missing or FAILED entries (including timeouts, redirects and encoding issues). Reports expire after 30 days. latest/ stores the last valid baseline or change. version/ stores metadata and article text for parsed laws, with byte counts and hashes for documents. review/ contains NEEDS_REVIEW entries identified by source and transition, with article differences where available. Compare URLs, dates and attachments with the official text, then use the existing human review and publishing process. A KV entry never publishes a record or changes an eligibility estimate. The first successful check sets a baseline, without proving the completeness of the public snapshot. HTML changes may include page layout updates. This separate monitor does not replace the 18-source knowledge pipeline or its audit records.
 
@@ -22,4 +22,9 @@ To stop, remove only the watch cron from Wrangler and redeploy. Do not delete KV
 
 ## Private acceptance only
 
-private-worker.ts has no deployment route. Build-time checks run against synthetic, unauthenticated requests and a memory journal. They do not authorize real data processing. An eventual private deployment requires an isolated R2 bucket with the project manifest, a verified transition of earlier deletion receipts, authenticated acceptance tests, approved consent versions and D-05 release review. Never bind that bucket to the public legal registry.
+private-worker.ts has no deployment route. Build-time checks run against synthetic authenticated and unauthenticated requests and a memory journal. They do not authorize real data processing. An eventual private deployment requires an isolated R2 bucket with the project manifest, a verified transition of earlier deletion receipts, authenticated acceptance tests, approved consent versions and D-05 release review. Never bind that bucket to the public legal registry.
+
+## CF-002-r8
+
+Retry temporary transport and selected server errors once per slot. A retryReason in the report includes recovered failures. Do not retry permission errors. ZIP and 7z links are checked by signature, without extraction.
+Private checks use synthetic PostgREST responses with no network access. migrateJournal(source,target) compares receipts using the same project reference. Only after D-05 and binding review, pause writes, check a trusted complete source and isolated target, review the dry run, then pass {apply:true} and verify counts before switching. Any conflict blocks cutover. Keep the original journal for recovery.

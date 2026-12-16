@@ -56,7 +56,10 @@ async function download(source,get){
   const pdf=new TextDecoder().decode(bytes.slice(0,5))==="%PDF-";
   if((/\.pdf(?:$|\?)/i.test(source.url)||ct.includes("application/pdf"))&&!pdf) throw Error("INVALID_PDF");
   const raw=await hash(bytes);
-  if(pdf || (bytes[0]===80 && bytes[1]===75) || (bytes[0]===208 && bytes[1]===207)){
+  const zip=bytes[0]===80 && bytes[1]===75 && bytes[2]===3 && bytes[3]===4;
+  const seven=[55,122,188,175,39,28].every((b,i)=>bytes[i]===b);
+  if((/\.zip$/i.test(source.url)&&!zip)||(/\.7z$/i.test(source.url)&&!seven)) throw Error("INVALID_ARCHIVE");
+  if(seven || pdf || (bytes[0]===80 && bytes[1]===75) || (bytes[0]===208 && bytes[1]===207)){
     if(source.law) throw Error("INVALID_LAW");
     return {raw,digest:raw,length};
   }
@@ -81,9 +84,19 @@ export async function check(source,kv,ms,get=fetch){
   const previous=await kv.get("latest/"+id,"json");
   if(previous && previous.checkedAt>checkedAt) return "STALE";
   let current;
-  try {current=await download(source,get);}
+  const reasonOf=e=>e?.name==="TimeoutError"?"TIMEOUT":/^[A-Z_0-9]+$/.test(e?.message)?e.message:"FETCH_FAILED";
+  try {
+    try {current=await download(source,get);}
+    catch(error){
+      const reason=reasonOf(error);
+      if(!/^(TIMEOUT|FETCH_FAILED|HTTP_(408|500|502|503|504|520|522|524))$/.test(reason)) throw error;
+      base.retryReason=reason;
+      if(get===fetch) await new Promise(resolve=>setTimeout(resolve,1500));
+      current=await download(source,get);
+    }
+  }
   catch(error){
-    const reason=/^[A-Z_0-9]+$/.test(error.message)?error.message:"FETCH_FAILED";
+    const reason=reasonOf(error);
     await save(report,{...base,status:"FAILED",reason,previous:previous?.digest},{expirationTtl:2592000});
     return "FAILED";
   }

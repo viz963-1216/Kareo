@@ -67,6 +67,41 @@ export function journal(env){
   };
 }
 
+// Run only against a trusted, complete source journal with writes paused.
+// No public route. Never initialize buckets, delete receipts or overwrite a conflict.
+export async function migrateJournal(source,target,{apply=false}={}){
+  if(!source.projectRef || source.projectRef!==target.projectRef || source===target)
+    throw Error("JOURNAL_PROJECT_MISMATCH");
+  function index(rows){
+    const entries=new Map();
+    for(const raw of rows){
+      const row=validateReceipt(raw,source.projectRef);
+      const key=receiptKey(row);
+      if(entries.has(key)) throw Error("DUPLICATE_RECEIPT");
+      entries.set(key,row);
+    }
+    return entries;
+  }
+  const original=index(await source.readAll());
+  const destination=index(await target.readAll());
+  function compare(a,b){
+    const missing=[];
+    for(const [key,row] of a){
+      if(!b.has(key)) missing.push(row);
+      else if(b.get(key).requestedAt!==row.requestedAt) throw Error("JOURNAL_CONFLICT");
+    }
+    return missing;
+  }
+  const pending=compare(original,destination);
+  if(apply){
+    for(const r of pending) await target.record(r.sessionId,r.action,r.requestedAt);
+    const current=index(await source.readAll());
+    if(current.size!==original.size || compare(original,current).length) throw Error("JOURNAL_CHANGED");
+    if(compare(current,index(await target.readAll())).length) throw Error("JOURNAL_INCOMPLETE");
+  }
+  return {total:original.size,pending:pending.length,verified:apply};
+}
+
 async function session(event,env){
   try{
     const log=journal(env);
