@@ -8,7 +8,7 @@ on:
       - 'deploy/cloudflare/verify-preview.mjs'
       - 'deploy/cloudflare/watch*.mjs'
       - 'deploy/cloudflare/private*'
-      - 'deploy/cloudflare/journal.ts'
+      - 'wrangler.jsonc'
       - 'apps/web/src/regulations/letters.json'
       - 'deploy/cloudflare/review-archives.py'
       - '.github/workflows/kareo-source-audit.yml'
@@ -45,8 +45,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --prefix apps/api && npm ci --prefix apps/web
-      - run: npm install --prefix "$RUNNER_TEMP/emulation" --no-save --no-audit --no-fund miniflare@4
-      - run: NODE_PATH="$RUNNER_TEMP/emulation/node_modules" KAREO_LOCAL_R2=1 node deploy/cloudflare/private-check.mjs
+      - run: node deploy/cloudflare/private-check.mjs
       - run: node deploy/cloudflare/verify-preview.mjs
         if: always() && !cancelled()
         env:

@@ -32,3 +32,12 @@ test("oversize and invalid admin requests fail closed",async()=>{
   assert.equal((await serve(new Request(base+"/api/v1/admin/knowledge/records/a%2Fb/decision",{method:"POST"}))).status,404);
   assert.equal((await serve(new Request(base+"/api/v1/admin/knowledge/publish"))).status,405);
 });
+
+test("public deployment keeps existing bindings and excludes private writes",()=>{
+  const cfg=JSON.parse(readFileSync(new URL("../../wrangler.jsonc",import.meta.url),"utf8"));
+  assert.equal(cfg.main,"deploy/cloudflare/worker.ts");
+  assert.deepEqual(cfg.kv_namespaces.map(k=>k.binding),["LAW_WATCH"]);
+  assert.equal(cfg.r2_buckets?.length??0,0);
+  const entry=readFileSync(new URL("./worker.ts",import.meta.url),"utf8");
+  assert.doesNotMatch(entry,/private-worker|netlifyDeletionJournal|NETLIFY_AUTH_TOKEN|DELETION_JOURNAL/);
+});

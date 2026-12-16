@@ -14,35 +14,9 @@ import {handler as adminKnowledgePublishPreview} from "../../apps/api/src/functi
 import {handler as adminKnowledgePublish} from "../../apps/api/src/functions/adminKnowledgePublish.ts";
 import {handler as adminKnowledgeRestorableVersions} from "../../apps/api/src/functions/adminKnowledgeRestorableVersions.ts";
 import {handler as adminKnowledgeWithdraw} from "../../apps/api/src/functions/adminKnowledgeWithdraw.ts";
-import {createSession,deleteSession} from "../../apps/api/src/services/sessionService.ts";
-import {withdrawConsent} from "../../apps/api/src/services/consentService.ts";
-import {SupabaseSessionRepository} from "../../apps/api/src/repositories/supabaseSessionRepository.ts";
-import {SupabaseConsentRepository} from "../../apps/api/src/repositories/supabaseConsentRepository.ts";
-import {SupabaseRateLimitRepository} from "../../apps/api/src/repositories/supabaseRateLimitRepository.ts";
-import {enforceRateLimit,hashForRateLimitKey,RATE_LIMIT_RULES} from "../../apps/api/src/services/rateLimitService.ts";
-import {getClientIp,getSessionTokenHeader} from "../../apps/api/src/lib/headers.ts";
-import {successResponse,errorResponse,internalErrorResponse,nowTaipeiISOString} from "../../apps/api/src/lib/response.ts";
-import {AppError} from "../../apps/api/src/errors/AppError.ts";
-import {journal} from "./journal.ts";
-export {journal,migrateJournal} from "./journal.ts";
+import {handler as session} from "../../apps/api/src/functions/session.ts";
+import {handler as consentWithdraw} from "../../apps/api/src/functions/consentWithdraw.ts";
 
-async function session(event,env){
-  try{
-    const log=journal(env);
-    const repo=new SupabaseSessionRepository();
-    if(event.httpMethod==="DELETE") return successResponse(await deleteSession(repo,getSessionTokenHeader(event),log));
-    await enforceRateLimit(new SupabaseRateLimitRepository(),RATE_LIMIT_RULES.CREATE_SESSION,
-      hashForRateLimitKey(getClientIp(event)??"unknown"),nowTaipeiISOString());
-    const {id,sessionToken,createdAt,expiresAt}=await createSession(repo);
-    return successResponse({sessionId:id,sessionToken,createdAt,expiresAt});
-  }catch(e){return e instanceof AppError?errorResponse(e):internalErrorResponse();}
-}
-async function consentWithdraw(event,env){
-  try{
-    return successResponse(await withdrawConsent(new SupabaseSessionRepository(),new SupabaseConsentRepository(),
-      getSessionTokenHeader(event),journal(env)));
-  }catch(e){return e instanceof AppError?errorResponse(e):internalErrorResponse();}
-}
 export default {fetch:privateRouter({
   session,
   consent,

@@ -1,6 +1,6 @@
 # Kareo Cloudflare public preview
 
-Submission Version CF-001-r2
+Submission Version CF-002-r14
 
 This parallel target uses the public-resources build and the five public GET handlers. The existing Netlify release, private session deletion journal, consent, leads, assessment writes and admin APIs remain separate. No R2 migration is needed for these public reads. Do not retire the Netlify deletion path or change DNS as part of this preview.
 
@@ -22,14 +22,16 @@ To stop, remove only the watch cron from Wrangler and redeploy. Do not delete KV
 
 ## Private acceptance only
 
-private-worker.ts has no deployment route. Build-time checks run against synthetic authenticated and unauthenticated requests and a memory journal. They do not authorize real data processing. An eventual private deployment requires an isolated R2 bucket with the project manifest, a verified transition of earlier deletion receipts, authenticated acceptance tests, approved consent versions and D-05 release review. Never bind that bucket to the public legal registry.
+The private test entry has no deployment route. It reuses the existing Netlify session and consent withdrawal handlers with the same project-scoped Netlify Blobs journal. Keep the Netlify functions and original receipts in place. No new bucket, transfer or Cloudflare credential is required. Never put Netlify tokens into the public Worker. The public site continues to use the existing five read endpoints, Supabase and LAW_WATCH.
+
+Before enabling private traffic, verify isolated backup restoration, deletion replay, retirement of copies, active consent versions, D-05 and authenticated end-to-end acceptance. Existing provider quotas still apply. Do not activate paid features or upgrade plans automatically.
 
 ## CF-002-r8
 
 Retry temporary transport and selected server errors once per slot. A retryReason in the report includes recovered failures. Do not retry permission errors. ZIP and 7z links are checked by signature, without extraction.
-Private checks use synthetic PostgREST responses with no network access. migrateJournal(source,target) compares receipts using the same project reference. Only after D-05 and binding review, pause writes, check a trusted complete source and isolated target, review the dry run, then pass {apply:true} and verify counts before switching. Any conflict blocks cutover. Keep the original journal for recovery.
+Private checks exercise the original handlers with synthetic PostgREST and Blobs stores. Failed journal writes must prevent deletion and withdrawal RPCs. Retrying must preserve the first accepted timestamp.
 
 ## CF-002-r11
 
 The optional review-archives.py tool reads the eight New Taipei annual ZIP files from a local folder, matches by document number or attachment label and runs Poppler plus Tesseract (chi_tra and eng) locally. Use Python 3.10+ with the input folder and a new JSON path outside the checkout. Never upload drafts, personal details or raw attachments to GitHub. A unique filename match is not approval. Compare every page before use. Missing, ambiguous and unsupported items remain pending. Keep extracted text outside dist and the release data.
-The source audit uses independent ephemeral checks. Cloudflare KV is authoritative for scheduled runs. The CI preview runs isolated R2 emulation with synthetic data and compares the live public marker with the PR head. Passing it does not approve a production migration.
+The source audit uses independent ephemeral checks. Cloudflare KV is authoritative for scheduled runs. The CI preview tests the original Netlify journal with synthetic data and compares the live public marker with the PR head. Passing it does not approve a production migration.
