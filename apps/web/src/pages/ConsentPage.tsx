@@ -62,7 +62,7 @@ export function ConsentPage({ onAccept }: Props) {
     <form className="stack" onSubmit={handleSubmit} aria-busy={status === "loading"}>
       <label className="checkbox"><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} disabled={status === "loading"}/><span>我已閱讀資料使用說明，了解此結果為初步預估。</span></label>
       {status === "error" && <div ref={errorRef} tabIndex={-1} role="alert" className="error">{error}</div>}
-      <button className="button primary" disabled={!accepted || status === "loading"}>{status === "loading" ? "正在開始…" : "開始需求分析"}</button>
+      <button type="submit" className="button primary" disabled={!accepted || status === "loading"}>{status === "loading" ? "正在開始…" : "開始需求分析"}</button>
     </form>
     <LongTermCareContact resources />
   </main>;
@@ -122,7 +122,7 @@ export function ConsentPage({ onAccept }: Props) {
         {formalConsentUnavailable && <p id="consent-unavailable" className="notice" role="status">您可以勾選閱讀確認；此操作只保留在本頁，不會建立使用階段或保存同意紀錄。正式同意版本尚未啟用，因此目前無法開始評估。您仍可<Link to="/resources">查詢長照資源</Link>或<Link to="/info">查詢長照制度資訊</Link>。</p>}
         {status === "loading" && <p className="loading" role="status">正在建立使用階段並記錄您的同意，請稍候。</p>}
         {status === "error" && <div className="error" role="alert" ref={errorRef} tabIndex={-1}><h2>同意程序尚未完成</h2><p>{error}</p></div>}
-        <button className="button primary" disabled={formalConsentUnavailable || !documentReady || !accepted || status === "loading"} aria-describedby={formalConsentUnavailable ? "consent-unavailable" : undefined}>
+        <button type="submit" className="button primary" disabled={formalConsentUnavailable || !documentReady || !accepted || status === "loading"} aria-describedby={formalConsentUnavailable ? "consent-unavailable" : undefined}>
           {formalConsentUnavailable ? "正式評估尚未開放" : status === "loading" ? "處理中…" : "同意並開始評估"}
         </button>
       </form>
