@@ -17,7 +17,7 @@ function files(dir: string): string[] {
   });
 }
 const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
-const sources = files(root).map((path) => ({ path: path.slice(root.length), code: withoutComments(readFileSync(path, "utf8")) }));
+const sources = files(root).map((path) => ({ path: path.slice(root.length).replaceAll("\\", "/"), code: withoutComments(readFileSync(path, "utf8")) }));
 const ui = sources.filter(({ path }) => path.endsWith(".tsx"));
 
 test("UI copy never claims nearest/nearby or approved status", () => {
