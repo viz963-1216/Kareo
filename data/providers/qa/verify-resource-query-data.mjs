@@ -170,7 +170,7 @@ function renderLookup(dataset, derived) {
     `- LISTED_AREA_VERIFIED：${listedVerified}`,
     `- LISTED_AREA_UNCONFIRMED：${listedUnconfirmed}`,
     `- NOT_LISTED：0`,
-    `- 官方網站欄位：${websites} 筆非 null、${dataset.providers.length - websites} 筆 null。僅可填服務單位或母機構官方網址；本資料集目前沒有可追溯的官方網址，因此保留 null。`,
+    `- 官方網站欄位：${websites} 筆非 null、${dataset.providers.length - websites} 筆 null。僅可填服務單位或母機構官方網址；未取得可追溯官網的機構保留 null。`,
     `- 服務範圍補查：14 家 UNCONFIRMED 的已查來源、日期與結果逐筆列於表中；均未取得可追溯的行政區服務證據，因此本次新增 active ProviderServiceArea：0 筆。`,
     `- B／C 查詢對照：表中「應出現的查詢條件」是 GET /api/v1/providers 的對照，不代表推薦。UNCONFIRMED 的 SERVICE_AREA 查詢必須帶 includeUnconfirmed=true，且回應須標示 areaMatch=UNCONFIRMED。`,
     "",
