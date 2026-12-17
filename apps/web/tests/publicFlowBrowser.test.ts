@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -48,6 +48,10 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         click(".start-bar button");
         await waitFor(".assessment-form");
         click(".care-controls button","大字模式");
+        let warnings=0;
+        window.confirm=()=>{warnings++;return false;};
+        click(".site-nav a","首頁");
+        check(warnings===1 && select(".assessment-form"),"cancel exit keeps answers");
         click(".assessment-actions .primary");
         check(select(".assessment-form").innerText.includes("已帶入 協助沐浴"),"carry");
         click(".care-controls button","資料使用說明");
@@ -59,6 +63,26 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         await waitFor("#summary-heading");
         click("button","產生給個管師");
         check(select("#case-manager-summary-heading") && !select(".handoff"),"summary without interview");
+        const capture=(key)=>{
+          const printable=select(".case-manager-summary");
+          check(printable && !printable.textContent.includes("爸爸需要洗澡"),"search excluded");
+          parent.document.body.dataset[key]=encodeURIComponent(printable.outerHTML);
+        };
+        capture("quick");
+        let copied="";
+        Object.defineProperty(navigator,"clipboard",{value:{writeText:async v=>{copied=v;}}});
+        click(".summary-actions button","複製文字");
+        check(copied.includes("1966")&&!copied.includes("爸爸需要洗澡"),"copy quick");
+        click("button","準備個管師報告");
+        for(let i=0;i<6;i++)click(".handoff .primary");
+        check(select(".handoff-document").innerText.includes("家庭自述"),"optional interview");
+        click(".handoff-preview button","返回修改");
+        for(let i=0;i<6;i++)click(".handoff .primary");
+        click(".handoff-preview button","複製完整報告");
+        check(copied.includes("家庭自述")&&copied.includes("不會自動送件"),"copy handoff");
+        capture("full");
+        click("button","重新開始");
+        check(warnings===2 && select(".handoff-document"),"cancel restart");
         check(requests===0,"unexpected transmission");
         parent.document.body.dataset.outcome="KAREO_SMOKE_PASS";
       }
@@ -73,5 +97,28 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
       "--user-data-dir="+join(dir,"profile"),"--window-size=1440,1000","--virtual-time-budget=5000","--dump-dom",pathToFileURL(page).href],
       {encoding:"utf8",timeout:25000,maxBuffer:2000000});
     assert.ok(html.includes("KAREO_SMOKE_PASS"),html.slice(0,500));
+    // Print the actual synthetic report DOM at default print scale. Flank it with
+    // oversized siblings so a visibility-only rule produces extra sheets.
+    for (const kind of ["quick","full"]) {
+      const snapshot=html.match(new RegExp('data-'+kind+'="([^"]+)"'))?.[1];
+      assert.ok(snapshot,kind);
+      const report=decodeURIComponent(snapshot);
+      assert.ok(!report.includes("<script"));
+      const printPage=join(dir,kind+".html");
+      const pdf=join(dir,kind+".pdf");
+      const guard='<aside style="height:1600px"><a href="https://example.invalid/excluded">excluded</a></aside>';
+      const marker=(id:string)=>'<a href="https://example.invalid/'+id+'">'+id+'</a>';
+      const marked=report.replace(/^(<section[^>]*>)/,"$1"+marker("begin")).replace(/<\/section>$/,marker("finish")+"</section>");
+      await writeFile(printPage,'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="app.css"><div id="root">'+guard+'<main class="content">'+guard+marked+guard+'</main>'+guard+'</div>');
+      execFileSync("google-chrome",["--headless","--no-first-run","--disable-background-networking",
+        "--user-data-dir="+join(dir,"print-profile"),"--no-pdf-header-footer","--print-to-pdf="+pdf,
+        pathToFileURL(printPage).href],{timeout:25000,stdio:"pipe"});
+      const bytes=(await readFile(pdf)).toString("latin1");
+      const pages=bytes.match(/\/Type\s*\/Page\b/g)?.length ?? 0;
+      assert.ok(pages>0 && pages<=4,kind+" unexpected pages "+pages);
+      for(const key of ["begin","finish"])assert.ok(bytes.includes("example.invalid/"+key),kind+" missing "+key);
+      assert.ok(!bytes.includes("example.invalid/excluded"),kind+" contains unrelated content");
+      console.log("Print check",width,kind,pages,"pages");
+    }
   } finally {await rm(dir,{recursive:true,force:true,maxRetries:3});}
 });
