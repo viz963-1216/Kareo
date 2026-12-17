@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFile, execFileSync } from "node:child_process";
+import { spawn, execFile, execFileSync } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,7 +17,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
       import {createRoot} from "react-dom/client";
       import {flushSync} from "react-dom";
       import {MemoryRouter} from "react-router-dom";
-      import {AppRoutes} from "./src/App";
+      import App, {AppRoutes} from "./src/App";
       import "./src/styles.css";
       const select=s=>document.querySelector(s);
       const check=(v,msg)=>{if(!v) throw Error(msg)};
@@ -36,6 +36,13 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         let requests=0;
         window.fetch=async()=>{requests++;throw Error("unexpected network");};
         const root=createRoot(select("#app"));
+        if(location.pathname==="/keyboard"){
+          history.replaceState(null,"","/consent");
+          window.unexpectedRequests=0;
+          window.fetch=async()=>{window.unexpectedRequests++;throw Error("unexpected network")};
+          flushSync(()=>root.render(<App/>));
+          return;
+        }
         flushSync(()=>root.render(<MemoryRouter initialEntries={["/consent"]}><AppRoutes/></MemoryRouter>));
         const button=select(".start-bar button");
         const box=select(".start-care .checkbox input");
@@ -104,6 +111,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
       ["/app.js",["application/javascript",await readFile(join(dir,"app.js"))] as const],
       ["/app.css",["text/css",await readFile(join(dir,"app.css"))] as const],
     ]);
+    assets.set("/keyboard",assets.get("/flow.html")!);
     const server=createServer((request,response)=>{
       const asset=assets.get(request.url ?? "");
       if(!asset){ response.writeHead(404).end(); return; }
@@ -114,6 +122,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
       await new Promise<void>((resolve,reject)=>server.once("error",reject).listen(0,"127.0.0.1",resolve));
       const address=server.address();
       assert.ok(address && typeof address!=="string");
+      if(width===1366) await keyboardFlow("http://127.0.0.1:"+address.port+"/");
       ({stdout:html}=await promisify(execFile)("google-chrome",["--headless","--no-first-run","--disable-background-networking",
         "--user-data-dir="+join(dir,"profile"),"--window-size=1440,1000","--virtual-time-budget=5000","--dump-dom","http://127.0.0.1:"+address.port+"/"],
         {encoding:"utf8",timeout:25000,maxBuffer:2000000}));
@@ -144,3 +153,72 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
     }
   } finally {await rm(dir,{recursive:true,force:true,maxRetries:3});}
 });
+// WebDriver's native Tab/Enter actions exercise the browser's real focus order.
+// Chrome stores zoom logarithmically. Verify the effective scale, not just the preference.
+async function keyboardFlow(url:string) {
+  const driver=spawn("chromedriver",["--port=0"],{stdio:["ignore","pipe","pipe"]});
+  let endpoint="";
+  try {
+    const port=await new Promise<string>((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error("ChromeDriver startup timeout")),10000);
+      driver.once("error",reject);
+      driver.stdout.on("data",chunk=>{
+        const match=String(chunk).match(/started successfully on port (\d+)/);
+        if(match){clearTimeout(timer);resolve(match[1]);}
+      });
+    });
+    const base="http://127.0.0.1:"+port+"/session";
+    async function request(path:string,body:object) {
+      const response=await fetch(base+endpoint+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+      const {value}=await response.json();
+      if(!response.ok)throw Error(path+" "+value.message);
+      return value;
+    }
+    const session=await request("",{capabilities:{alwaysMatch:{browserName:"chrome",
+      "goog:chromeOptions":{args:["--headless","--disable-background-networking","--window-size=1366,1000"],
+        prefs:{"partition.default_zoom_level.x":Math.log(2)/Math.log(1.2)}}}}});
+    endpoint="/"+session.sessionId;
+    const read=(expression:string)=>request("/execute/sync",{script:"return "+expression,args:[]});
+    const key=(value:string)=>request("/actions",{actions:[{type:"key",id:"keyboard",actions:[{type:"keyDown",value},{type:"keyUp",value}]}]});
+    async function until(expression:string) {
+      for(let i=0;i<60;i++){
+        if(await read(expression))return;
+        await new Promise(resolve=>setTimeout(resolve,50));
+      }
+      throw Error(expression+" "+await read("document.body.innerText.slice(0,180)"));
+    }
+    async function activate(selector:string,label="",value="\uE007") {
+      const match="document.activeElement.matches("+JSON.stringify(selector)+") && document.activeElement.textContent.includes("+JSON.stringify(label)+")";
+      for(let i=0;i<100;i++){
+        if(await read(match)){await key(value);return;}
+        await key("\uE004");
+      }
+      throw Error("Tab did not reach "+selector+" "+label);
+    }
+    await request("/url",{url:url+"keyboard"});
+    await until('document.querySelector(".start-bar") !== null');
+    console.log("Keyboard viewport",await read("[innerWidth,innerHeight,devicePixelRatio]"));
+    assert.ok(await read("Math.abs(devicePixelRatio-2)<0.01 && innerWidth<=684"));
+    const dirty='!window.dispatchEvent(new Event("beforeunload",{cancelable:true}))';
+    assert.equal(await read(dirty),false);
+    await activate(".care-controls button","大字模式");
+    await until('document.documentElement.classList.contains("care-large")');
+    await activate(".start-care .checkbox input","","\uE00D");
+    assert.equal(await read(dirty),true);
+    await activate(".start-bar button");
+    await until('document.querySelector("progress")?.value===1');
+    await activate(".assessment-actions .primary");
+    await until('document.querySelector("progress")?.value===2');
+    await activate(".assessment-actions .primary");
+    await until('!!document.querySelector("#summary-heading")');
+    await activate("button","產生給個管師");
+    await until('!!document.querySelector("#case-manager-summary-heading")');
+    await activate("button","準備個管師報告");
+    for(let i=0;i<6;i++)await activate(".handoff .primary");
+    await until('!!document.querySelector(".handoff-document")');
+    assert.equal(await read("window.unexpectedRequests"),0);
+    assert.equal(await read(dirty),true);
+    console.log("Chrome keyboard 200% passed including six optional steps");
+    await fetch(base+endpoint,{method:"DELETE",signal:AbortSignal.timeout(5000)});
+  } finally {driver.kill();}
+}
