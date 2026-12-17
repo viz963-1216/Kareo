@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { createServer } from "node:http";
+import { promisify } from "node:util";
 import { build } from "esbuild";
 
 // Use a private temporary profile and synthetic data. No external pages are opened.
@@ -92,10 +94,30 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
       define:{"import.meta.env":JSON.stringify({DEV:false,VITE_KAREO_API_MODE:"real",VITE_KAREO_DEPLOY_CONTEXT:"production",VITE_KAREO_PUBLIC_ANALYSIS:"true",VITE_KAREO_REQUIRE_SESSION_TOKEN:"true"}),__KAREO_CONSENT_DOCUMENTS__:JSON.stringify({schemaVersion:1,archives:[]}),"process.env.NODE_ENV":'"production"'}});
     const page=join(dir,"index.html");
     // Chrome enforces a minimum outer window width. The frame supplies the actual CSS viewport.
-    await writeFile(page, `<!doctype html><meta charset="utf-8"><iframe width="${width}" height="844" srcdoc='<link rel="stylesheet" href="app.css"><div id="app"></div><script src="app.js"></script>'></iframe>`);
-    const html=execFileSync("google-chrome",["--headless","--no-first-run","--disable-background-networking",
-      "--user-data-dir="+join(dir,"profile"),"--window-size=1440,1000","--virtual-time-budget=5000","--dump-dom",pathToFileURL(page).href],
-      {encoding:"utf8",timeout:25000,maxBuffer:2000000});
+    // A real document gives relative navigation links the same origin as the frame.
+    // about:srcdoc has an opaque location even when its links resolve against file:.
+    await writeFile(join(dir,"flow.html"), '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="app.css"><div id="app"></div><script src="app.js"></script>');
+    await writeFile(page, `<!doctype html><meta charset="utf-8"><iframe width="${width}" height="844" src="flow.html"></iframe>`);
+    const assets=new Map([
+      ["/",["text/html",await readFile(page)] as const],
+      ["/flow.html",["text/html",await readFile(join(dir,"flow.html"))] as const],
+      ["/app.js",["application/javascript",await readFile(join(dir,"app.js"))] as const],
+      ["/app.css",["text/css",await readFile(join(dir,"app.css"))] as const],
+    ]);
+    const server=createServer((request,response)=>{
+      const asset=assets.get(request.url ?? "");
+      if(!asset){ response.writeHead(404).end(); return; }
+      response.writeHead(200,{"Content-Type":asset[0]+"; charset=utf-8"}).end(asset[1]);
+    });
+    let html="";
+    try {
+      await new Promise<void>((resolve,reject)=>server.once("error",reject).listen(0,"127.0.0.1",resolve));
+      const address=server.address();
+      assert.ok(address && typeof address!=="string");
+      ({stdout:html}=await promisify(execFile)("google-chrome",["--headless","--no-first-run","--disable-background-networking",
+        "--user-data-dir="+join(dir,"profile"),"--window-size=1440,1000","--virtual-time-budget=5000","--dump-dom","http://127.0.0.1:"+address.port+"/"],
+        {encoding:"utf8",timeout:25000,maxBuffer:2000000}));
+    } finally { server.close(); }
     assert.ok(html.includes("KAREO_SMOKE_PASS"),html.slice(0,500));
     // Print the actual synthetic report DOM at default print scale. Flank it with
     // oversized siblings so a visibility-only rule produces extra sheets.
