@@ -167,12 +167,13 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
     }
   }
 
-  const select = (label: string, key: FormKey, values: [string, string][]) => (
+  const select = (label: string, key: FormKey, values: [string, string][], hint?: string) => (
     <label>
       {label}
-      <select value={form[key]} onChange={(event) => set(key, event.target.value)}>
+      <select aria-describedby={hint ? key + "-hint" : undefined} value={form[key]} onChange={(event) => set(key, event.target.value)}>
         {values.map(([value, text]) => option(value, text))}
       </select>
+      {hint && <span aria-hidden="true" className="field-hint" id={key + "-hint"}>{hint}</span>}
     </label>
   );
   const yesNo: [string, string][] = [["YES", "是"], ["NO", "否"], ["UNKNOWN", "不確定"]];
@@ -186,6 +187,7 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
       <h1 ref={headingRef} tabIndex={-1}>{step === 1 ? "告訴我們目前的照護情況" : "整理可能需要的服務"}</h1>
       <nav className="assessment-progress" aria-label="初步評估進度">
         <p>第 {step} 步，共 2 步</p>
+        <progress value={step} max={2} aria-label="目前填答步驟" />
         <ol><li aria-current={step === 1 ? "step" : undefined}>1. 照護與居住狀況</li><li aria-current={step === 2 ? "step" : undefined}>2. 服務需求與補助背景</li></ol>
       </nav>
       <p>請依自己或家人的實際狀況填寫；初始選項為「不確定」。上一步、下一步會保留本次回答，重新整理則會清除。</p>
@@ -323,10 +325,10 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
           {["NO_CAREGIVER","FAMILY_LIMITED"].includes(form.caregiverSituation) && <p className="field-hint">照顧人手有限，可先想想哪些時段缺人。看完初評後，可在個管師報告補充替班需求。</p>}
           {["WHEELCHAIR","NEEDS_ASSISTANCE","BEDRIDDEN"].includes(form.mobilityLevel) && <p className="field-hint">移動需要協助時，也可以考慮就醫接送與輔具。詳細出入動線可在初評後再填。</p>}
           {!!chosen.length && <p>已帶入 {chosen.join("、")}。若無此需求，請在上方移除。</p>}
-          {select("居家照顧", "homeCare", yesNo)}
-          {select("居家醫療／護理", "medicalNursing", yesNo)}
-          {select("輔具", "assistiveDevice", yesNo)}
-          {select("長照交通", "transportation", yesNo)}
+          {select("居家照顧", "homeCare", yesNo, "例如洗澡、穿衣或準備餐點需要幫忙。")}
+          {select("居家醫療／護理", "medicalNursing", yesNo, "例如希望醫師或護理師到家中提供照護。")}
+          {select("輔具", "assistiveDevice", yesNo, "例如需要助行器、輪椅或浴室扶手。")}
+          {select("長照交通", "transportation", yesNo, "例如就醫或復健時需要接送。")}
         </fieldset>
         {!localAnalysisMode && <label>
           其他想補充的情況（選填，最多 {FREE_TEXT_MAX} 字）

@@ -1,3 +1,4 @@
+import { FamilyArt, LineIcon } from "../components/FamilyArt";
 import { Link } from "react-router-dom";
 import { KAREOCAR_URL } from "../externalServices";
 import { demoEntryUrl, localAnalysisMode } from "../demo";
@@ -6,27 +7,31 @@ export function HomePage() {
   return (
     <main id="main-content" className="hero home-page">
       <section className="home-intro" aria-labelledby="home-title">
-        <p className="eyebrow">Kareo 長照一點通・一站式長照資訊整合</p>
-        <h1 id="home-title">先整理長照需求，了解下一步</h1>
-        <p className="lead">想替自己或家人先了解長照？從生活狀況整理可能需要的服務、制度與補助資訊，為和個管師或 1966 討論做好準備。</p>
-        {demoEntryUrl ? <a className="button primary" href={demoEntryUrl}>開始免費長照評估</a> : <Link className="button primary" to="/consent">開始免費長照評估</Link>}
-        <p className="supporting-text">免費｜不需登入｜兩步簡短填答</p>
-        {localAnalysisMode && <p className="field-hint">回答與選填住址只保留在本分頁，重新整理即清除。</p>}
+        <div className="intro-copy">
+          <p className="eyebrow">Kareo　長照一點通</p>
+          <h1 id="home-title">照顧家人，<br />從哪裡開始？</h1>
+          <p className="lead">說說自己或家人生活中遇到的困難，看看有哪些長照服務可以幫忙，以及打給 1966 時可以問什麼。</p>
+          {demoEntryUrl ? <a className="button primary" href={demoEntryUrl}>開始免費長照評估</a> : <Link className="button primary" to="/consent">開始免費長照評估</Link>}
+          <p className="supporting-text">免登入　·　位置選填　·　兩步填答</p>
+          {localAnalysisMode && <p className="field-hint">回答與選填住址只保留在本分頁，重新整理即清除。</p>}
+        </div>
+        <FamilyArt />
       </section>
 
       <section className="home-process" aria-labelledby="process-heading">
-        <h2 id="process-heading">完成後，知道可以怎麼做</h2>
+        <h2 id="process-heading">三步整理照顧需求</h2>
         <ol className="process-grid">
-          <li><span className="step-number" aria-hidden="true">1</span><h3>回答生活狀況</h3><p>填寫照護情況與可能需要的服務；位置可選填，不確定的題目也能繼續。</p></li>
-          <li><span className="step-number" aria-hidden="true">2</span><h3>看初步資訊整理</h3><p>了解服務建議與制度說明；提供位置後，可查詢符合條件的同區單位。</p></li>
-          <li><span className="step-number" aria-hidden="true">3</span><h3>準備和個管師討論</h3><p>將重點整理成可列印或複製的需求摘要，再向 1966 或照管中心確認。</p></li>
+          <li><span className="step-number" aria-hidden="true">1</span><h3>說說生活狀況</h3><p>填寫照護情況與可能需要的服務；位置可選填，不確定的題目也能繼續。</p></li>
+          <li><span className="step-number" aria-hidden="true">2</span><h3>看看可用服務</h3><p>了解服務建議與制度說明；提供位置後，可查詢符合條件的同區單位。</p></li>
+          <li><span className="step-number" aria-hidden="true">3</span><h3>帶著摘要去討論</h3><p>將重點整理成可列印或複製的需求摘要，再向 1966 或照管中心確認。</p></li>
         </ol>
-        <aside className="result-example" aria-labelledby="example-heading">
+        <details className="result-example">
+          <summary>先看一份結果範例</summary>
           <p className="eyebrow">結果示意・不是您的評估</p>
           <h3 id="example-heading">把「不知道從哪開始」整理成可討論的重點</h3>
           <ul><li>可能需要的服務：例如居家照顧、輔具。</li><li>下一步：向個管師確認申請方式與適合的服務。</li><li>帶去討論：列印或複製本次需求摘要。</li></ul>
           <p className="field-hint">實際內容會依填答及可引用資料產生；這裡不顯示個人核定金額。</p>
-        </aside>
+        </details>
       </section>
 
       <section className="home-secondary-actions" aria-labelledby="other-options-heading">
