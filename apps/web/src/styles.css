@@ -46,7 +46,22 @@
 @media print {
   body * { visibility: hidden !important; }
   .case-manager-summary, .case-manager-summary * { visibility: visible !important; }
-  .case-manager-summary { position: absolute; inset: 0; width: 100%; margin: 0; border: 0; box-shadow: none; }
+  /* Remove unrelated flow boxes, including the long results and tools, from pagination.
+     Fail closed when no printable summary exists. */
+  body:has(main > .case-manager-summary) > :not(#root),
+  #root:has(main > .case-manager-summary) > :not(main),
+  main:has(> .case-manager-summary) > :not(.case-manager-summary) { display: none !important; }
+  main:has(> .case-manager-summary), .case-manager-summary {
+    display: block; position: static; width: 100%; max-width: none; padding: 0; margin: 0;
+    border: 0; box-shadow: none; font-size: 11pt; color: black; background: white;
+  }
+  .case-manager-summary :is(h2,h3) { break-after: avoid; color: black; }
+  .case-manager-summary :is(p,li) { orphans: 2; widows: 2; }
+  .case-manager-summary .summary-reminder { break-inside: avoid; }
+  body:not(:has(.case-manager-summary)) #root { display: none !important; }
+  body:not(:has(.case-manager-summary))::before {
+    content: "請先在評估結果頁產生需求摘要或預覽個管師報告，再使用列印功能。";
+  }
   .case-manager-summary .summary-actions, .case-manager-summary [role="status"], .case-manager-summary [role="alert"] { display: none !important; }
   @page { margin: 1.5cm; }
 }
@@ -189,12 +204,6 @@ h1[tabindex="-1"]:focus { outline: 3px solid var(--kareo-color-focus); outline-o
 .handoff-document { overflow-wrap:anywhere; }
 .handoff-document p { margin:.35rem 0; line-height:1.65; }
 .handoff-document h3 { color:var(--kareo-color-primary); border-bottom:1px solid var(--kareo-color-line); padding-bottom:.4rem; }
-@media print {
-  body:has(.handoff-preview) :is(header,footer,.skip-link,main > :not(.handoff-preview)) { display:none !important; }
-  main:has(> .handoff-preview), .case-manager-summary.handoff-preview { display:block; position:static; max-width:none; padding:0; font-size:11pt; }
-  .handoff-document h3 { break-after:avoid; color:black; }
-  .handoff-document p { orphans:2; widows:2; }
-}
 
 /* Family-facing screens share a palette with the tools and report drawers. */
 :root {
