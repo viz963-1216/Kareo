@@ -13,6 +13,8 @@ interface Props {
 
 // Draft summaries never authorize real collection. Formal consent uses the exact archived text.
 export function ConsentPage({ onAccept }: Props) {
+  const read = useRef<HTMLInputElement>(null);
+  const [prompt,ask] = useState(false);
   const navigate = useNavigate();
   const [accepted, setAccepted] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
@@ -40,30 +42,28 @@ export function ConsentPage({ onAccept }: Props) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (localAnalysisMode && !accepted) { ask(true); read.current?.focus(); return; }
     if (formalConsentUnavailable || !accepted || !documentReady || status === "loading") return;
     setStatus("loading"); setError("");
     try { await onAccept(); navigate("/assessment"); }
     catch (reason) { setStatus("error"); setError(reason instanceof Error ? reason.message : "目前無法完成同意程序，請稍後再試。"); }
   }
 
-  if (localAnalysisMode) return <main id="main-content" className="content">
-    <p className="eyebrow">開始前確認</p><h1>開始免費長照評估</h1>
-    <p>接下來是兩步填答：照護狀況 → 服務需求 → 初步結果。</p>
-    <FamilySlot />
-    <section className="panel" aria-labelledby="usage-notice-heading"><h2 id="usage-notice-heading">開始前，了解這些資訊</h2>
-      <ul className="notice-list">
-        <li><strong>初步整理：</strong>使用固定規則與已發布知識快照，依實際填答產生資訊，不是資格、補助核定或醫療診斷。</li>
-        <li><strong>資料留在分頁：</strong>回答與選填住址不保存至資料庫；重新整理或重新開始即可清除。此流程不要求姓名、電話、自由文字或 GPS。</li>
-        <li><strong>位置可選填：</strong>不提供仍可看服務建議；只選行政區提供同區名單，完整住址則以政府公開門牌資料在本分頁內比對距離，不送至外部定位服務。</li>
-        <li><strong>聯絡需自行確認：</strong>可查詢真實單位、列印需求摘要，再向 1966／個管師或單位詢問；本版不建立正式媒合案件。</li>
-      </ul>
-      <Link to="/privacy">查看完整資料使用與隱私說明</Link>
-    </section>
+  if (localAnalysisMode) return <main id="main-content" className="content start-care">
+    <h1>開始免費長照評估</h1>
+    <p>免登入，兩步填答就能取得照顧建議和 1966 諮詢摘要。</p>
+    <p>回答只用於本分頁初評，不保存至資料庫。位置選填，可用行政區找服務，或在本機比對住址。重新整理或重新開始即可清除。</p>
+    <p>結果為初步預估，無法核定資格、補助或提供診斷，也不會自動送件。</p>
+    <Link to="/privacy">查看完整資料使用與隱私說明</Link>
     <form className="stack" onSubmit={handleSubmit} aria-busy={status === "loading"}>
-      <label className="checkbox"><input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} disabled={status === "loading"}/><span>我已閱讀資料使用說明，了解此結果為初步預估。</span></label>
+      <label className="checkbox"><input ref={read} type="checkbox" aria-describedby="read-help" checked={accepted} onChange={event => setAccepted(event.target.checked)} disabled={status === "loading"}/><span>我已閱讀資料使用說明，了解此結果為初步預估。</span></label>
       {status === "error" && <div ref={errorRef} tabIndex={-1} role="alert" className="error">{error}</div>}
-      <button type="submit" className="button primary" disabled={!accepted || status === "loading"}>{status === "loading" ? "正在開始…" : "開始需求分析"}</button>
+      <div className="start-bar">
+        <small id="read-help" role="status">{!accepted && (prompt ? "尚未勾選，請先確認已閱讀資料使用說明。" : "請先勾選閱讀確認才能開始。")}</small>
+        <button type="submit" className="button primary" disabled={status === "loading"}>{status === "loading" ? "正在開始…" : "開始免費評估"}</button>
+      </div>
     </form>
+    <FamilySlot />
     <LongTermCareContact resources />
   </main>;
 

@@ -80,6 +80,7 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
   return (
     <main id="main-content" className="content">
       <p className="eyebrow">初步結果</p>
+      <p className="eyebrow result-stage">填答完成 · 查看建議</p>
       <h1>依目前資料的初步預估</h1>
       <p className="field-hint">填答有變化？<Link to="/assessment" state={{ step: 1 }}>返回修改回答</Link>；本次已送出的回答會帶回表單。</p>
       <FormalAssessmentReminder />
@@ -111,6 +112,23 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
           }}>準備個管師報告</button>
         </section>)}
 
+      <section className="panel care-controls-list">
+        <h2>下一步可以做什麼？</h2>
+        <p>勾選已完成的事項，清單只留在這個頁面。</p>
+        <label className="jr-step"><input type="checkbox"/>準備摘要，打 1966 詢問申請文件、補助和自付額</label>
+        {(profile.careNeeds.includes("HOME_CARE") || form?.homeCare==="YES") &&
+          <label className="jr-step"><input type="checkbox"/>向居家照顧單位確認沐浴、備餐等服務的時段與費用</label>}
+        {["NO_CAREGIVER","FAMILY_LIMITED"].includes(form?.caregiverSituation??"") && <>
+          <label className="jr-step"><input type="checkbox"/>白天缺人時，比較日間照顧的接送和居家喘息的可用時段</label>
+          <label className="jr-step"><input type="checkbox"/>需全天照顧時，向照管中心比較外籍看護、自費輪班及住宿機構的費用和替班安排</label>
+        </>}
+        {(form?.transportation==="YES" || profile.careNeeds.includes("TRANSPORTATION")) && <>
+          <label className="jr-step"><input type="checkbox"/>核對就醫或洗腎的往返時間、輪椅與陪同需求</label>
+          <a href={KAREOCAR_URL} target="_blank" rel="noopener noreferrer">自選 Kareocar 接送（第三方平台，另開分頁）</a>
+          <p>僅提供連結，不代表合作或轉介，不會傳送評估資料。</p>
+        </>}
+        <p><Link to="/resources">{noLocation?"選擇地區查詢服務":"查詢同區服務單位"}</Link>。若無合適名單，可請 1966 協助查詢。</p>
+      </section>
       <FamilySlot analysis />
       {profile.careNeeds.length ? (
         <>

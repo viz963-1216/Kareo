@@ -36,6 +36,9 @@ test('KUI public screens preserve unknown answers, distinguish failure states an
     assert.match(home,/結果示意・不是您的評估/); assert.match(home,/自己或家人/);
     assert.match(home,/href="tel:1966"/); assert.doesNotMatch(home,/3[–-]5|Demo|已核定/);
 
+    assert.match(home,/class="family-art"/);
+    assert.match(home,/<details class="result-example">/);
+    assert.doesNotMatch(home,/開啟工具箱/);
     const defaults = ui.defaultAssessmentForm;
     for(const key of ['ageRange','livingSituation','caregiverSituation','mobilityLevel','dailyLivingLevel','homeCare','medicalNursing','assistiveDevice','transportation','disabilityCertificate','incomeCategory']) {
       assert.equal(defaults[key],'UNKNOWN',`${key} must not assume an answer`);
@@ -44,6 +47,8 @@ test('KUI public screens preserve unknown answers, distinguish failure states an
     assert.match(first,/第 1 步，共 2 步/); assert.match(first,/<legend>日常活動/);
     assert.doesNotMatch(first,/<legend>可能需要的服務/);
     const second = ui.assessment({...defaults,homeCare:'YES',ageRange:'75_84'},2);
+    assert.match(second,/aria-describedby="homeCare-hint"/);
+    assert.match(second,/id="transportation-hint"/);
     assert.match(second,/第 2 步，共 2 步/); assert.match(second,/上一步：修改照護狀況/);
     assert.match(second,/<legend>可能需要的服務/); assert.doesNotMatch(second,/<legend>日常活動|<textarea/);
     assert.match(second,/<option value="YES" selected="">是/,'saved answer is rendered when returning');

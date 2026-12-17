@@ -1,3 +1,4 @@
+import { SelectionProvider } from "./Selection";
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
@@ -22,12 +23,12 @@ export function FamilyFlow({ children, profile, located }: {
   const [notes,setNotes] = useState("");
   useLayoutEffect(()=>{ if (!analysis) setNotes(""); },[analysis]);
   const needs = analysis ? [...new Set([...profile.priority, ...profile.careNeeds])] : [];
-  return <Host.Provider value={host}>
+  return <SelectionProvider key={active?"flow":"outside"}><Host.Provider value={host}>
     <ToolNotes.Provider value={analysis ? notes : ""}>{children}</ToolNotes.Provider>
     {active && host && createPortal(
       <FamilyTools onNotes={analysis ? setNotes : undefined} needs={needs} located={analysis && located} analysis={analysis} />, host
     )}
-  </Host.Provider>;
+  </Host.Provider></SelectionProvider>;
 }
 
 export function FamilySlot({ analysis = false }: { analysis?: boolean }) {
@@ -35,17 +36,24 @@ export function FamilySlot({ analysis = false }: { analysis?: boolean }) {
   const mount = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const id = useId();
+  const drawer = useRef<HTMLDialogElement>(null);
+  const entry = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     if (!host || !mount.current) return;
     mount.current.appendChild(host);
     return () => host.remove();
   }, [host]);
+  if(analysis) return <div id={id} ref={mount}/>;
   return <>
-    {!analysis && <div className="ft-entry">
+    <div className="ft-entry">
       <button type="button" className="button secondary" aria-controls={id} aria-expanded={open}
-        onClick={() => setOpen(!open)}>{open ? "收合工具箱" : "開啟工具箱"}</button>
+        ref={entry} onClick={() => {drawer.current?.showModal();setOpen(true);}}>開啟工具箱</button>
       <span>可選用週排程、費用試算與法規查詢，略過也能完成評估。</span>
-    </div>}
-    <div id={id} ref={mount} hidden={!analysis && !open} />
+    </div>
+    <dialog id={id} ref={drawer} className="care-drawer" aria-label="家庭照顧工具箱"
+      onClose={()=>{setOpen(false);entry.current?.focus();}}>
+      <div className="care-head"><button type="button" className="button secondary" onClick={()=>drawer.current?.close()}>關閉工具箱，返回評估</button></div>
+      <div ref={mount}/>
+    </dialog>
   </>;
 }
