@@ -4,6 +4,7 @@
 // source identity (name + address), an official address-point record that matches the
 // Provider address, and a reproducible EPSG:3826 -> WGS84 conversion. A non-null lat/lng
 // alone is never counted as verified.
+import { rows as taipeiRows, districtsFor, sha256 as taipeiHash } from "./taipei-original-areas.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -315,6 +316,29 @@ export function checkEvidence({ providers, services, areas, evidence }) {
     }
   }
 
+  // Check the inverse too. Removing an entire claim must not leave an
+  // unmatched area classified as an original SRC-001 row by the report.
+  const supported = new Set();
+  const key = (id, city, district) => JSON.stringify([id, city, district]);
+  for (const item of evidence.serviceAreas) {
+    for (const source of [item, ...(item.additionalSources ?? [])]) {
+      for (const district of source.districts ?? []) {
+        supported.add(key(item.providerId, item.city, district));
+      }
+    }
+  }
+  if (evidence.sources.some(s => s.sourceId === "SRC-001" && s.sha256 === taipeiHash)) {
+    for (const [, id, name, text] of taipeiRows) {
+      if (providersById.get(id)?.name !== name) continue;
+      for (const district of districtsFor(text)) supported.add(key(id, "臺北市", district));
+    }
+  }
+  for (const {providerId, city, district} of activeAreas) {
+    if (!supported.has(key(providerId, city, district))) {
+      errors.push(providerId + ": no area evidence for " + city + district);
+    }
+  }
+
   const pendingById = new Map();
   for (const item of evidence.pending) {
     if (!providersById.has(item.providerId)) {
@@ -344,6 +368,9 @@ export function checkEvidence({ providers, services, areas, evidence }) {
       errors.push(`${item.providerId}: duplicate conditional service-region entry.`);
     }
     conditionalById.set(item.providerId, item);
+    if (!item.sourcesChecked?.length || item.sourcesChecked.some(s => !s.result?.trim())) {
+      errors.push(item.providerId + ": conditional area needs a documented source check result.");
+    }
     if (!item.status?.trim() || !item.reason?.trim() || !item.nextStep?.trim()) {
       errors.push(`${item.providerId}: conditional service-region entry needs status, reason and next step.`);
     }
@@ -548,7 +575,8 @@ export function renderSections(
   // Every active area row falls in exactly one bucket; the total must equal the data.
   const areaKey = (area) => `${area.providerId}|${area.city}|${area.district}`;
   const officialKeys = new Set(
-    officialEvidence.flatMap((item) => item.districts.map((d) => `${item.providerId}|${item.city}|${d}`)),
+    officialEvidence.flatMap(item => [item, ...(item.additionalSources ?? [])].flatMap(source =>
+      source.districts.map(d => `${item.providerId}|${item.city}|${d}`))),
   );
   const settingKeys = new Set(
     settingEvidence.flatMap((item) => item.districts.map((d) => `${item.providerId}|${item.city}|${d}`)),

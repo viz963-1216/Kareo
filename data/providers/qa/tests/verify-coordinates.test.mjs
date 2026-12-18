@@ -379,3 +379,24 @@ test('merchant statement cannot become OFFICIAL government proof', () => {
  dataset.evidence.serviceAreas.find(e=>e.basis==='FIRST_PARTY').basis='OFFICIAL';
  assert.match(checkEvidence(dataset).errors.join('\n'), /merchant evidence must remain FIRST_PARTY/);
 });
+
+test("removing a whole claim cannot reclassify an area as SRC-001", () => {
+  const dataset = loadRealDataset();
+  const [removed] = dataset.evidence.serviceAreas.splice(0, 1);
+  assert.ok(checkEvidence(dataset).errors.some(e => e.startsWith(removed.providerId + ": no area evidence")));
+});
+
+test("the original Taipei directory does not grant cross-city coverage", () => {
+  const dataset = loadRealDataset();
+  dataset.areas.push({providerId:"TP-HC-001", city:"新北市", district:"板橋區", active:true});
+  assert.ok(checkEvidence(dataset).errors.includes("TP-HC-001: no area evidence for 新北市板橋區"));
+});
+
+test("pending coverage needs both the reference and a nonempty finding", () => {
+  const dataset = loadRealDataset();
+  const pending = dataset.evidence.conditionalServiceRegions[0];
+  for (const checks of [[{...pending.sourcesChecked[0], result:"  "}], []]) {
+    pending.sourcesChecked = checks;
+    assert.ok(checkEvidence(dataset).errors.some(e => e.includes("conditional area needs a documented")));
+  }
+});
