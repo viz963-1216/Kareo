@@ -39,7 +39,10 @@ async function download(source,get){
       throw Error("REDIRECT_BLOCKED");
     url=next;
   }
-  if(res.status!==200 || !res.body) throw Error("HTTP_"+res.status);
+  if(res.status!==200 || !res.body){
+    await res.body?.cancel().catch(()=>{});
+    throw Error("HTTP_"+res.status);
+  }
   const limit=source.url.endsWith(".zip") ? 32*1024*1024 : maxBytes;
   if(Number(res.headers.get("content-length"))>limit) throw Error("SIZE_LIMIT");
   let length=0;
@@ -91,13 +94,16 @@ export async function check(source,kv,ms,get=fetch){
     {...opts,metadata:{status:value.status,reason:value.reason??null,retried:!!base.retryReason}}:opts);
   const previous=await kv.get("latest/"+id,"json");
   if(previous && previous.checkedAt>checkedAt) return "STALE";
+  // Preserve the first change in a Taipei day when the same version is checked again.
+  const earlier=await kv.get(report,"json");
+  if(earlier?.checkedAt>checkedAt) return "STALE";
   let current;
   const reasonOf=e=>e?.name==="TimeoutError"?"TIMEOUT":/^[A-Z_0-9]+$/.test(e?.message)?e.message:"FETCH_FAILED";
   try {
     try {current=await download(source,get);}
     catch(error){
       const reason=reasonOf(error);
-      if(!/^(TIMEOUT|FETCH_FAILED|HTTP_(408|500|502|503|504|520|522|524))$/.test(reason)) throw error;
+      if(!/^(TIMEOUT|FETCH_FAILED|HTTP_(408|500|502|503|504|520|521|522|524))$/.test(reason)) throw error;
       base.retryReason=reason;
       if(get===fetch) await new Promise(resolve=>setTimeout(resolve,1500));
       current=await download(source,get);
@@ -116,12 +122,17 @@ export async function check(source,kv,ms,get=fetch){
     if(previous){
       const diff=changes(previous.articles,articles);
       await save("review/"+id+"/"+version,{...base,...summary,status,version,previous:previous.version,diff,
-        metadataChanged:previous.metadata!==current.metadata});
+        metadataChanged:previous.metadata!==current.metadata,
+        ...(source.law && previous.metadata!==current.metadata ? {previousMetadata:previous.metadata??null} : {})});
     }
     await save("version/"+id+"/"+version,{...snapshot,version});
     await save("latest/"+id,{...snapshot,version});
   }
-  await save(report,{...base,...summary,status},{expirationTtl:2592000});
+  const repeated=status==="UNCHANGED" && earlier?.status==="NEEDS_REVIEW" &&
+    earlier.digest===current.digest;
+  await save(report,{...base,...summary,status:repeated?"NEEDS_REVIEW":status,
+    ...(repeated?{firstDetectedAt:earlier.firstDetectedAt??earlier.checkedAt}:{})},
+    {expirationTtl:2592000});
   return status;
 }
 

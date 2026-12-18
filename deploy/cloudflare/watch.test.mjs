@@ -110,3 +110,39 @@ test("daily reconciliation distinguishes failed, missing, recovered and previous
   assert.deepEqual(values.get("summary/2026-12-16"),report);
   assert.ok(sources.length<=290);
 });
+
+test("521 retries once without treating denial or missing files as transient",async()=>{
+  const kv=memory();
+  let calls=0;
+  assert.equal(await check(law,kv,start,async()=>++calls===1?new Response(null,{status:521}):html({1:"a"})()),"BASELINE");
+  assert.equal(calls,2);
+  assert.equal(kv.rows("report")[0].retryReason,"HTTP_521");
+  const latest=kv.rows("latest");
+  for(const [code,expected] of [[521,2],[403,1],[404,1],[526,1]]){
+    calls=0;
+    assert.equal(await check(law,kv,start+1,async()=>{calls++;return new Response(null,{status:code});}),"FAILED");
+    assert.equal(calls,expected);
+    assert.equal(kv.rows("report")[0].reason,"HTTP_"+code);
+    assert.deepEqual(kv.rows("latest"),latest);
+  }
+});
+
+test("phased dates survive same-day rechecks and the next Taipei day starts fresh",async()=>{
+  const kv=memory();
+  const first=html({1:"測試"},"115年1月1日施行，第二階段自115年7月1日施行");
+  const second=html({1:"測試"},"115年1月1日施行，第二階段自115年8月1日施行");
+  await check(law,kv,start,first);
+  assert.equal(await check(law,kv,start+1000,second),"NEEDS_REVIEW");
+  assert.equal(await check(law,kv,start+3000,second),"UNCHANGED");
+  assert.equal(await check(law,kv,start+2000,first),"STALE");
+  assert.equal(kv.rows("review").length,1);
+  const [review]=kv.rows("review");
+  assert.match(review.previousMetadata,/7月1日/);
+  assert.match(review.metadata,/8月1日/);
+  assert.deepEqual(review.diff,{added:[],removed:[],revised:[]});
+  assert.equal(kv.rows("report")[0].status,"NEEDS_REVIEW");
+  assert.equal(kv.rows("report")[0].firstDetectedAt,new Date(start+1000).toISOString());
+  await check(law,kv,start+86400000,second);
+  assert.equal(kv.rows("report")[1].status,"UNCHANGED");
+  assert.equal(kv.rows("version").length,2);
+});
