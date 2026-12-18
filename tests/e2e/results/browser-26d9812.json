@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 2,
+  "runId": "browser-2026-12-18T11:55:28.791Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+  "startedAt": "2026-12-18T11:55:28.791Z",
+  "finishedAt": "2026-12-18T11:58:21.567Z",
+  "operator": "Codex browser automation and Node public GET checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-18T11:55:28.791Z",
+      "httpStatus": 200,
+      "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2384c49b127c428047901d",
+      "builtAt": "2026-12-17T06:45:20.300Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-18T11:58:15.149Z",
+      "httpStatus": 200,
+      "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2384c49b127c428047901d",
+      "builtAt": "2026-12-17T06:45:20.300Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-12",
+      "status": "PASS",
+      "evidence": "Browser /resources card and detail for CAT-HC-NTPC-01BE98307148 matched list/detail API name, address and phone. Maps href matched googleMapsUrl exactly and opened tab 6. CAT-HC-NTPC-99BE99999999 returned HTTP 404 NOT_FOUND and a resource-not-found heading with return link."
+    },
+    {
+      "caseId": "E2E-16",
+      "status": "PASS",
+      "evidence": "Transportation GET 200 NEW_TAB https://kareocar.netlify.app/. Before assessment both home and navigation links used _blank noopener noreferrer and opened separate tabs 3 and 5 at the API URL. Login form loaded. No embedded Kareocar frame. Only iframe on home was Powered by Netlify."
+    }
+  ]
+}
