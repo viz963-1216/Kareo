@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 2,
+  "runId": "foundation-2026-12-17T16:27:56.496Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+  "startedAt": "2026-12-17T16:27:56.496Z",
+  "finishedAt": "2026-12-17T16:28:28.017Z",
+  "operator": "Scoped foundation test, empty session only, E2E-17 omitted",
+  "scope": "EMPTY_SESSION_AND_CONSENT_DENIAL_ONLY",
+  "formalConsentActivated": false,
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-17T16:27:56.498Z",
+      "httpStatus": 200,
+      "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2384c49b127c428047901d",
+      "builtAt": "2026-12-17T06:45:20.300Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-17T16:28:24.870Z",
+      "httpStatus": 200,
+      "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2384c49b127c428047901d",
+      "builtAt": "2026-12-17T06:45:20.300Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-21",
+      "status": "PASS",
+      "evidence": "Unknown API must return JSON 404 / NOT_FOUND."
+    },
+    {
+      "caseId": "E2E-01",
+      "status": "PASS",
+      "evidence": "Real empty Session returned a sessionId, 43-character possession token, createdAt and future expiresAt; no token is recorded."
+    },
+    {
+      "caseId": "E2E-03",
+      "status": "PASS",
+      "evidence": "An unconsented real Session submitted only its ID; the consent gate must reject before assessment-input parsing with 403 / CONSENT_REQUIRED."
+    },
+    {
+      "caseId": "E2E-02",
+      "status": "PENDING",
+      "evidence": "No consent is submitted; D-05 ACTIVE and valid/DRAFT/refusal cases are outside this diagnostic."
+    },
+    {
+      "caseId": "E2E-37",
+      "status": "PENDING",
+      "evidence": "Empty Session deletion and token invalidation checked separately; persisted assessment/coordinates/Lead cleanup still needs full E2E."
+    }
+  ],
+  "cleanup": [
+    {
+      "emptySessionDeletionAcceptedAndTokenDisabled": true,
+      "physicalDeletionVerified": false,
+      "status": "REQUEST_ACCEPTED"
+    }
+  ]
+}
