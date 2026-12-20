@@ -7,7 +7,7 @@ import { startLocalStack } from '../../local/stack.mjs';
 
 const cases = [
   { width: 375, height: 812, location: 'district', touch: true },
-  { width: 768, height: 1024, location: 'city', touch: true },
+  { width: 768, height: 1024, location: 'city', touch: true, lostResponse: true },
   { width: 1440, height: 900, location: 'district', keyboard: true },
   { width: 390, height: 844, location: 'none', touch: true },
 ];
@@ -26,9 +26,23 @@ async function journey(browser, stack, scenario) {
   const origin = stack.baseUrl;
   const calls = [],
     errors = [];
-  await context.route('**/*', (r) =>
-    new URL(r.request().url()).origin === origin ? r.continue() : r.abort(),
-  );
+  let leadAttempts = 0, committedBeforeDisconnect = false;
+  await context.route('**/*', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname === '/api/v1/leads' && request.method() === 'POST') {
+      leadAttempts++;
+      if (scenario.lostResponse && leadAttempts === 1) {
+        // Commit normally but simulate the connection dropping before Chrome receives the reply.
+        const response = await route.fetch({ maxRedirects: 0 });
+        committedBeforeDisconnect = response.ok();
+        await response.dispose();
+        return route.abort('connectionreset');
+      }
+    }
+    return route.continue();
+  });
   page.on('pageerror', () => errors.push('pageerror'));
   page.on('response', (r) => {
     const path = new URL(r.url()).pathname;
@@ -161,7 +175,17 @@ async function journey(browser, stack, scenario) {
       assert.ok(!(await consent.isChecked()));
       await activate(consent, 'Space');
       await activate(button('送出媒合需求'));
+      if (scenario.lostResponse) {
+        stage = 'retry';
+        const retry = button('再試一次送出');
+        await retry.waitFor();
+        assert.ok(committedBeforeDisconnect);
+        assert.equal((await count()).leads, before.leads + 1);
+        assert.equal(await main.getByRole('heading', { name: '需求已送出' }).count(), 0);
+        await activate(retry);
+      }
       await screen('sent', /需求已送出/);
+      assert.equal(leadAttempts, scenario.lostResponse ? 2 : 1);
       assert.equal((await count()).leads, before.leads + 1);
     }
     assert.equal(errors.length, 0);
