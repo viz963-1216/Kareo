@@ -194,7 +194,7 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
 
       {localAnalysisMode && !report && <section className="panel take-away" aria-labelledby="take-away-title">
         <h2 id="take-away-title">想把建議帶走嗎？</h2>
-        <p>要跟負責安排照顧服務的人（個管師）討論，可以再多填一些細節。</p>
+        <p>打電話前可整理重點。要交給個管師討論，可補填照顧目標，產生分階段的服務建議。</p>
         <div className="button-row">
           {!summary && <button type="button" className="button secondary" onClick={openSummary}>整理電話重點</button>}
           {form && <button type="button" className="button secondary" onClick={()=>{
@@ -207,7 +207,7 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
         <Handoff base={form} summary={report} needs={profile.careNeeds} close={()=>setReport(null)} />
         : !localAnalysisMode && <section className="panel handoff-start">
           <h2>需要更完整的個管師報告嗎？</h2>
-          <p>帶入初評，再補充家庭照顧、居家環境與服務安排。可先預覽，再自行列印或複製。</p>
+          <p>補填家庭狀況與照顧目標，就能預覽各階段的服務建議和追蹤方式。</p>
           <button type="button" className="button primary" onClick={()=>{
             setSummary(null);
             setReport(buildCaseManagerSummary(result,new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",dateStyle:"long"}).format(new Date())));
