@@ -14,6 +14,10 @@ permissions:
 
 jobs:
   lookup:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [lookup, info]
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -38,11 +42,11 @@ jobs:
               sleep 10
             done
           fi
-          node tests/e2e/browser/public-lookup.mjs --base-url=https://kareo-tw.netlify.app --commit="$sha" --out="$RUNNER_TEMP/lookup.json"
-          jq -c . "$RUNNER_TEMP/lookup.json"
+          node tests/e2e/browser/public-${{ matrix.suite }}.mjs --base-url=https://kareo-tw.netlify.app --commit="$sha" --out="$RUNNER_TEMP/${{ matrix.suite }}.json"
+          jq -c . "$RUNNER_TEMP/${{ matrix.suite }}.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: lookup-acceptance
-          path: ${{ runner.temp }}/lookup.json
+          name: ${{ matrix.suite }}-acceptance
+          path: ${{ runner.temp }}/${{ matrix.suite }}.json
           retention-days: 7
           if-no-files-found: error

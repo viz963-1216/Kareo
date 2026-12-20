@@ -47,7 +47,7 @@ function childRun(file, args, env, cwd = root) {
   });
 }
 
-export async function startLocalStack({ databaseUrl, postgrestBinary, disposable = process.env.KAREO_LOCAL_DISPOSABLE, frontend = true } = {}) {
+export async function startLocalStack({ databaseUrl, postgrestBinary, disposable = process.env.KAREO_LOCAL_DISPOSABLE, frontend = true, beforeFirstPublication } = {}) {
   const dbUrl = localDatabaseUrl(databaseUrl, disposable);
   assert.ok(existsSync(postgrestBinary), 'Explicit PostgREST executable required');
   const { Client } = dbRequire('pg');
@@ -190,7 +190,6 @@ export async function startLocalStack({ databaseUrl, postgrestBinary, disposable
       assert.ok(imported.includes('Result: DATA WRITTEN'), `Protected import did not execute: ${imported}`);
       await cli('approveKnowledgePack', [pack]);
     }
-    await cli('publishKnowledgeVersion', [LOCAL_OPERATOR, 'Existing approved pack reviewers (local rehearsal)', '--', ...packs]);
     if (frontend) {
       // Formal UI is exercised with an isolated synthetic archive. The real registry and
       // proposal bytes are never activated or edited. No deployment accepts this fixture.
@@ -219,6 +218,8 @@ export async function startLocalStack({ databaseUrl, postgrestBinary, disposable
       await publishConsentProposals(root, staticRoot);
       await publishConsentDocuments(legalRoot, staticRoot);
     }
+    if (beforeFirstPublication) await beforeFirstPublication(baseUrl);
+    await cli('publishKnowledgeVersion', [LOCAL_OPERATOR, 'Existing approved pack reviewers (local rehearsal)', '--', ...packs]);
     const prepareAdminFixture = async () => {
       const pack = JSON.parse(readFileSync(packs[0], 'utf8'));
       const review = { reviewedBy: LOCAL_OPERATOR, reviewedAt: new Date().toISOString(), decision: 'APPROVED' };
