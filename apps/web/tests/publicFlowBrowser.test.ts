@@ -61,12 +61,24 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         window.confirm=()=>{warnings++;return false;};
         click(".site-nav a","首頁");
         check(warnings===1 && select(".assessment-form"),"cancel exit keeps answers");
+        check(select("#guide-title").innerText.includes("幫誰"),"guided entry");
+        click(".guide-choices label","爸爸");
         click(".assessment-actions .primary");
         check(select(".assessment-form").innerText.includes("已帶入 協助沐浴"),"carry");
         click(".care-controls button","資料使用說明");
         check(select("dialog[open]").innerText.includes("Cloudflare"),"privacy");
         click("dialog[open] button","返回評估");
         check(select(".assessment-form").innerText.includes("已帶入 協助沐浴"),"return step");
+        click(".guide-choices label","想了解補助");
+        click(".assessment-actions .primary");
+        check(select("#guide-title").innerText.includes("爸爸"),"recipient wording");
+        click(".guide-choices label","75–84");
+        click(".assessment-actions .secondary");
+        check(select(".guide-choices label:last-child input").checked,"preserve goal");
+        click(".assessment-actions .primary");
+        check(select('input[value="75_84"]')?.checked || [...document.querySelectorAll(".guide-choices label")].some(l=>l.innerText.includes("75–84")&&l.querySelector("input").checked),"preserve answer");
+        for(let i=3;i<8;i++)click(".assessment-actions .primary");
+        check(select(".guide-extra").open,"benefit questions");
         document.documentElement.style.fontSize="200%";
         click(".assessment-actions .primary");
         await waitFor("#summary-heading");
@@ -207,9 +219,10 @@ async function keyboardFlow(url:string) {
     assert.equal(await read(dirty),true);
     await activate(".start-bar button");
     await until('document.querySelector("progress")?.value===1');
-    await activate(".assessment-actions .primary");
-    await until('document.querySelector("progress")?.value===2');
-    await activate(".assessment-actions .primary");
+    for(let i=1;i<=8;i++){
+      await until('document.querySelector("progress")?.value==='+i);
+      await activate(".assessment-actions .primary");
+    }
     await until('!!document.querySelector("#summary-heading")');
     await activate("button","產生給個管師");
     await until('!!document.querySelector("#case-manager-summary-heading")');

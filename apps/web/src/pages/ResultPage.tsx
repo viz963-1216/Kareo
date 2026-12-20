@@ -78,13 +78,28 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
   }
 
   return (
-    <main id="main-content" className="content">
-      <p className="eyebrow">初步結果</p>
+    <main id="main-content" className="content result-guide">
       <p className="eyebrow result-stage">填答完成 · 查看建議</p>
       <h1>依目前資料的初步預估</h1>
       <p className="field-hint">填答有變化？<Link to="/assessment" state={{ step: 1 }}>返回修改回答</Link>；本次已送出的回答會帶回表單。</p>
       <FormalAssessmentReminder />
 
+      {profile.careNeeds.length > 0 && (
+          <section className="panel" aria-labelledby="needs-heading">
+            <h2 id="needs-heading">可能需要的服務</h2>
+            <p className="field-hint">位置：{locationText(location)}</p>
+            <ul className="service-list">
+              {profile.careNeeds.map((need) => (
+                <li key={need}>
+                  <span>{labels[need]}</span>
+                  {need === "TRANSPORTATION"
+                    ? <span className="field-hint">下方可查詢接送</span>
+                    : !noLocation && <Link to={`/recommendations/${need}`}>查看服務單位</Link>}
+                </li>
+              ))}
+            </ul>
+          </section>
+      )}
       <section className="panel" aria-labelledby="summary-heading">
         <h2 id="summary-heading">初步評估重點</h2>
         <p className="assessment-overview">{assessmentOverview(result)}</p>
@@ -101,19 +116,24 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
         <ul className="warnings">{profile.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
       </section>
 
-      {form && (report ?
-        <Handoff base={form} summary={report} needs={profile.careNeeds} close={()=>setReport(null)} />
-        : <section className="panel handoff-start">
-          <h2>準備和個管師討論？</h2>
-          <p>帶入初評，再補充家庭照顧、居家環境與服務安排。可先預覽，再自行列印或複製。</p>
-          <button type="button" className="button primary" onClick={()=>{
-            setSummary(null);
-            setReport(buildCaseManagerSummary(result,new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",dateStyle:"long"}).format(new Date())));
-          }}>準備個管師報告</button>
-        </section>)}
+      {profile.careNeeds.length ? (
+        <>
+          <section className="panel" aria-labelledby="priority-heading">
+            <h2 id="priority-heading">建議優先處理順序</h2>
+            <ol>{profile.priority.map((need) => <li key={need}>{labels[need]}</li>)}</ol>
+          </section>
+          {noLocation && recommendable.length > 0 && <NoLocationPanel />}
+        </>
+      ) : (
+        <section className="panel empty-state" role="status">
+          <h2>目前沒有明確服務建議</h2>
+          <p>這不代表沒有長照需求。可返回補充照護狀況，或直接聯絡 1966 與所在地長照管理中心確認。</p>
+          <Link className="button secondary" to="/assessment">返回修改評估</Link>
+        </section>
+      )}
 
       <section className="panel care-controls-list">
-        <h2>下一步可以做什麼？</h2>
+        <h2>接下來可以做的事</h2>
         <p>勾選已完成的事項，清單只留在這個頁面。</p>
         <label className="jr-step"><input type="checkbox"/>準備摘要，打 1966 詢問申請文件、補助和自付額</label>
         {(profile.careNeeds.includes("HOME_CARE") || form?.homeCare==="YES") &&
@@ -129,37 +149,6 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
         </>}
         <p><Link to="/resources">{noLocation?"選擇地區查詢服務":"查詢同區服務單位"}</Link>。若無合適名單，可請 1966 協助查詢。</p>
       </section>
-      <FamilySlot analysis />
-      {profile.careNeeds.length ? (
-        <>
-          <section className="panel" aria-labelledby="needs-heading">
-            <h2 id="needs-heading">可能需要的服務</h2>
-            <p className="field-hint">位置：{locationText(location)}</p>
-            <ul className="service-list">
-              {profile.careNeeds.map((need) => (
-                <li key={need}>
-                  <span>{labels[need]}</span>
-                  {need === "TRANSPORTATION"
-                    ? <span className="field-hint">見下方 Kareocar 外部連結</span>
-                    : !noLocation && <Link to={`/recommendations/${need}`}>查看服務單位</Link>}
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="panel" aria-labelledby="priority-heading">
-            <h2 id="priority-heading">建議優先處理順序</h2>
-            <ol>{profile.priority.map((need) => <li key={need}>{labels[need]}</li>)}</ol>
-          </section>
-          {noLocation && recommendable.length > 0 && <NoLocationPanel />}
-        </>
-      ) : (
-        <section className="panel empty-state" role="status">
-          <h2>目前沒有明確服務建議</h2>
-          <p>這不代表沒有長照需求。可返回補充照護狀況，或直接聯絡 1966 與所在地長照管理中心確認。</p>
-          <Link className="button secondary" to="/assessment">返回修改評估</Link>
-        </section>
-      )}
-
       {profile.careNeeds.includes("TRANSPORTATION") && (
         <section className="panel">
           <h2>Kareocar 長照交通</h2>
@@ -168,6 +157,17 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
         </section>
       )}
 
+
+      {form && (report ?
+        <Handoff base={form} summary={report} needs={profile.careNeeds} close={()=>setReport(null)} />
+        : <section className="panel handoff-start">
+          <h2>需要更完整的個管師報告嗎？</h2>
+          <p>帶入初評，再補充家庭照顧、居家環境與服務安排。可先預覽，再自行列印或複製。</p>
+          <button type="button" className="button primary" onClick={()=>{
+            setSummary(null);
+            setReport(buildCaseManagerSummary(result,new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",dateStyle:"long"}).format(new Date())));
+          }}>準備個管師報告</button>
+        </section>)}
 
       {!report && <section className="panel" aria-labelledby="case-summary-entry-heading">
         <h2 id="case-summary-entry-heading">和個管師或 1966 討論前</h2>
@@ -210,6 +210,8 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
         </section>
       )}
 
+      {localAnalysisMode && <details className="panel result-tools"><summary>更多照顧工具與費用試算</summary><FamilySlot analysis /></details>}
+      {!localAnalysisMode && <FamilySlot analysis />}
       <DataControls onClosed={onSessionClosed} />
     </main>
   );

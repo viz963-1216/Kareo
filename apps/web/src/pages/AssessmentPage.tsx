@@ -1,3 +1,4 @@
+import { GuidedAssessment, answerOptions } from "../assessment/GuidedAssessment";
 import { Selections,useSelection } from "../family/Selection";
 import { FamilySlot } from "../family/FamilyFlow";
 import { FormEvent, useEffect, useRef, useState } from "react";
@@ -60,6 +61,7 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
   const mockState = useMockState();
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState<unknown>(null);
+  const [guided, setGuided] = useState(localAnalysisMode && !routerLocation.state?.focus && !routerLocation.state?.step);
   const [original, setForm] = useState<AssessmentForm>(initialForm);
   const {picks,edit}=useSelection();
   const chosen=localAnalysisMode ? Object.keys(picks) : [];
@@ -138,8 +140,8 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
       return;
     }
     setLocationErrors({});
-    if(step===2 && conflict) { document.querySelector<HTMLElement>(".assessment-form")?.scrollIntoView(); return; }
-    if (step === 1) { setError(null); setStatus("idle"); setStep(2); return; }
+    if((guided || step===2) && conflict) { document.querySelector<HTMLElement>(".assessment-form")?.scrollIntoView(); return; }
+    if (!guided && step === 1) { setError(null); setStatus("idle"); setStep(2); return; }
     submitting.current = true;
     setStatus("loading");
     setError(null);
@@ -181,30 +183,7 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
   const geo = geolocation.state;
   const errorMessage = error instanceof Error ? error.message : "評估暫時無法完成，請稍後再試或聯絡 1966。";
 
-  return (
-    <main id="main-content" className="content">
-      <p className="eyebrow">免費初步評估</p>
-      <h1 ref={headingRef} tabIndex={-1}>{step === 1 ? "告訴我們目前的照護情況" : "整理可能需要的服務"}</h1>
-      <nav className="assessment-progress" aria-label="初步評估進度">
-        <p>第 {step} 步，共 2 步</p>
-        <progress value={step} max={2} aria-label="目前填答步驟" />
-        <ol><li aria-current={step === 1 ? "step" : undefined}>1. 照護與居住狀況</li><li aria-current={step === 2 ? "step" : undefined}>2. 服務需求與補助背景</li></ol>
-      </nav>
-      <p>請依自己或家人的實際狀況填寫；初始選項為「不確定」。上一步、下一步會保留本次回答，重新整理則會清除。</p>
-      <FormalAssessmentReminder />
-      <FamilySlot />
-      <Selections />
-      {conflict && <p role="alert">選取的需求與第二步的「否」不同。請移除需求或修改服務選項，原回答已保留。</p>}
-      <form className="assessment-form" onSubmit={handleSubmit} aria-busy={status === "loading"} noValidate>
-        {step === 1 && <>
-        <fieldset>
-          <legend>基本狀況</legend>
-          {select("年齡範圍", "ageRange", [["UNDER_50", "未滿 50 歲"], ["50_64", "50–64 歲"], ["65_74", "65–74 歲"], ["75_84", "75–84 歲"], ["85_PLUS", "85 歲以上"], ["UNKNOWN", "不確定"]])}
-          {select("居住情況", "livingSituation", [["ALONE", "獨居"], ["WITH_FAMILY", "與家人同住"], ["WITH_CAREGIVER", "與照顧者同住"], ["INSTITUTION", "機構居住"], ["OTHER", "其他"], ["UNKNOWN", "不確定"]])}
-          {select("照顧者情況", "caregiverSituation", [["NO_CAREGIVER", "目前沒有照顧者"], ["FAMILY_AVAILABLE", "家人可協助"], ["FAMILY_LIMITED", "家人協助有限"], ["PAID_CAREGIVER", "有付費照顧者"], ["OTHER", "其他"], ["UNKNOWN", "不確定"]])}
-        </fieldset>
-
-        <fieldset className="location-fieldset" id="location">
+  const locationFields = (<fieldset className="location-fieldset" id="location">
           <legend>居住地（選填）</legend>
           <p className="field-hint full-row" id="location-hint">
             {localAnalysisMode ? "提供縣市與行政區，可推薦所在地與您同區的輔具店面，或服務範圍已確認的居家單位；" : "提供縣市與行政區，可取得服務範圍相符的推薦；"}不提供也能完成評估並看到服務建議。平台目前收錄臺北市、新北市，其他縣市請選「其他縣市／不提供位置」。
@@ -280,16 +259,8 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
               )}
             </div>
           )}
-        </fieldset>
-
-        <fieldset>
-          <legend>日常活動</legend>
-          {select("行動狀況", "mobilityLevel", [["INDEPENDENT", "可自行行動"], ["NEEDS_ASSISTANCE", "需要協助"], ["WHEELCHAIR", "使用輪椅"], ["BEDRIDDEN", "長時間臥床"], ["UNKNOWN", "不確定"]])}
-          {select("日常生活協助程度", "dailyLivingLevel", [["INDEPENDENT", "可自行完成"], ["PARTIAL_ASSISTANCE", "部分需要協助"], ["HIGH_ASSISTANCE", "大部分需要協助"], ["FULL_ASSISTANCE", "完全需要協助"], ["UNKNOWN", "不確定"]])}
-        </fieldset>
-        </>}
-        {step === 2 && <>
-        <fieldset>
+        </fieldset>);
+  const benefitFields = (<fieldset>
           <legend>補助與自付估算資訊（選填）</legend>
           <label>
             是否領有身心障礙證明
@@ -319,7 +290,46 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
             </select>
             <span className="field-hint" id="income-category-hint">只用來估算您可能要自付的金額，不需要提供證明</span>
           </label>
+        </fieldset>);
+  if (guided) return <GuidedAssessment form={form} set={set} chosen={chosen}
+    completeForm={()=>{setGuided(false);setStep(1);setError(null);setStatus("idle");}}
+    locationFields={locationFields} benefitFields={benefitFields}
+    conflict={conflict} submit={handleSubmit} busy={status==="loading"}
+    failure={status==="error" ? errorMessage : null} />;
+
+  return (
+    <main id="main-content" className="content">
+      <p className="eyebrow">免費初步評估</p>
+      <h1 ref={headingRef} tabIndex={-1}>{step === 1 ? "告訴我們目前的照護情況" : "整理可能需要的服務"}</h1>
+      <nav className="assessment-progress" aria-label="初步評估進度">
+        <p>第 {step} 步，共 2 步</p>
+        <progress value={step} max={2} aria-label="目前填答步驟" />
+        <ol><li aria-current={step === 1 ? "step" : undefined}>1. 照護與居住狀況</li><li aria-current={step === 2 ? "step" : undefined}>2. 服務需求與補助背景</li></ol>
+      </nav>
+      <p>請依自己或家人的實際狀況填寫；初始選項為「不確定」。上一步、下一步會保留本次回答，重新整理則會清除。</p>
+      <FormalAssessmentReminder />
+      <FamilySlot />
+      <Selections />
+      {conflict && <p role="alert">選取的需求與第二步的「否」不同。請移除需求或修改服務選項，原回答已保留。</p>}
+      <form className="assessment-form" onSubmit={handleSubmit} aria-busy={status === "loading"} noValidate>
+        {step === 1 && <>
+        <fieldset>
+          <legend>基本狀況</legend>
+          {select("年齡範圍", "ageRange", answerOptions.ageRange)}
+          {select("居住情況", "livingSituation", answerOptions.livingSituation)}
+          {select("照顧者情況", "caregiverSituation", answerOptions.caregiverSituation)}
         </fieldset>
+
+        {locationFields}
+
+        <fieldset>
+          <legend>日常活動</legend>
+          {select("行動狀況", "mobilityLevel", answerOptions.mobilityLevel)}
+          {select("日常生活協助程度", "dailyLivingLevel", answerOptions.dailyLivingLevel)}
+        </fieldset>
+        </>}
+        {step === 2 && <>
+        {benefitFields}
         <fieldset>
           <legend>可能需要的服務</legend>
           {["NO_CAREGIVER","FAMILY_LIMITED"].includes(form.caregiverSituation) && <p className="field-hint">照顧人手有限，可先想想哪些時段缺人。看完初評後，可在個管師報告補充替班需求。</p>}
