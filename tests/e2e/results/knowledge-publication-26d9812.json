@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 2,
+  "runId": "knowledge-publication-2026-12-20T08:24:56.407Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+  "startedAt": "2026-12-20T08:24:56.407Z",
+  "finishedAt": "2026-12-20T08:41:10.832Z",
+  "operator": "Codex automated acceptance checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-20T08:24:56.407Z",
+      "httpStatus": 200,
+      "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2384c49b127c428047901d",
+      "builtAt": "2026-12-17T06:45:20.300Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-20T08:41:08.407Z",
+      "httpStatus": 200,
+      "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2384c49b127c428047901d",
+      "builtAt": "2026-12-17T06:45:20.300Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-25",
+      "status": "PASS",
+      "evidence": "Read-only verification of the existing first publication. All 21 approved entries from five packs match release source fingerprints, cloud CLI_PACK review evidence and PUBLISHED membership at the intended version. Rejected KR-2026-017 is absent. Real GET knowledge/status returned HTTP 200 KB-2026-09-24-001 with the original publication timestamp. Initial RPC transaction documented in J003-2026-10-03-first-knowledge-publication.md. Historical audit backfill occurred later. No new publication or policy review."
+    }
+  ],
+  "checks": {
+    "matched": 21,
+    "reviewSources": [
+      "CLI_PACK"
+    ],
+    "version": "KB-2026-09-24-001",
+    "firstPublication": "2026-10-02T21:57:38.819773+00:00",
+    "packSummary": [
+      {
+        "pack_id": "KP-2026-09-23-001",
+        "version": "KB-2026-09-24-001",
+        "status": "PUBLISHED",
+        "n": 9,
+        "fp": 9
+      },
+      {
+        "pack_id": "KP-2026-09-24-004",
+        "version": "KB-2026-09-24-001",
+        "status": "PUBLISHED",
+        "n": 1,
+        "fp": 1
+      },
+      {
+        "pack_id": "KP-2026-09-24-002",
+        "version": "KB-2026-09-24-001",
+        "status": "PUBLISHED",
+        "n": 6,
+        "fp": 6
+      },
+      {
+        "pack_id": "KP-2026-09-24-005",
+        "version": "KB-2026-09-24-001",
+        "status": "PUBLISHED",
+        "n": 4,
+        "fp": 4
+      },
+      {
+        "pack_id": "KP-2026-09-24-003",
+        "version": "KB-2026-09-24-001",
+        "status": "PUBLISHED",
+        "n": 1,
+        "fp": 1
+      }
+    ]
+  }
+}
