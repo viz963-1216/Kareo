@@ -214,6 +214,7 @@ h1[tabindex="-1"]:focus { outline: 3px solid var(--kareo-color-focus); outline-o
   --kareo-color-danger: #992222;
   --kareo-color-invalid: #fff1f1;
   --kareo-hero: #e3f2ee;
+  --kareo-control-line: #738f88;
   --kareo-text-body: 1.125rem;
   --kareo-text-heading: 1.5rem;
   --kareo-text-hero-mobile: 1.75rem;
@@ -235,6 +236,7 @@ h1[tabindex="-1"]:focus { outline: 3px solid var(--kareo-color-focus); outline-o
     --kareo-color-danger: #ffb6b6;
     --kareo-color-invalid: #472020;
     --kareo-hero: #193733;
+    --kareo-control-line: #799f98;
   }
 }
 
@@ -361,16 +363,16 @@ h1[tabindex="-1"]:focus { outline: 3px solid var(--kareo-color-focus); outline-o
   .guide.content { max-width:42rem; padding-block:1rem 3rem; }
   .guide .assessment-form { display:block; margin:0; }
   .guide-progress { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem; font-weight:650; }
-  .guide-progress progress { display:block; appearance:none; width:100%; height:.4rem; border:0; border-radius:2rem; background:#dce8e5; overflow:hidden; accent-color:var(--kareo-color-primary); }
-  .guide-progress progress::-webkit-progress-bar { background:#dce8e5; }
+  .guide-progress progress { display:block; appearance:none; width:100%; height:.4rem; border:0; border-radius:2rem; background:var(--kareo-color-line); overflow:hidden; accent-color:var(--kareo-color-primary); }
+  .guide-progress progress::-webkit-progress-bar { background:var(--kareo-color-line); }
   .guide-progress progress::-webkit-progress-value { background:var(--kareo-color-primary); border-radius:2rem; }
-  .guide-card { margin-top:1.2rem; border-radius:1.6rem; padding:clamp(1rem,3vw,2rem); background:white; box-shadow:0 8px 34px #113b3510; }
+  .guide-card { margin-top:1.2rem; border-radius:1.6rem; padding:clamp(1rem,3vw,2rem); color:var(--kareo-color-text); background:var(--kareo-color-surface); box-shadow:0 8px 34px #113b3510; }
   .guide-card h1 { font-size:clamp(1.55rem,3.4vw,2rem); line-height:1.4; margin:0 0 1rem; scroll-margin-top:6rem; }
   .guide-card p { color:var(--kareo-color-muted); }
   .guide-choices { display:grid; gap:.65rem; }
-  .guide-choices label { display:flex; align-items:center; gap:.85rem; min-height:3.5rem; cursor:pointer; font-size:1.06rem; line-height:1.45; border:1px solid var(--kareo-color-line); border-radius:.9rem; padding:.78rem 1rem; font-weight:550; }
-  .guide-choices label:hover { background:#f3f9f6; }
-  .guide-choices label:has(:checked) { border-color:var(--kareo-color-primary); background:#e9f7f1; box-shadow:inset 0 0 0 1px var(--kareo-color-primary); color:#09554d; }
+  .guide-choices label { display:flex; align-items:center; gap:.85rem; min-height:3.5rem; cursor:pointer; font-size:1.06rem; line-height:1.45; border:1px solid var(--kareo-control-line); border-radius:.9rem; padding:.78rem 1rem; font-weight:550; }
+  .guide-choices label:hover { background:var(--kareo-color-soft); }
+  .guide-choices label:has(:checked) { border-color:var(--kareo-color-primary); background:var(--kareo-color-soft); box-shadow:inset 0 0 0 1px var(--kareo-color-primary); color:var(--kareo-color-primary); }
   .guide-choices label:has(:focus-visible) { outline:3px solid var(--kareo-color-focus); outline-offset:2px; }
   .guide-choices input { width:1.25rem; height:1.25rem; margin:0; flex:none; accent-color:var(--kareo-color-primary); }
   .guide-card .assessment-actions { position:static; display:flex; gap:.75rem; margin:1.3rem 0 0; padding:0; border:0; box-shadow:none; }
@@ -383,9 +385,9 @@ h1[tabindex="-1"]:focus { outline: 3px solid var(--kareo-color-focus); outline-o
   .guide-extra { margin-top:1rem; border-block:1px solid var(--kareo-color-line); }
   .guide-extra summary, .result-tools summary { padding:.85rem 0; cursor:pointer; color:var(--kareo-color-primary); font-weight:650; }
   .result-guide .panel { border-radius:1.25rem; padding:clamp(1rem,3vw,1.65rem); }
-  .result-guide [aria-labelledby="needs-heading"] { background:#e7f5ee; border-color:transparent; }
+  .result-guide [aria-labelledby="needs-heading"] { background:var(--kareo-color-soft); border-color:transparent; }
   .result-guide .service-list { padding:0; }
-  .result-guide .service-list li { padding-block:.55rem; border-top:1px solid #c8e1d6; }
+  .result-guide .service-list li { padding-block:.55rem; border-top:1px solid var(--kareo-color-line); }
   .result-guide .service-list li a { margin-left:auto; }
   .result-guide .result-tools { padding-block:.4rem; }
 }
@@ -427,14 +429,14 @@ h1[tabindex="-1"]:focus { outline: 3px solid var(--kareo-color-focus); outline-o
 @media screen {
   .visually-hidden { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
   body:has(.quiet-header) { padding-bottom:0; }
-  .quiet-header .type-toggle { border-radius:2rem; padding-inline:1rem; background:#e0f0eb; color:#075950; }
+  .quiet-header .type-toggle { border-radius:2rem; padding-inline:1rem; background:var(--kareo-color-soft); color:var(--kareo-color-primary); }
   .quiet-header + .care-controls { padding-block:0; }
   .content.care-controls:not(:has(>button)) { padding:0; }
   .quiet-header ~ .welcome-page .home-intro h1 { font-size:clamp(2.1rem,4.3vw,3.75rem); }
   .welcome-page .home-note a { display:inline-flex; align-items:center; min-height:48px; }
   .home-note p a { font-weight:750; font-size:1.15rem; }
   .quiet-header ~ .start-care { max-width:39rem; }
-  .start-care .stack .checkbox { padding:1rem; background:#e4f2ed; border-radius:1rem; align-items:center; cursor:pointer; }
+  .start-care .stack .checkbox { color:var(--kareo-color-text); padding:1rem; background:var(--kareo-color-soft); border-radius:1rem; align-items:center; cursor:pointer; }
   .start-care .stack .checkbox input { margin:0; min-height:0; width:1.45rem; height:1.45rem; accent-color:var(--kareo-color-primary); }
   .start-care .start-bar small:empty { display:none; }
   .more-help { margin-block:1rem; }
@@ -443,27 +445,27 @@ h1[tabindex="-1"]:focus { outline: 3px solid var(--kareo-color-focus); outline-o
   .simple-guide .guide-progress button { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:48px; color:var(--kareo-color-primary); padding:0 .5rem; font:inherit; border:none; background:transparent; cursor:pointer; }
   .simple-guide .guide-progress button:hover { text-decoration:underline; }
   .simple-guide .guide-progress { gap:.35rem; }
-  .simple-guide .guide-progress .listen { background:#e0f0eb; padding-inline:.85rem; border-radius:1.6rem; }
+  .simple-guide .guide-progress .listen { background:var(--kareo-color-soft); padding-inline:.85rem; border-radius:1.6rem; }
   .simple-guide .guide-card { margin-top:1rem; }
   .simple-guide .guide-card h1 { margin-bottom:.65rem; }
   .simple-guide .guide-card h1:focus-visible { text-decoration:none; }
   .simple-guide .guide-card p { margin:.4rem 0 1rem; }
-  .simple-guide .guide-choices svg { flex:none; color:#087364; }
+  .simple-guide .guide-choices svg { flex:none; color:var(--kareo-color-primary); }
   .simple-guide .guide-choices label { gap:.75rem; font-weight:600; font-size:1.125rem; }
   .simple-guide .guide-choices input[type=checkbox] { margin-left:auto; width:1.4rem; height:1.4rem; }
   .answer-list { display:grid; gap:.65rem; }
-  .answer-list button { display:flex; align-items:center; justify-content:space-between; gap:.6rem; min-height:3.65rem; padding:.7rem 1.15rem; font:inherit; font-size:1.18rem; line-height:1.45; font-weight:650; text-align:left; color:var(--kareo-color-text); background:white; border:1.5px solid #b2cac5; border-radius:1rem; cursor:pointer; }
+  .answer-list button { display:flex; align-items:center; justify-content:space-between; gap:.6rem; min-height:3.65rem; padding:.7rem 1.15rem; font:inherit; font-size:1.18rem; line-height:1.45; font-weight:650; text-align:left; color:var(--kareo-color-text); background:var(--kareo-color-surface); border:1.5px solid var(--kareo-control-line); border-radius:1rem; cursor:pointer; }
   .answer-list span { color:var(--kareo-color-primary); font-size:1.45rem; line-height:1; }
-  .answer-list button[aria-pressed=true], .answer-list button:active { background:#e9f7f1; border-color:#00685e; }
-  .answer-list button[data-answer=UNKNOWN] { background:#f3f7f6; }
-  .answer-list button:hover, .answer-list button:focus-visible { background:#def3e9; border-color:#00685e; }
+  .answer-list button[aria-pressed=true], .answer-list button:active { background:var(--kareo-color-soft); border-color:var(--kareo-color-primary); }
+  .answer-list button[data-answer=UNKNOWN] { background:var(--kareo-color-page); }
+  .answer-list button:hover, .answer-list button:focus-visible { background:var(--kareo-color-soft); border-color:var(--kareo-color-primary); }
   .answer-list button:focus-visible, .guide-progress button:focus-visible { outline:3px solid var(--kareo-color-focus); outline-offset:2px; }
-  .plain-plan.panel { background:#e4f3ed; border:0; }
+  .plain-plan.panel { color:var(--kareo-color-text); background:var(--kareo-color-soft); border:0; }
   .plain-services { list-style:none; padding:0; }
-  .plain-services li { display:grid; gap:.3rem; padding-block:1rem; border-top:1px solid #bbd9d1; }
+  .plain-services li { display:grid; gap:.3rem; padding-block:1rem; border-top:1px solid var(--kareo-color-line); }
   .plain-services strong { font-size:1.25rem; }
   .plain-services li a, .plain-plan .no-location a { display:flex; align-items:center; min-height:46px; font-weight:650; }
-  .call-care { background:white; padding:1rem; border-radius:1rem; }
+  .call-care { color:var(--kareo-color-text); background:var(--kareo-color-surface); padding:1rem; border-radius:1rem; }
   .call-care .button { width:100%; min-height:56px; font-size:1.16rem; }
   .call-care p { margin-bottom:0; }
   .take-away .button { min-height:3.25rem; }
@@ -478,4 +480,12 @@ h1[tabindex="-1"]:focus { outline: 3px solid var(--kareo-color-focus); outline-o
   .simple-guide .guide-card .assessment-actions { margin-top:.8rem; }
   .quiet-header ~ .start-care { padding-top:1rem; }
   .plain-plan .call-care { padding:.8rem; }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  .start-care .checkbox input:not(:checked),
+  .guide-choices input[type=checkbox]:not(:checked) {
+    box-shadow: 0 0 0 2px var(--kareo-color-muted);
+    border-radius: .2rem;
+  }
 }
