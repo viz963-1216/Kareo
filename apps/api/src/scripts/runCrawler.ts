@@ -32,6 +32,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { crawlAllActiveSources, createHttpFetcher } from "../services/crawlerService.js";
+import { pendingCrawlerSources } from "../services/dailyCrawler.js";
 import { parseSourceRegistry } from "../services/knowledgeImportService.js";
 import { SupabaseKnowledgeRepository } from "../repositories/supabaseKnowledgeRepository.js";
 
@@ -43,10 +44,15 @@ async function main(): Promise<number> {
   const registry = parseSourceRegistry(registryMd);
 
   const repo = new SupabaseKnowledgeRepository();
-  await repo.ensureCrawlerSources(registry);
+  const pending = await pendingCrawlerSources(repo, registry);
+  if (!pending.size) {
+    console.log("No unfinished official sources for this Taipei day. No fetch or write.");
+    return 0;
+  }
+  await repo.ensureCrawlerSources(pending);
   const fetcher = createHttpFetcher();
 
-  const { runs, overallStatus } = await crawlAllActiveSources(repo, registry, fetcher);
+  const { runs, overallStatus } = await crawlAllActiveSources(repo, pending, fetcher);
 
   for (const run of runs) {
     console.log(

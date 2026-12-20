@@ -50,6 +50,20 @@ function toDbRecord(r: KnowledgeRecord) {
 }
 
 export class SupabaseKnowledgeRepository implements KnowledgeRepository {
+  // GitHub serializes the daily workflow. A later trigger only retries unfinished sources.
+  async successfulCrawlerSources(start: string, end: string): Promise<Set<string>> {
+    const { data, error, count } = await getSupabaseClient()
+      .from("crawler_runs")
+      .select("source_id", { count: "exact" })
+      .eq("status", "SUCCESS")
+      .gte("started_at", start)
+      .lt("started_at", end);
+    if (error || !data || count !== data.length || data.some(row => typeof row.source_id !== "string")) {
+      throw new AppError("INTERNAL_ERROR", "無法完整取得當日來源紀錄，停止重複抓取。");
+    }
+    return new Set(data.map(row => row.source_id));
+  }
+
   // 排程首次抓取前補登錄已核准 Registry 中的官方來源；只新增缺漏，不覆寫既有來源或知識。
   async ensureCrawlerSources(registry: Map<string, RegistrySource>): Promise<void> {
     const now = nowTaipeiISOString();
