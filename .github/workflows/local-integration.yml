@@ -9,6 +9,7 @@ on:
       - 'data/providers/**'
       - 'docs/knowledge/source-registry.md'
       - 'tests/local/**'
+      - 'tests/e2e/browser/**'
       - 'tests/scripts/local-stack-guards.test.mjs'
       - 'tests/db/package*.json'
       - 'scripts/lib/netlify-routes.mjs'
@@ -21,7 +22,11 @@ permissions:
 
 jobs:
   local-http:
-    name: Local HTTP integration (not deployed E2E)
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [http-integration, browser]
+    name: Local ${{ matrix.suite }} (not deployed E2E)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -45,6 +50,8 @@ jobs:
       - run: npm ci --prefix apps/api
       - run: npm ci --prefix apps/web
       - run: npm ci --prefix tests/db
+      - if: matrix.suite == 'browser'
+        run: npm ci --prefix tests/e2e/browser --ignore-scripts --no-audit --no-fund
       - name: Install checksum-verified official PostgREST 16.4 in runner temp
         env:
           PGRST_ARCHIVE: ${{ runner.temp }}/postgrest.tar.xz
@@ -66,10 +73,15 @@ jobs:
           KAREO_LOCAL_POSTGREST: ${{ runner.temp }}/postgrest-bin/postgrest
         run: |
           node --test tests/scripts/local-stack-guards.test.mjs
-          node tests/local/run.mjs --out=local-evidence/http-integration.json
+          if [[ "${{ matrix.suite }}" == browser ]]; then
+            node tests/e2e/browser/journey.mjs
+          else
+            node tests/local/run.mjs --out=local-evidence/http-integration.json
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: local-http-integration-not-release-acceptance
-          path: local-evidence/http-integration.json
+          name: local-${{ matrix.suite }}-not-release-acceptance
+          path: local-evidence/${{ matrix.suite }}.json
+          retention-days: 7
           if-no-files-found: ignore
