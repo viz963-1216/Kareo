@@ -6,10 +6,11 @@ import { chromium } from 'playwright-core';
 import { startLocalStack } from '../../local/stack.mjs';
 
 const cases = [
-  { width: 375, height: 812, location: 'district', touch: true },
-  { width: 768, height: 1024, location: 'city', touch: true, lostResponse: true },
+  { width: 412, height: 915, location: 'none', touch: true, expired: true },
+  { width: 375, height: 812, location: 'district', touch: true, gps: 1 },
+  { width: 768, height: 1024, location: 'city', touch: true, lostResponse: true, gps: 2 },
   { width: 1440, height: 900, location: 'district', keyboard: true },
-  { width: 390, height: 844, location: 'none', touch: true },
+  { width: 390, height: 844, location: 'none', touch: true, gps: 3 },
 ];
 const results = [];
 async function journey(browser, stack, scenario) {
@@ -21,12 +22,21 @@ async function journey(browser, stack, scenario) {
     serviceWorkers: 'block',
     permissions: ['clipboard-read', 'clipboard-write'],
   });
+  // Inject just the browser sensor failure, never the API response.
+  if (scenario.gps)
+    await context.addInitScript((code) => {
+      Object.defineProperty(navigator.geolocation, 'getCurrentPosition', {
+        value: (_, fail) =>
+          queueMicrotask(() => fail({ code, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 })),
+      });
+    }, scenario.gps);
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   const origin = stack.baseUrl;
   const calls = [],
     errors = [];
-  let leadAttempts = 0, committedBeforeDisconnect = false;
+  let leadAttempts = 0,
+    committedBeforeDisconnect = false;
   await context.route('**/*', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -113,6 +123,14 @@ async function journey(browser, stack, scenario) {
     await page.waitForSelector('main form button[type=submit]:enabled');
     await submit();
     await screen('background', /告訴我們目前/);
+    if (scenario.gps) {
+      stage = 'gps';
+      await activate(button('使用目前位置（選填）'));
+      await activate(button('我了解，取得目前位置'));
+      const reason = ['', '您未允許瀏覽器提供位置', '目前無法取得位置', '取得位置逾時'][scenario.gps];
+      await main.locator('.gps-box [role=alert]').filter({ hasText: reason }).waitFor();
+      await button('再試一次使用目前位置').waitFor();
+    }
     await choose('年齡範圍', '75_84');
     await choose('居住情況', 'WITH_FAMILY');
     await choose('照顧者情況', 'FAMILY_LIMITED');
@@ -124,6 +142,43 @@ async function journey(browser, stack, scenario) {
     await screen('needs', /整理可能需要/);
     await choose('居家照顧', 'YES');
     for (const field of ['居家醫療', '輔具', '長照交通']) await choose(field, 'NO');
+    if (scenario.unpublished || scenario.expired) {
+      stage = scenario.expired ? 'expired' : 'unpublished';
+      const hasToken = () => page.evaluate(() => !!sessionStorage.getItem('kareo.sessionToken'));
+      assert.ok(await hasToken());
+      if (scenario.expired) {
+        // Sequential scenarios on a disposable database. Select only this newly issued session.
+        const expired = await stack.db.query(
+          "update sessions set expires_at=now()-interval '1 second' where id=(select id from sessions order by created_at desc limit 1) and status='ACTIVE'",
+        );
+        assert.equal(expired.rowCount, 1);
+      }
+      const [reply] = await Promise.all([
+        page.waitForResponse((r) => new URL(r.url()).pathname === '/api/v1/assessments'),
+        submit(),
+      ]);
+      assert.equal(reply.status(), scenario.expired ? 401 : 503);
+      assert.equal(
+        (await reply.json()).error.code,
+        scenario.expired ? 'SESSION_INVALID' : 'KNOWLEDGE_UNAVAILABLE',
+      );
+      const alert = main.getByRole('alert');
+      await alert.waitFor();
+      const message = await alert.innerText();
+      assert.ok(!/postgres|stack trace|sessionToken|SES-|SQLSTATE/i.test(message));
+      assert.equal(await main.getByRole('heading', { name: /依目前資料的初步預估/ }).count(), 0);
+      if (scenario.expired) {
+        assert.ok(!(await hasToken()) && message.includes('需要重新開始'));
+        await activate(button('重新開始'));
+        await page.waitForURL('**/session-ended');
+        assert.equal(await main.locator('form,textarea,.case-manager-summary').count(), 0);
+        assert.ok(!(await hasToken()));
+      } else assert.ok(message.includes('1966'));
+      assert.deepEqual(await count(), before);
+      assert.equal(errors.length, 0);
+      console.log('PASS', stage);
+      return { ...scenario, status: 'PASS', apiCalls: calls.length };
+    }
     await submit();
     await screen('result', /依目前資料的初步預估/);
     assert.equal((await count()).assessments, before.assessments + 1);
@@ -216,7 +271,7 @@ let stack, browser;
 try {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   stack = await startLocalStack({
-    async beforeFirstPublication(origin) {
+    async beforeFirstPublication(origin, db) {
       assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
       const page = await browser.newPage({ serviceWorkers: 'block' });
       try {
@@ -234,6 +289,13 @@ try {
         assert.equal(await page.locator('.knowledge-card').count(), 0);
         results.push({ scenario: 'before-first-publication', status: 'PASS' });
         console.log('PASS unpublished knowledge guidance');
+        results.push(
+          await journey(
+            browser,
+            { baseUrl: origin, db },
+            { width: 375, height: 812, location: 'none', touch: true, unpublished: true },
+          ),
+        );
       } finally {
         await page.close();
       }

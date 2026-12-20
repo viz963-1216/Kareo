@@ -345,6 +345,22 @@ export async function verifyLocalStack(stack) {
       const limited=await call('POST','/api/v1/assessments',{token:s.sessionToken,body:assessmentBody(s.sessionId)});
       error(limited,429,'RATE_LIMITED'); assert.ok(Number(limited.headers.get('retry-after'))>0);
     });
+    await test('LOCAL-51', 'Four separate assessment workers share a single remaining quota and return Retry-After', async () => {
+      const s = await session();
+      await assess(s); await assess(s);
+      const invoke = () => call('POST','/api/v1/assessments',{token:s.sessionToken,body:assessmentBody(s.sessionId)});
+      const replies = await stack.withColdAssessments(() => Promise.all(Array.from({length:4}, invoke)));
+      assert.equal(replies.filter(r => r.status === 200).length,1);
+      for (const reply of replies) {
+        if (reply.status === 200) success(reply);
+        else {
+          error(reply,429,'RATE_LIMITED');
+          assert.ok(Number(reply.headers.get('retry-after')) > 0);
+        }
+      }
+      const count = await db.query('select count(*)::int as n from assessments where session_id=$1',[s.sessionId]);
+      assert.equal(count.rows[0].n,3);
+    });
     await test('LOCAL-21', 'Kareocar endpoint returns the approved external URL and NEW_TAB', async () => {
       const data=success(await call('GET','/api/v1/external-services/transportation'));
       assert.equal(data.url,'https://kareocar.netlify.app/'); assert.equal(data.openMode,'NEW_TAB');
@@ -518,7 +534,7 @@ export async function verifyLocalStack(stack) {
       restoreRehearsals.push(await restoreAndReplaySyntheticDeletion(deletionSnapshot,deletionReceipt,LOCAL_OPERATOR,stack.journal,stack.operatorKey));
     });
   } catch { /* first failure is recorded; no false success or dependent-case cascade */ }
-  const expectedIds = Array.from({length:50}, (_, index) => `LOCAL-${String(index+1).padStart(2,'0')}`);
+  const expectedIds = Array.from({length:51}, (_, index) => `LOCAL-${String(index+1).padStart(2,'0')}`);
   const ids = new Set(results.map(result => result.id));
   const complete = results.length === expectedIds.length && ids.size === expectedIds.length && expectedIds.every(id => ids.has(id));
   return { schemaVersion:1, scope:'LOCAL-INTEGRATION-ONLY', releaseAcceptance:false, backend:stack.backend, baseUrl, startedAt, finishedAt:new Date().toISOString(),
