@@ -398,3 +398,27 @@ h1[tabindex="-1"]:focus { outline: 3px solid var(--kareo-color-focus); outline-o
   .guide fieldset { grid-template-columns:minmax(0,1fr); }
   .guide-card .assessment-actions .button { max-width:100%; padding-inline:.9rem; }
 }
+
+@media screen {
+  .welcome-page .home-intro .primary { flex-direction:row; }
+  .content.care-controls > .button.secondary { background:transparent; color:var(--kareo-color-primary); width:auto; min-height:44px; font-size:.96rem; padding:.4rem .7rem; }
+  .content.care-controls { justify-content:flex-end; gap:.25rem; }
+  .content.care-controls > .button:hover { background:var(--kareo-color-soft); }
+  .guide-card h1:focus:not(:focus-visible) { outline:none; }
+  .guide .guide-card h1:focus-visible { outline:0; text-decoration:underline; text-decoration-thickness:2px; text-decoration-color:var(--kareo-color-focus); text-underline-offset:.22em; }
+  .result-guide.content { padding-top:1rem; }
+  .guide-card .location-fieldset .field-hint { margin:0; }
+  .guide-card .location-fieldset summary { padding:.6rem 0; font-weight:600; color:var(--kareo-color-primary); cursor:pointer; }
+  .guide .guide-card .assessment-actions .button { flex-direction:row; }
+}
+
+@media screen {
+  .guide .assessment-form { scroll-margin-top:1rem; }
+  .guide-choices input:is([type=radio],[type=checkbox]) { min-height:1.25rem; }
+}
+@media screen and (max-width:46rem) {
+  .guide-choices { gap:.5rem; }
+  .guide-choices label { min-height:3.2rem; }
+  .guide-card .assessment-actions { margin-top:1rem; flex-direction:row; }
+  .guide-card .assessment-actions .button { flex-basis:auto; }
+}

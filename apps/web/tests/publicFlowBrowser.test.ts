@@ -76,7 +76,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         click(".assessment-actions .secondary");
         check(select(".guide-choices label:last-child input").checked,"preserve goal");
         click(".assessment-actions .primary");
-        check(select('input[value="75_84"]')?.checked || [...document.querySelectorAll(".guide-choices label")].some(l=>l.innerText.includes("75–84")&&l.querySelector("input").checked),"preserve answer");
+        check(select('input[value="75_84"]')?.checked,"preserve answer");
         for(let i=3;i<8;i++)click(".assessment-actions .primary");
         check(select(".guide-extra").open,"benefit questions");
         document.documentElement.style.fontSize="200%";

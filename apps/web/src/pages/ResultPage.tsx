@@ -81,8 +81,8 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
     <main id="main-content" className="content result-guide">
       <p className="eyebrow result-stage">填答完成 · 查看建議</p>
       <h1>依目前資料的初步預估</h1>
-      <p className="field-hint">填答有變化？<Link to="/assessment" state={{ step: 1 }}>返回修改回答</Link>；本次已送出的回答會帶回表單。</p>
-      <FormalAssessmentReminder />
+      <p className="field-hint">填答有變化？<Link to="/assessment" state={{ step: 1 }}>返回修改回答</Link>；本次填寫的回答會帶回表單。</p>
+      <FormalAssessmentReminder compact={localAnalysisMode} />
 
       {profile.careNeeds.length > 0 && (
           <section className="panel" aria-labelledby="needs-heading">

@@ -104,7 +104,7 @@ export function GuidedAssessment({
           : '想找哪個地區的服務？';
   useEffect(() => {
     heading.current?.focus();
-    heading.current?.scrollIntoView?.({ block: 'center' });
+    heading.current?.closest('form')?.scrollIntoView?.({ block: 'start' });
   }, [index]);
   useEffect(() => {
     if (failure) error.current?.focus();
@@ -139,7 +139,7 @@ export function GuidedAssessment({
           </h1>
           {index === 0 && (
             <>
-              <p>選一個稱呼就好，不用填姓名。這只會改變接下來的問法。</p>
+              <p>稱呼只用來提問，不用填姓名。</p>
               <div className="guide-choices">
                 {['我自己', '爸爸', '媽媽', '爺爺或奶奶', '其他親友'].map((label) => (
                   <label key={label}>
@@ -157,7 +157,7 @@ export function GuidedAssessment({
           )}
           {index === 1 && (
             <>
-              <p>可以複選。還不清楚也能直接繼續，未選的服務會保留為「不確定」。</p>
+              <p>可複選，沒選的需求會保留為「不確定」。</p>
               {chosen.length > 0 && <p className="guide-tip">已帶入 {chosen.join('、')}</p>}
               <div className="guide-choices multi">
                 {services.map(([key, label]) => (
@@ -197,7 +197,7 @@ export function GuidedAssessment({
                   <label key={value}>
                     <input
                       type="radio"
-                      name={field}
+                      name={field} value={value}
                       checked={form[field] === value}
                       onChange={() => set(field, value)}
                     />
