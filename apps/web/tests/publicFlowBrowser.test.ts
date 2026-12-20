@@ -49,6 +49,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         check(!box.checked && button.getBoundingClientRect().bottom<=innerHeight+1,"first screen");
         click(".start-bar button");
         check(document.activeElement===box && !box.checked,"reading required");
+        click(".more-help summary");
         click(".ft-entry button");
         click(".jr-pills button","爸爸需要洗澡");
         click(".jr-card .primary");
@@ -56,33 +57,34 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         click(".start-care .checkbox input");
         click(".start-bar button");
         await waitFor(".assessment-form");
-        click(".care-controls button","大字模式");
+        click(".type-toggle","大字模式");
         let warnings=0;
         window.confirm=()=>{warnings++;return false;};
-        click(".site-nav a","首頁");
+        click(".site-header .brand");
         check(warnings===1 && select(".assessment-form"),"cancel exit keeps answers");
-        check(select("#guide-title").innerText.includes("幫誰"),"guided entry");
-        click(".guide-choices label","爸爸");
-        click(".assessment-actions .primary");
+        check(select("#guide-title").innerText.includes("哪些事"),"guided entry");
         check(select(".assessment-form").innerText.includes("已帶入 協助沐浴"),"carry");
         click(".care-controls button","資料使用說明");
         check(select("dialog[open]").innerText.includes("Cloudflare"),"privacy");
         click("dialog[open] button","返回評估");
         check(select(".assessment-form").innerText.includes("已帶入 協助沐浴"),"return step");
-        click(".guide-choices label","想了解補助");
+        click(".guide-choices label","補助");
         click(".assessment-actions .primary");
-        check(select("#guide-title").innerText.includes("爸爸"),"recipient wording");
-        click(".guide-choices label","75–84");
-        click(".assessment-actions .secondary");
+        click(".answer-list button","75–84");
+        click(".guide-progress button","上一題");
+        check(select('[data-answer="75_84"]').getAttribute("aria-pressed")==="true","answer preserved");
+        click(".guide-progress button","上一題");
         check(select(".guide-choices label:last-child input").checked,"preserve goal");
         click(".assessment-actions .primary");
-        check(select('input[value="75_84"]')?.checked,"preserve answer");
-        for(let i=3;i<8;i++)click(".assessment-actions .primary");
+        click(".answer-list button","75–84");
+        for(let i=3;i<=6;i++)click(".answer-list button","不確定");
         check(select(".guide-extra").open,"benefit questions");
         document.documentElement.style.fontSize="200%";
         click(".assessment-actions .primary");
         await waitFor("#summary-heading");
-        click("button","產生給個管師");
+        check(document.querySelectorAll('.plain-services li').length===new Set([...document.querySelectorAll('.plain-services strong')].map(x=>x.textContent)).size,"unique services");
+        check(!select(".assessment-overview")&&!select("#priority-heading"),"no duplicate overview");
+        click("button","整理電話重點");
         check(select("#case-manager-summary-heading") && !select(".handoff"),"summary without interview");
         const capture=(key)=>{
           const printable=select(".case-manager-summary");
@@ -213,18 +215,19 @@ async function keyboardFlow(url:string) {
     assert.ok(await read("Math.abs(devicePixelRatio-2)<0.01 && innerWidth<=684"));
     const dirty='!window.dispatchEvent(new Event("beforeunload",{cancelable:true}))';
     assert.equal(await read(dirty),false);
-    await activate(".care-controls button","大字模式");
+    await activate(".type-toggle","大字模式");
     await until('document.documentElement.classList.contains("care-large")');
     await activate(".start-care .checkbox input","","\uE00D");
     assert.equal(await read(dirty),true);
     await activate(".start-bar button");
     await until('document.querySelector("progress")?.value===1');
-    for(let i=1;i<=8;i++){
+    for(let i=1;i<=7;i++){
       await until('document.querySelector("progress")?.value==='+i);
-      await activate(".assessment-actions .primary");
+      if(i===1||i===7)await activate(".assessment-actions .primary");
+      else await activate(".answer-list button","不確定");
     }
     await until('!!document.querySelector("#summary-heading")');
-    await activate("button","產生給個管師");
+    await activate("button","整理電話重點");
     await until('!!document.querySelector("#case-manager-summary-heading")');
     await activate("button","準備個管師報告");
     for(let i=0;i<6;i++)await activate(".handoff .primary");
