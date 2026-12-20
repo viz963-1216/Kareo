@@ -214,12 +214,34 @@ async function journey(browser, stack, scenario) {
 }
 let stack, browser;
 try {
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
   stack = await startLocalStack({
+    async beforeFirstPublication(origin) {
+      assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
+      const page = await browser.newPage({ serviceWorkers: 'block' });
+      try {
+        await page.route('**/*', (route) =>
+          new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
+        );
+        const [response] = await Promise.all([
+          page.waitForResponse((r) => new URL(r.url()).pathname === '/api/v1/knowledge/records'),
+          page.goto(origin + '/info'),
+        ]);
+        assert.equal(response.status(), 503);
+        assert.equal((await response.json()).error.code, 'KNOWLEDGE_UNAVAILABLE');
+        await page.getByRole('heading', { name: '目前沒有已發布的長照資訊' }).waitFor();
+        assert.ok(await page.locator('main a[href="tel:1966"]').count());
+        assert.equal(await page.locator('.knowledge-card').count(), 0);
+        results.push({ scenario: 'before-first-publication', status: 'PASS' });
+        console.log('PASS unpublished knowledge guidance');
+      } finally {
+        await page.close();
+      }
+    },
     databaseUrl: process.env.KAREO_LOCAL_PG_URL,
     postgrestBinary: process.env.KAREO_LOCAL_POSTGREST,
   });
   assert.match(stack.baseUrl, /^http:\/\/127\.0\.0\.1:\d+$/);
-  browser = await chromium.launch({ channel: 'chrome', headless: true });
   for (const scenario of cases) {
     try {
       results.push(await journey(browser, stack, scenario));
