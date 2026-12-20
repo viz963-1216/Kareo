@@ -114,6 +114,7 @@ async function journey(browser, stack, scenario) {
     await screen('result', /依目前資料的初步預估/);
     assert.equal((await count()).assessments, before.assessments + 1);
     stage = 'summary';
+    const apiBeforeSummary = calls.length;
     await activate(button('產生給個管師／1966 的需求摘要'));
     const summary = main.locator('.case-manager-summary');
     await summary.waitFor();
@@ -126,7 +127,10 @@ async function journey(browser, stack, scenario) {
     assert.ok(await summary.isVisible());
     assert.ok((await page.pdf({ format: 'A4' })).length > 1000);
     await page.emulateMedia({ media: 'screen' });
+    assert.ok(copy.includes('建議詢問 1966／照管專員的問題'));
+    assert.equal(await summary.locator('a[href]').count(), 0);
     await activate(button('關閉摘要'));
+    assert.equal(calls.length, apiBeforeSummary);
     if (location === 'none') {
       await main.locator('.no-location').waitFor();
       assert.equal(await link('查看服務單位').count(), 0);
@@ -156,7 +160,7 @@ async function journey(browser, stack, scenario) {
       const consent = main.getByRole('checkbox');
       assert.ok(!(await consent.isChecked()));
       await activate(consent, 'Space');
-      await submit();
+      await activate(button('送出媒合需求'));
       await screen('sent', /需求已送出/);
       assert.equal((await count()).leads, before.leads + 1);
     }

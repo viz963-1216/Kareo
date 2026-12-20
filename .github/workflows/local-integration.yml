@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         suite: [http-integration, browser]
-    name: Local ${{ matrix.suite }} (not deployed E2E)
+    name: Local ${{ matrix.suite == 'browser' && 'browser' || 'HTTP integration' }} (not deployed E2E)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
