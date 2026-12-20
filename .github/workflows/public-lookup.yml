@@ -1,0 +1,48 @@
+name: Public lookup browser acceptance
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [staging]
+    paths:
+      - 'tests/e2e/browser/**'
+      - '.github/workflows/public-lookup.yml'
+  push:
+    branches: [release]
+
+permissions:
+  contents: read
+
+jobs:
+  lookup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix tests/e2e/browser --ignore-scripts --no-audit --no-fund
+      - name: Check deployed release with disposable Chrome
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="$(git ls-remote https://github.com/viz963-1216/Kareo.git refs/heads/release | cut -f1)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$sha" == "$GITHUB_SHA" ]]
+            for i in {1..24}; do
+              live="$(curl -fsS --max-time 8 "https://kareo-tw.netlify.app/kareo-version.json?run=$GITHUB_RUN_ID-$i" | jq -r .commit || true)"
+              if [[ "$live" == "$sha" ]]; then break; fi
+              sleep 10
+            done
+          fi
+          node tests/e2e/browser/public-lookup.mjs --base-url=https://kareo-tw.netlify.app --commit="$sha" --out="$RUNNER_TEMP/lookup.json"
+          jq -c . "$RUNNER_TEMP/lookup.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lookup-acceptance
+          path: ${{ runner.temp }}/lookup.json
+          retention-days: 7
+          if-no-files-found: error
