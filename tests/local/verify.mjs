@@ -534,7 +534,7 @@ export async function verifyLocalStack(stack) {
       restoreRehearsals.push(await restoreAndReplaySyntheticDeletion(deletionSnapshot,deletionReceipt,LOCAL_OPERATOR,stack.journal,stack.operatorKey));
     });
   } catch { /* first failure is recorded; no false success or dependent-case cascade */ }
-  const expectedIds = Array.from({length:50}, (_, index) => `LOCAL-${String(index+1).padStart(2,'0')}`);
+  const expectedIds = Array.from({length:51}, (_, index) => `LOCAL-${String(index+1).padStart(2,'0')}`);
   const ids = new Set(results.map(result => result.id));
   const complete = results.length === expectedIds.length && ids.size === expectedIds.length && expectedIds.every(id => ids.has(id));
   return { schemaVersion:1, scope:'LOCAL-INTEGRATION-ONLY', releaseAcceptance:false, backend:stack.backend, baseUrl, startedAt, finishedAt:new Date().toISOString(),
