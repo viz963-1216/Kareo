@@ -21,6 +21,23 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
       import "./src/styles.css";
       const select=s=>document.querySelector(s);
       const check=(v,msg)=>{if(!v) throw Error(msg)};
+      // Resolve the painted background, including transparent ancestors.
+      function checkContrast(selector){
+        const nodes=[...document.querySelectorAll(selector)];
+        check(nodes.length>0,"missing contrast target "+selector);
+        const luminance=rgb=>rgb.match(/[0-9.]+/g).slice(0,3).map(v=>Number(v)/255)
+          .map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4)
+          .reduce((sum,v,i)=>sum+v*[0.2126,0.7152,0.0722][i],0);
+        for(const node of nodes){
+          let parent=node;
+          while(parent && getComputedStyle(parent).backgroundColor==="rgba(0, 0, 0, 0)")parent=parent.parentElement;
+          check(parent,"no background for "+selector);
+          const fg=luminance(getComputedStyle(node).color);
+          const bg=luminance(getComputedStyle(parent).backgroundColor);
+          const ratio=(Math.max(fg,bg)+0.05)/(Math.min(fg,bg)+0.05);
+          check(ratio>=4.5,selector+" low contrast "+ratio);
+        }
+      }
       const click=(s,t="")=>flushSync(()=>{
         const node=[...document.querySelectorAll(s)].find(x=>x.textContent.includes(t));
         check(node,"missing "+s+t); node.click();
@@ -45,32 +62,54 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         }
         flushSync(()=>root.render(<MemoryRouter initialEntries={["/consent"]}><AppRoutes/></MemoryRouter>));
         const button=select(".start-bar button");
+        check(matchMedia("(prefers-color-scheme: dark)").matches===${width===390},"wrong theme");
+        checkContrast(".start-care .checkbox span");
         const box=select(".start-care .checkbox input");
         check(!box.checked && button.getBoundingClientRect().bottom<=innerHeight+1,"first screen");
         click(".start-bar button");
         check(document.activeElement===box && !box.checked,"reading required");
+        click(".more-help summary");
         click(".ft-entry button");
         click(".jr-pills button","爸爸需要洗澡");
         click(".jr-card .primary");
         click(".care-drawer[open] .care-head button");
         click(".start-care .checkbox input");
+        checkContrast(".start-care .checkbox span");
         click(".start-bar button");
         await waitFor(".assessment-form");
-        click(".care-controls button","大字模式");
+        click(".type-toggle","大字模式");
         let warnings=0;
         window.confirm=()=>{warnings++;return false;};
-        click(".site-nav a","首頁");
+        click(".site-header .brand");
         check(warnings===1 && select(".assessment-form"),"cancel exit keeps answers");
-        click(".assessment-actions .primary");
+        check(select("#guide-title").innerText.includes("哪些事"),"guided entry");
         check(select(".assessment-form").innerText.includes("已帶入 協助沐浴"),"carry");
         click(".care-controls button","資料使用說明");
         check(select("dialog[open]").innerText.includes("Cloudflare"),"privacy");
         click("dialog[open] button","返回評估");
         check(select(".assessment-form").innerText.includes("已帶入 協助沐浴"),"return step");
+        checkContrast("#guide-title");
+        checkContrast(".guide-choices label");
+        click(".guide-choices label","補助");
+        click(".assessment-actions .primary");
+        checkContrast(".answer-list button");
+        click(".answer-list button","75–84");
+        click(".guide-progress button","上一題");
+        check(select('[data-answer="75_84"]').getAttribute("aria-pressed")==="true","answer preserved");
+        click(".guide-progress button","上一題");
+        check(select(".guide-choices label:last-child input").checked,"preserve goal");
+        click(".assessment-actions .primary");
+        click(".answer-list button","75–84");
+        for(let i=3;i<=6;i++)click(".answer-list button","不確定");
+        check(select(".guide-extra").open,"benefit questions");
         document.documentElement.style.fontSize="200%";
         click(".assessment-actions .primary");
         await waitFor("#summary-heading");
-        click("button","產生給個管師");
+        checkContrast(".plain-plan h2");
+        checkContrast(".call-care p");
+        check(document.querySelectorAll('.plain-services li').length===new Set([...document.querySelectorAll('.plain-services strong')].map(x=>x.textContent)).size,"unique services");
+        check(!select(".assessment-overview")&&!select("#priority-heading"),"no duplicate overview");
+        click("button","整理電話重點");
         check(select("#case-manager-summary-heading") && !select(".handoff"),"summary without interview");
         const capture=(key)=>{
           const printable=select(".case-manager-summary");
@@ -123,7 +162,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
       const address=server.address();
       assert.ok(address && typeof address!=="string");
       if(width===1366) await keyboardFlow("http://127.0.0.1:"+address.port+"/");
-      ({stdout:html}=await promisify(execFile)("google-chrome",["--headless","--no-first-run","--disable-background-networking",
+      ({stdout:html}=await promisify(execFile)("google-chrome",["--headless","--no-first-run","--disable-background-networking",...(width===390?["--force-dark-mode"]:[]),
         "--user-data-dir="+join(dir,"profile"),"--window-size=1440,1000","--virtual-time-budget=5000","--dump-dom","http://127.0.0.1:"+address.port+"/"],
         {encoding:"utf8",timeout:25000,maxBuffer:2000000}));
     } finally { server.close(); }
@@ -201,17 +240,19 @@ async function keyboardFlow(url:string) {
     assert.ok(await read("Math.abs(devicePixelRatio-2)<0.01 && innerWidth<=684"));
     const dirty='!window.dispatchEvent(new Event("beforeunload",{cancelable:true}))';
     assert.equal(await read(dirty),false);
-    await activate(".care-controls button","大字模式");
+    await activate(".type-toggle","大字模式");
     await until('document.documentElement.classList.contains("care-large")');
     await activate(".start-care .checkbox input","","\uE00D");
     assert.equal(await read(dirty),true);
     await activate(".start-bar button");
     await until('document.querySelector("progress")?.value===1');
-    await activate(".assessment-actions .primary");
-    await until('document.querySelector("progress")?.value===2');
-    await activate(".assessment-actions .primary");
+    for(let i=1;i<=7;i++){
+      await until('document.querySelector("progress")?.value==='+i);
+      if(i===1||i===7)await activate(".assessment-actions .primary");
+      else await activate(".answer-list button","不確定");
+    }
     await until('!!document.querySelector("#summary-heading")');
-    await activate("button","產生給個管師");
+    await activate("button","整理電話重點");
     await until('!!document.querySelector("#case-manager-summary-heading")');
     await activate("button","準備個管師報告");
     for(let i=0;i<6;i++)await activate(".handoff .primary");

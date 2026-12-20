@@ -93,3 +93,19 @@ body:has(dialog[open]) { overflow:hidden; }
   .handoff-document p { white-space:pre-line; break-inside:avoid; }
   .care-controls-list {display:none!important}
 }
+
+.visit-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem;margin:1rem 0}
+.handoff .visit-fields label {display:grid;gap:.45rem;min-width:0}
+.handoff .visit-fields :is(input,select) {min-height:48px;min-width:0;width:100%;font:inherit;padding:.5rem;border:1px solid var(--kareo-color-muted);background:var(--kareo-color-surface);color:var(--kareo-color-text);border-radius:10px}
+.plan-review {border-bottom:1px solid var(--kareo-color-line);padding:.45rem 0}
+.plan-review summary {padding:.8rem .25rem;cursor:pointer;font-weight:700}
+.handoff-document :is(h3,h4,.plan-goal) {break-after:avoid}
+.handoff-document .plan-goal {font-weight:650;margin-bottom:0}
+@media screen {
+  .handoff-document h4 {font-size:1.18rem;border-top:1px solid var(--kareo-color-line);padding-top:1rem}
+  .handoff-document .plan-service {border-inline-start:4px solid var(--kareo-color-primary);padding:.5rem .8rem;margin-top:.3rem;background:var(--kareo-color-soft)}
+}
+@media print {
+  .handoff-document :is(p,h4) {margin:.25em 0;font-size:10.5pt;line-height:1.4}
+  .handoff-document h4 {margin-top:.8em;font-size:12pt}
+}
