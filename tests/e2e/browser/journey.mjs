@@ -136,7 +136,7 @@ async function journey(browser, stack, scenario) {
     await activate(button('複製文字'));
     await main.getByText('摘要文字已複製。', { exact: true }).waitFor();
     const copy = await page.evaluate(() => navigator.clipboard.readText());
-    assert.ok(copy.includes('1966') && copy.includes('KB-') && !/SES-|0900000000|測試家屬/.test(copy));
+    assert.ok(copy.includes('1966') && copy.includes('KB-') && !/SES-|09\d{8}|測試家屬/.test(copy));
     await page.emulateMedia({ media: 'print' });
     assert.ok(await summary.isVisible());
     assert.ok((await page.pdf({ format: 'A4' })).length > 1000);
@@ -163,7 +163,8 @@ async function journey(browser, stack, scenario) {
       await screen('contact', /留下聯絡方式/);
       for (const [selector, value] of [
         ['input[name=name]', '測試家屬'],
-        ['input[type=tel]', '0900000000'],
+        // Each synthetic household has its own phone. Retries keep the same value.
+        ['input[type=tel]', '090000' + String(width).padStart(4, '0')],
       ]) {
         const el = main.locator(selector);
         if (keyboard) {
