@@ -184,9 +184,9 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
   const errorMessage = error instanceof Error ? error.message : "評估暫時無法完成，請稍後再試或聯絡 1966。";
 
   const locationFields = (<fieldset className="location-fieldset" id="location">
-          <legend>居住地（選填）</legend>
+          <legend className={guided?"visually-hidden":undefined}>居住地（選填）</legend>
           <p className="field-hint full-row" id="location-hint">
-            {localAnalysisMode ? "選擇行政區，可找同區輔具店或服務範圍相符的居家單位；" : "提供縣市與行政區，可取得服務範圍相符的推薦；"}不提供也能完成評估並看到服務建議。平台目前收錄臺北市、新北市，其他縣市請選「其他縣市／不提供位置」。
+            {localAnalysisMode ? "只查台北市和新北市。住其他地方或不想填，也能看建議。" : "提供縣市與行政區，可取得服務範圍相符的推薦。不提供也能完成評估。其他縣市請選「其他縣市／不提供位置」。"}
           </p>
           <label>
             縣市
@@ -197,7 +197,7 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
               aria-describedby={locationErrors.city ? "city-error location-hint" : "location-hint"}
               aria-invalid={Boolean(locationErrors.city)}
             >
-              {option("", "其他縣市／不提供位置")}
+              {option("", guided ? "先不填" : "其他縣市／不提供位置")}
               {SERVICE_CITIES.map((city) => option(city, city))}
             </select>
             {locationErrors.city && <span className="field-error" id="city-error">{locationErrors.city}</span>}
@@ -218,7 +218,7 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
             {locationErrors.district && <span className="field-error" id="district-error">{locationErrors.district}</span>}
           </label>
 
-          {localAnalysisMode && <details className="full-row" open={!!initialForm.residenceAddress}>
+          {localAnalysisMode && (!guided || !!form.district || !!form.residenceAddress) && <details className="full-row" open={!!initialForm.residenceAddress}>
             <summary>依住址距離排序（選填）</summary>
             <label>居住地址（選填，路名與門牌號碼）
             <input type="text" value={form.residenceAddress ?? ""} maxLength={150} autoComplete="off"
@@ -262,9 +262,9 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
           )}
         </fieldset>);
   const benefitFields = (<fieldset>
-          <legend>補助與自付估算資訊（選填）</legend>
+          <legend className={guided?"visually-hidden":undefined}>補助與自付估算資訊（選填）</legend>
           <label>
-            是否領有身心障礙證明
+            有身心障礙證明嗎？
             <select
               value={form.disabilityCertificate}
               onChange={(event) => set("disabilityCertificate", event.target.value)}
@@ -277,7 +277,7 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
             <span className="field-hint" id="disability-certificate-hint">只用來顯示您可能適用的補助</span>
           </label>
           <label>
-            家庭經濟身分
+            家裡有下列哪一種身分或補助？
             <select
               value={form.incomeCategory}
               onChange={(event) => set("incomeCategory", event.target.value)}

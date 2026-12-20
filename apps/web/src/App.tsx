@@ -36,6 +36,7 @@ export function AppRoutes() {
   const [form, setForm] = useState<AssessmentForm>(defaultAssessmentForm);
 
   const path=useLocation().pathname;
+  const simpleHome = publicAnalysisMode && path === "/";
   const active=localAnalysisMode && ["/assessment","/consent","/result"].includes(path);
   const privacy=useRef<HTMLDialogElement>(null);
   const dirty=useRef(false);
@@ -120,11 +121,11 @@ export function AppRoutes() {
     <SessionContext.Provider value={session}>
       <ScrollToTop />
       <a className="skip-link" href="#main-content" onClick={localAnalysisMode ? event => { event.preventDefault(); const main = document.getElementById("main-content"); if (main) { main.tabIndex = -1; main.focus(); } } : undefined}>跳到主要內容</a>
-      <header className="site-header">
+      <header className={simpleHome || active ? "site-header quiet-header" : "site-header"}>
         <Link to="/" className="brand" aria-label="Kareo 長照一點通首頁">
           <BrandMark />Kareo
         </Link>
-        <nav className="site-nav" aria-label="主要導覽">
+        {!simpleHome && !active && <><nav className="site-nav" aria-label="主要導覽">
           <NavLink end to="/"><LineIcon name="home" />首頁</NavLink>
           <Link to={path === "/assessment" || path === "/result" ? path : hasConsent ? "/assessment" : "/consent"}
             aria-current={["/assessment", "/consent", "/result"].includes(path) ? "page" : undefined}
@@ -137,12 +138,13 @@ export function AppRoutes() {
         <a className="ride-link" href={KAREOCAR_URL} target="_blank" rel="noopener noreferrer" aria-label="長照交通預約（Kareocar，開啟新分頁）">
           接送 ↗
         </a>
+        </>}
+        {active && <button type="button" className="type-toggle" aria-pressed={large} onClick={()=>enlarge(!large)}>{large?"標準字級":"大字模式"}</button>}
         {!active && <button type="button" className="type-toggle" aria-pressed={large} onClick={() => enlarge(!large)}>{large ? "標準字級" : "Aa 大字"}</button>}
       </header>
       {demoMode && <aside className="demo-notice" aria-label="Demo 版說明"><strong>Demo・公開資料版</strong>｜依輸入條件分析需求、查詢真實機構。請以虛構情境試用；回答只在本分頁使用，不建立媒合案件。機構資料核對：2026/09/29–10/11；知識快照：2026/10/08。</aside>}
       {active && <div className="content care-controls">
-        <button className="button secondary" type="button" aria-pressed={large} onClick={()=>enlarge(!large)}>{large?"標準字級":"大字模式"}</button>
-        <button className="button secondary" type="button" onClick={()=>privacy.current?.showModal()}>資料使用說明</button>
+        {path!=="/consent" && <button className="button secondary" type="button" onClick={()=>privacy.current?.showModal()}>資料使用說明</button>}
         <dialog ref={privacy} className="care-drawer" aria-label="資料使用說明">
           <div className="care-head"><button type="button" className="button secondary" onClick={()=>privacy.current?.close()}>返回評估</button></div>
           <PrivacyPage embedded/>
@@ -171,11 +173,11 @@ export function AppRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </FamilyFlow>
-      <footer>
+      {!simpleHome && !active && <footer>
         <p><Link to="/privacy">隱私告知</Link></p>
         <FormalAssessmentReminder compact />
         <p>本平台不提供醫療診斷。長照交通服務 Kareocar 為外部平台，只以新分頁開啟。</p>
-      </footer>
+      </footer>}
     </SessionContext.Provider>
   );
 }
