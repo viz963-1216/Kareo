@@ -78,13 +78,60 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
   }
 
   return (
-    <main id="main-content" className="content">
-      <p className="eyebrow">初步結果</p>
+    <main id="main-content" className="content result-guide">
+      {localAnalysisMode ? <>
+        <h1 id="summary-heading">接下來可以怎麼做？</h1>
+        <section className="panel plain-plan" aria-labelledby="needs-heading">
+          <h2 id="needs-heading">{profile.careNeeds.length ? "可以先問這些服務" : "還不確定需要哪一種幫忙？"}</h2>
+          {profile.careNeeds.length > 0 && <ul className="plain-services">
+            {[...new Set([...profile.priority, ...profile.careNeeds])].filter(need=>profile.careNeeds.includes(need)).map(need=>
+              <li key={need}>
+                <strong>{labels[need]}</strong>
+                <span>{({
+                  HOME_CARE:"請人到家裡幫忙洗澡、穿衣或準備飯菜。",
+                  HOME_MEDICAL_NURSING:"問醫師或護理師能不能到家裡照護。",
+                  ASSISTIVE_DEVICE:"詢問輪椅、助行器或浴室扶手怎麼租或買。",
+                  TRANSPORTATION:"找能接送你去看病或復健的車。"
+                })[need]}</span>
+                {need==="TRANSPORTATION" ? <a href={KAREOCAR_URL} target="_blank" rel="noopener noreferrer">到 Kareocar 預約接送（另開新分頁）↗</a>
+                  : !noLocation && <Link to={`/recommendations/${need}`}>找{labels[need]}單位 →</Link>}
+              </li>)}
+          </ul>}
+          {noLocation && recommendable.length>0 && <p className="no-location"><Link to="/assessment" state={{focus:"location"}}>選地區，找能來幫忙的單位</Link></p>}
+          <div className="call-care">
+            <a className="button primary" href="tel:1966">打長照專線 1966</a>
+            <p>可以這樣問：「您好，我想找{profile.priority.length && profile.careNeeds.includes(profile.priority[0]) ? labels[profile.priority[0]] : "長照服務"}，請問怎麼申請？要準備什麼？」</p>
+          </div>
+        </section>
+        <ul className="warnings">{[...new Set(profile.warnings)].map(w=><li key={w}>{w}</li>)}</ul>
+        <details className="panel result-tools"><summary>查補助和自己要付的費用</summary>
+          <ul className="summary-points">{summaryLines(profile.summary).map((line,index)=><li key={index}>{line}</li>)}</ul>
+          <p className="knowledge-version">資料版本：{result.knowledgeVersion}</p>
+        </details>
+        {!profile.warnings.length && <FormalAssessmentReminder compact />}
+        <Link to="/assessment" state={{step:1}}>修改之前的回答</Link>
+      </> : <>
       <p className="eyebrow result-stage">填答完成 · 查看建議</p>
       <h1>依目前資料的初步預估</h1>
-      <p className="field-hint">填答有變化？<Link to="/assessment" state={{ step: 1 }}>返回修改回答</Link>；本次已送出的回答會帶回表單。</p>
-      <FormalAssessmentReminder />
+      <p className="field-hint">填答有變化？<Link to="/assessment" state={{ step: 1 }}>返回修改回答</Link>；本次填寫的回答會帶回表單。</p>
+      <FormalAssessmentReminder compact={localAnalysisMode} />
 
+      {profile.careNeeds.length > 0 && (
+          <section className="panel" aria-labelledby="needs-heading">
+            <h2 id="needs-heading">可能需要的服務</h2>
+            <p className="field-hint">位置：{locationText(location)}</p>
+            <ul className="service-list">
+              {profile.careNeeds.map((need) => (
+                <li key={need}>
+                  <span>{labels[need]}</span>
+                  {need === "TRANSPORTATION"
+                    ? <span className="field-hint">下方可查詢接送</span>
+                    : !noLocation && <Link to={`/recommendations/${need}`}>查看服務單位</Link>}
+                </li>
+              ))}
+            </ul>
+          </section>
+      )}
       <section className="panel" aria-labelledby="summary-heading">
         <h2 id="summary-heading">初步評估重點</h2>
         <p className="assessment-overview">{assessmentOverview(result)}</p>
@@ -101,19 +148,24 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
         <ul className="warnings">{profile.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
       </section>
 
-      {form && (report ?
-        <Handoff base={form} summary={report} needs={profile.careNeeds} close={()=>setReport(null)} />
-        : <section className="panel handoff-start">
-          <h2>準備和個管師討論？</h2>
-          <p>帶入初評，再補充家庭照顧、居家環境與服務安排。可先預覽，再自行列印或複製。</p>
-          <button type="button" className="button primary" onClick={()=>{
-            setSummary(null);
-            setReport(buildCaseManagerSummary(result,new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",dateStyle:"long"}).format(new Date())));
-          }}>準備個管師報告</button>
-        </section>)}
+      {profile.careNeeds.length ? (
+        <>
+          <section className="panel" aria-labelledby="priority-heading">
+            <h2 id="priority-heading">建議優先處理順序</h2>
+            <ol>{profile.priority.map((need) => <li key={need}>{labels[need]}</li>)}</ol>
+          </section>
+          {noLocation && recommendable.length > 0 && <NoLocationPanel />}
+        </>
+      ) : (
+        <section className="panel empty-state" role="status">
+          <h2>目前沒有明確服務建議</h2>
+          <p>這不代表沒有長照需求。可返回補充照護狀況，或直接聯絡 1966 與所在地長照管理中心確認。</p>
+          <Link className="button secondary" to="/assessment">返回修改評估</Link>
+        </section>
+      )}
 
       <section className="panel care-controls-list">
-        <h2>下一步可以做什麼？</h2>
+        <h2>接下來可以做的事</h2>
         <p>勾選已完成的事項，清單只留在這個頁面。</p>
         <label className="jr-step"><input type="checkbox"/>準備摘要，打 1966 詢問申請文件、補助和自付額</label>
         {(profile.careNeeds.includes("HOME_CARE") || form?.homeCare==="YES") &&
@@ -129,37 +181,6 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
         </>}
         <p><Link to="/resources">{noLocation?"選擇地區查詢服務":"查詢同區服務單位"}</Link>。若無合適名單，可請 1966 協助查詢。</p>
       </section>
-      <FamilySlot analysis />
-      {profile.careNeeds.length ? (
-        <>
-          <section className="panel" aria-labelledby="needs-heading">
-            <h2 id="needs-heading">可能需要的服務</h2>
-            <p className="field-hint">位置：{locationText(location)}</p>
-            <ul className="service-list">
-              {profile.careNeeds.map((need) => (
-                <li key={need}>
-                  <span>{labels[need]}</span>
-                  {need === "TRANSPORTATION"
-                    ? <span className="field-hint">見下方 Kareocar 外部連結</span>
-                    : !noLocation && <Link to={`/recommendations/${need}`}>查看服務單位</Link>}
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="panel" aria-labelledby="priority-heading">
-            <h2 id="priority-heading">建議優先處理順序</h2>
-            <ol>{profile.priority.map((need) => <li key={need}>{labels[need]}</li>)}</ol>
-          </section>
-          {noLocation && recommendable.length > 0 && <NoLocationPanel />}
-        </>
-      ) : (
-        <section className="panel empty-state" role="status">
-          <h2>目前沒有明確服務建議</h2>
-          <p>這不代表沒有長照需求。可返回補充照護狀況，或直接聯絡 1966 與所在地長照管理中心確認。</p>
-          <Link className="button secondary" to="/assessment">返回修改評估</Link>
-        </section>
-      )}
-
       {profile.careNeeds.includes("TRANSPORTATION") && (
         <section className="panel">
           <h2>Kareocar 長照交通</h2>
@@ -169,7 +190,31 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
       )}
 
 
-      {!report && <section className="panel" aria-labelledby="case-summary-entry-heading">
+      </>}
+
+      {localAnalysisMode && !report && <section className="panel take-away" aria-labelledby="take-away-title">
+        <h2 id="take-away-title">想把建議帶走嗎？</h2>
+        <p>打電話前可整理重點。要交給個管師討論，可補填照顧目標，產生分階段的服務建議。</p>
+        <div className="button-row">
+          {!summary && <button type="button" className="button secondary" onClick={openSummary}>整理電話重點</button>}
+          {form && <button type="button" className="button secondary" onClick={()=>{
+            setSummary(null);
+            setReport(buildCaseManagerSummary(result,new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",dateStyle:"long"}).format(new Date())));
+          }}>準備個管師報告</button>}
+        </div>
+      </section>}
+      {form && (report ?
+        <Handoff base={form} summary={report} needs={profile.careNeeds} close={()=>setReport(null)} />
+        : !localAnalysisMode && <section className="panel handoff-start">
+          <h2>需要更完整的個管師報告嗎？</h2>
+          <p>補填家庭狀況與照顧目標，就能預覽各階段的服務建議和追蹤方式。</p>
+          <button type="button" className="button primary" onClick={()=>{
+            setSummary(null);
+            setReport(buildCaseManagerSummary(result,new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",dateStyle:"long"}).format(new Date())));
+          }}>準備個管師報告</button>
+        </section>)}
+
+      {!localAnalysisMode && !report && <section className="panel" aria-labelledby="case-summary-entry-heading">
         <h2 id="case-summary-entry-heading">和個管師或 1966 討論前</h2>
         <p>可將本次初評結果整理成不含姓名、電話、自由文字、地址或座標的需求摘要。</p>
         <button className="button secondary" type="button" onClick={openSummary}>產生給個管師／1966 的需求摘要</button>
@@ -210,6 +255,8 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
         </section>
       )}
 
+      {localAnalysisMode && <details className="panel result-tools"><summary>更多照顧工具與費用試算</summary><FamilySlot analysis /></details>}
+      {!localAnalysisMode && <FamilySlot analysis />}
       <DataControls onClosed={onSessionClosed} />
     </main>
   );
@@ -275,6 +322,10 @@ function DataControls({ onClosed }: { onClosed: (closure: SessionClosure) => voi
 
   const copy = action ? closeActions[action] : null;
   const message = error instanceof Error ? error.message : "要求暫時無法送出，請稍後再試。";
+  if (localAnalysisMode) return <div className="button-row start-over">
+    <button type="button" className="button secondary" onClick={() => restart()}>清除回答，重新開始</button>
+  </div>;
+
   return (
     <section className="panel" aria-labelledby="data-heading">
       <h2 id="data-heading">您的資料 <DraftBadge>依隱私告知草案</DraftBadge></h2>

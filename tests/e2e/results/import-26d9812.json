@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "runId": "import-2026-12-20T08:24:56.407Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+  "startedAt": "2026-12-20T08:24:56.407Z",
+  "finishedAt": "2026-12-20T08:26:46.451Z",
+  "operator": "Codex automated acceptance checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-20T08:24:56.407Z",
+      "httpStatus": 200,
+      "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2384c49b127c428047901d",
+      "builtAt": "2026-12-17T06:45:20.300Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-20T08:26:41.599Z",
+      "httpStatus": 200,
+      "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2384c49b127c428047901d",
+      "builtAt": "2026-12-17T06:45:20.300Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-27",
+      "status": "PASS",
+      "evidence": "A-004 passed without errors. Four validated scalar dataset hashes match Kareo acceptance Supabase. Executed tests/db/verify-cloud-provider-rollback.sql as service_role. Failed service and area batches rolled back. Valid disposable batch checked then reverted. Full before/after table state matched, no fixture retained."
+    }
+  ],
+  "checks": {
+    "rollback": {
+      "verified_role": "service_role",
+      "verification": "ASSERTIONS_COMPLETED",
+      "providers": 1262,
+      "services": 1245,
+      "areas": 2517,
+      "contracts": 588,
+      "retained_test_providers": 0,
+      "retained_test_services": 0,
+      "retained_test_areas": 0
+    },
+    "dataset": [
+      {
+        "f": "providers",
+        "keys": [
+          "id",
+          "name",
+          "type",
+          "address",
+          "city",
+          "district",
+          "lat",
+          "lng",
+          "phone",
+          "website",
+          "googleMapsUrl",
+          "status",
+          "verified"
+        ],
+        "hash": "7b340f8334feaa3708d51ff771c0226e6b860af4f5695e064e86fc3f50698674"
+      },
+      {
+        "f": "provider-services",
+        "keys": [
+          "id",
+          "providerId",
+          "serviceType",
+          "active"
+        ],
+        "hash": "ebd1c2a0d21ccc071c6623f4ed05ba64bad4aa4dc333500b51e63b7db756480b"
+      },
+      {
+        "f": "provider-service-areas",
+        "keys": [
+          "id",
+          "providerId",
+          "city",
+          "district",
+          "active"
+        ],
+        "hash": "3f9a842f034ebb9055a779754f9ee90bf1dcc8ddc13313090d4cc6aa27092e66"
+      },
+      {
+        "f": "provider-contract-regions",
+        "keys": [
+          "id",
+          "providerId",
+          "city",
+          "serviceType",
+          "sourceId",
+          "checkedAt",
+          "active"
+        ],
+        "hash": "985f45138f1009acddc3dbb6ed2b7eb74eeacafacfc12381cb5615ee668dea9c"
+      }
+    ],
+    "comparison": "SHA-256 over LF-separated JSON arrays of nullable text fields in listed order sorted by ID (C), checkedAt in UTC dates. Excludes metadata outside listed keys."
+  }
+}

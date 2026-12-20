@@ -1,6 +1,7 @@
 // Disposable local integration environment. Actual Functions, supabase-js, PostgREST and PG17.
 // Never changes cloud credentials, production consent files, or deployed acceptance evidence.
 import assert from 'node:assert/strict';
+import { Worker } from 'node:worker_threads';
 import { createServer } from 'node:http';
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, existsSync, realpathSync, writeFileSync } from 'node:fs';
@@ -47,13 +48,31 @@ function childRun(file, args, env, cwd = root) {
   });
 }
 
-export async function startLocalStack({ databaseUrl, postgrestBinary, disposable = process.env.KAREO_LOCAL_DISPOSABLE, frontend = true } = {}) {
+export async function startLocalStack({ databaseUrl, postgrestBinary, disposable = process.env.KAREO_LOCAL_DISPOSABLE, frontend = true, beforeFirstPublication } = {}) {
   const dbUrl = localDatabaseUrl(databaseUrl, disposable);
   assert.ok(existsSync(postgrestBinary), 'Explicit PostgREST executable required');
   const { Client } = dbRequire('pg');
   const db = new Client({ connectionString: dbUrl.href, statement_timeout: 15000 });
   const temp = realpathSync(mkdtempSync(join(tmpdir(), 'kareo-local-stack-')));
   const handlers = new Map();
+  // Use fresh JS runtimes sharing only the disposable backend for the contention test.
+  let coldAssessments = false;
+  const withColdAssessments = async (run) => {
+    coldAssessments = true;
+    try { return await run(); } finally { coldAssessments = false; }
+  };
+  const invokeCold = async (event) => {
+    const worker = new Worker(new URL('./assessment-worker.mjs', import.meta.url), {
+      workerData: { bundle: join(temp, 'assessment.cjs'), event },
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        worker.once('message', resolve);
+        worker.once('error', reject);
+        worker.once('exit', () => reject(new Error('Worker exited without a response')));
+      });
+    } finally { await worker.terminate(); }
+  };
   let gateway, postgrest, blobsServer, stopped = false;
   const savedEnv = Object.fromEntries(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'NETLIFY_BLOBS_CONTEXT'].map(k => [k, process.env[k]]));
   const close = async () => {
@@ -152,7 +171,7 @@ export async function startLocalStack({ databaseUrl, postgrestBinary, disposable
           const body = []; let size = 0;
           for await (const b of req) { size += b.length; if (size > 65536) return send(413, { success: false, error: { code: 'INVALID_REQUEST', message: '請求過大。' } }); body.push(b); }
           const event = { httpMethod: req.method, path: url.pathname, rawUrl: `http://${req.headers.host}${req.url}`, queryStringParameters: Object.fromEntries(url.searchParams), headers: { ...req.headers, 'x-nf-client-connection-ip': '127.0.0.1', 'x-nf-site-id':blobsSite, 'x-nf-deploy-id':'local-synthetic-deploy' }, body: body.length ? Buffer.concat(body).toString('utf8') : null };
-          const module=handlers.get(fn);
+          const module=fn === 'assessment' && coldAssessments ? { handler: invokeCold } : handlers.get(fn);
           const modern=typeof module.default==='function'?module.default:typeof module.default?.default==='function'?module.default.default:null;
           const response=modern
             ? await modern(new Request(event.rawUrl,{method:req.method,headers:event.headers,body:body.length?Buffer.concat(body):undefined}),{requestId:'local-synthetic'})
@@ -190,7 +209,6 @@ export async function startLocalStack({ databaseUrl, postgrestBinary, disposable
       assert.ok(imported.includes('Result: DATA WRITTEN'), `Protected import did not execute: ${imported}`);
       await cli('approveKnowledgePack', [pack]);
     }
-    await cli('publishKnowledgeVersion', [LOCAL_OPERATOR, 'Existing approved pack reviewers (local rehearsal)', '--', ...packs]);
     if (frontend) {
       // Formal UI is exercised with an isolated synthetic archive. The real registry and
       // proposal bytes are never activated or edited. No deployment accepts this fixture.
@@ -219,6 +237,8 @@ export async function startLocalStack({ databaseUrl, postgrestBinary, disposable
       await publishConsentProposals(root, staticRoot);
       await publishConsentDocuments(legalRoot, staticRoot);
     }
+    if (beforeFirstPublication) await beforeFirstPublication(baseUrl, db);
+    await cli('publishKnowledgeVersion', [LOCAL_OPERATOR, 'Existing approved pack reviewers (local rehearsal)', '--', ...packs]);
     const prepareAdminFixture = async () => {
       const pack = JSON.parse(readFileSync(packs[0], 'utf8'));
       const review = { reviewedBy: LOCAL_OPERATOR, reviewedAt: new Date().toISOString(), decision: 'APPROVED' };
@@ -243,6 +263,6 @@ export async function startLocalStack({ databaseUrl, postgrestBinary, disposable
       if (value !== undefined) writeFileSync(path,JSON.stringify(value),{mode:0o600});
       return path;
     };
-    return { baseUrl, db, cli, close, journal, withJournalUnavailable, unavailableBlobsContext, operatorKey, jwt, migrations, prepareAdminFixture, privateFile, backend: 'PostgreSQL 17 + official PostgREST + supabase-js + bundled Functions', frontendBuilt: frontend };
+    return { baseUrl, db, cli, close, withColdAssessments, journal, withJournalUnavailable, unavailableBlobsContext, operatorKey, jwt, migrations, prepareAdminFixture, privateFile, backend: 'PostgreSQL 17 + official PostgREST + supabase-js + bundled Functions', frontendBuilt: frontend };
   } catch (e) { await close(); throw e; }
 }

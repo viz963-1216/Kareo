@@ -50,21 +50,19 @@ export function ConsentPage({ onAccept }: Props) {
   }
 
   if (localAnalysisMode) return <main id="main-content" className="content start-care">
-    <h1>開始免費長照評估</h1>
-    <p>免登入，兩步填答就能取得照顧建議和 1966 諮詢摘要。</p>
-    <p>回答只用於本分頁初評，不保存至資料庫。位置選填，可用行政區找服務，或在本機比對住址。重新整理或重新開始即可清除。</p>
-    <p>結果為初步預估，無法核定資格、補助或提供診斷，也不會自動送件。</p>
+    <h1>開始前，先看這兩件事</h1>
+    <p><strong>1. 回答只留在這個分頁。</strong><br />不保存至資料庫。重新整理或重新開始就會清除。</p>
+    <p><strong>2. 這裡只提供建議。</strong><br />不會替你申請、決定補助或做醫療診斷。</p>
     <Link to="/privacy">查看完整資料使用與隱私說明</Link>
     <form className="stack" onSubmit={handleSubmit} aria-busy={status === "loading"}>
-      <label className="checkbox"><input ref={read} type="checkbox" aria-describedby="read-help" checked={accepted} onChange={event => setAccepted(event.target.checked)} disabled={status === "loading"}/><span>我已閱讀資料使用說明，了解此結果為初步預估。</span></label>
+      <label className="checkbox"><input ref={read} type="checkbox" aria-describedby="read-help" checked={accepted} onChange={event => setAccepted(event.target.checked)} disabled={status === "loading"}/><span>我已閱讀上面的說明。</span></label>
       {status === "error" && <div ref={errorRef} tabIndex={-1} role="alert" className="error">{error}</div>}
       <div className="start-bar">
-        <small id="read-help" role="status">{!accepted && (prompt ? "尚未勾選，請先確認已閱讀資料使用說明。" : "請先勾選閱讀確認才能開始。")}</small>
-        <button type="submit" className="button primary" disabled={status === "loading"}>{status === "loading" ? "正在開始…" : "開始免費評估"}</button>
+        <small id="read-help" role="status">{!accepted && prompt && "請先勾選上面的方框。"}</small>
+        <button type="submit" className="button primary" disabled={status === "loading"}>{status === "loading" ? "正在開始…" : "開始回答"}</button>
       </div>
     </form>
-    <FamilySlot />
-    <LongTermCareContact resources />
+    <details className="more-help"><summary>想直接問人或查資料？</summary><LongTermCareContact resources /><FamilySlot /></details>
   </main>;
 
   if (formalConsentUnavailable && demoEntryUrl) return <main id="main-content" className="content">

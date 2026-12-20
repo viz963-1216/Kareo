@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "runId": "crawler-snapshots-2026-12-20T08:24:56.407Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+  "startedAt": "2026-12-20T08:24:56.407Z",
+  "finishedAt": "2026-12-20T08:38:16.174Z",
+  "operator": "Codex automated acceptance checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-20T08:24:56.407Z",
+      "httpStatus": 200,
+      "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2384c49b127c428047901d",
+      "builtAt": "2026-12-17T06:45:20.300Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-20T08:38:09.936Z",
+      "httpStatus": 200,
+      "commit": "26d9812c7dcf86ac1f68680cf2d3af0c47293006",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2384c49b127c428047901d",
+      "builtAt": "2026-12-17T06:45:20.300Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-39",
+      "status": "PASS",
+      "evidence": "Kareo acceptance database, Taipei Dec 18–20. Recomputed SHA-256 from all 54 linked raw snapshots. All 21 PDFs matched the byte hash with null normalized hash. 21 unchanged observations created zero changes. Three repeated changes generated no new entry. No duplicate open record/hash pairs. Scheduled worker 9671c8b had identical API sources and crawler workflow to release 26d9812."
+    },
+    {
+      "caseId": "E2E-26",
+      "status": "PENDING",
+      "evidence": "The scheduled run processed all 18 sources. Same-day duplicate skipped all work on the separately updated staging worker 27e5117. No release credit for that new code on the older target."
+    }
+  ],
+  "checks": {
+    "snapshotCounts": {
+      "runs": 54,
+      "snapshots": 54,
+      "verified": 54,
+      "pdf": 21,
+      "pdf_ok": 21,
+      "unchanged_or_duplicate": 27,
+      "baseline_match": 21,
+      "previous_change": 3,
+      "review": 27,
+      "duplicate_groups": 0
+    },
+    "baseline": {
+      "unchanged": 21,
+      "false_changes": 0,
+      "repeated": 3
+    },
+    "scheduledRun": 50531521807,
+    "workerRerun": 50602755252,
+    "after": {
+      "runs": 18,
+      "sources": 18,
+      "ok": 18,
+      "inserted": 9,
+      "total_changes": 576,
+      "today_pending": 9
+    }
+  }
+}

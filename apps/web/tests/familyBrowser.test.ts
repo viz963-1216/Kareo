@@ -81,7 +81,7 @@ for (const width of [390,1366]) test("family tools Chrome smoke "+width, {skip:p
         click("label","將以上規劃");
         click("button","產生並預覽報告");
         const report=()=>document.querySelector(".handoff-document").innerText;
-        for(const term of ["75–84","需 2 人以上協助","洗腎","每週 3 次","目前無人替班","3 層","每週規劃","原始說明","待確認"]) check(report().includes(term),"report "+term);
+        for(const term of ["短期目標","中期目標","長期目標","對應服務","成效指標","樓層至車邊","75–84","需 2 人以上協助","洗腎","每週 3 次","目前無人替班","3 層","每週規劃","原始說明","待確認"]) check(report().includes(term),"report "+term);
         check(report().includes("居家照顧，尚在等候，時段不合"),"independent service detail");
         check(!report().includes("SECRET"),"privacy");
         check(document.documentElement.scrollWidth<=innerWidth+1,"report overflow");
