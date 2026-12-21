@@ -25,8 +25,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [http-integration, browser]
-    name: Local ${{ matrix.suite == 'browser' && 'browser' || 'HTTP integration' }} (not deployed E2E)
+        suite: [http-integration, browser, benefits]
+    name: Local ${{ matrix.suite == 'browser' && 'browser' || matrix.suite == 'benefits' && 'benefits' || 'HTTP integration' }} (not deployed E2E)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -75,6 +75,8 @@ jobs:
           node --test tests/scripts/local-stack-guards.test.mjs
           if [[ "${{ matrix.suite }}" == browser ]]; then
             node tests/e2e/browser/journey.mjs
+          elif [[ "${{ matrix.suite }}" == benefits ]]; then
+            node tests/local/benefits.mjs
           else
             node tests/local/run.mjs --out=local-evidence/http-integration.json
           fi
