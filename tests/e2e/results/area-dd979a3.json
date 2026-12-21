@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "runId": "area-2026-12-21T14:04:25.907Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+  "startedAt": "2026-12-21T14:04:25.907Z",
+  "finishedAt": "2026-12-21T14:05:11.709Z",
+  "operator": "Codex / Kareo P0 automated checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:04:25.907Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:05:11.656Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-45",
+      "status": "PASS",
+      "evidence": "Real home-care provider TP-HC-060 in Taipei Zhongzheng shown with unconfirmed label in address search, excluded by default with service area search, opt-in placed it last after verified rows. Separate local public assessment Top 3 excluded it and all listed providers had exact active service areas. Live GET relay; no cloud case created."
+    }
+  ],
+  "checks": {
+    "id": "TP-HC-060",
+    "ids": [
+      "TP-HC-061",
+      "TP-HC-053",
+      "TP-HC-062"
+    ],
+    "areaCount": 3
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "runId": "estimate-proof-2026-12-21T14:01:59.770Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+  "startedAt": "2026-12-21T14:01:59.770Z",
+  "finishedAt": "2026-12-21T14:02:32.619Z",
+  "operator": "Codex / Kareo P0 automated checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:01:59.770Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:02:32.331Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-35",
+      "status": "PASS",
+      "evidence": "Live deployed Taipei guided assessment via Chromium GET relay. Expanded official sources and knowledge version; matched status API, approved rules, titles and text for all 21 records against packs with E2E-25 publication proof. Checked benefit ranges and 3 copay rates, provisional wording, 1966 and care manager reminders. No approval or guaranteed-award claims."
+    }
+  ],
+  "checks": {
+    "version": "KB-2026-09-24-001",
+    "amounts": [
+      10020,
+      36180,
+      32340,
+      48510,
+      40000,
+      60000
+    ],
+    "rates": {
+      "1": 0,
+      "2": 5,
+      "3": 16
+    }
+  }
+}
