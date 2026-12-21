@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "runId": "detail-2026-12-21T05:30:14.495Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+  "startedAt": "2026-12-21T05:30:14.495Z",
+  "finishedAt": "2026-12-21T05:31:03.274Z",
+  "operator": "Codex / Kareo P0 automated checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T05:30:14.495Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T05:30:58.363Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-12",
+      "status": "PASS",
+      "evidence": "Chromium with live same-origin GET relay. Card and detail name, address and phone matched real API. Google Maps href matched exactly and opened new tab; external map content not fetched. Nonexistent ID returned HTTP 404 NOT_FOUND and not-found heading."
+    }
+  ],
+  "checks": {
+    "provider": "CAT-HC-NTPC-01BE98307148",
+    "api": [
+      "/api/v1/providers",
+      "/api/v1/providers/CAT-HC-NTPC-01BE98307148",
+      "/api/v1/providers/CAT-HC-NTPC-99BE99999999"
+    ]
+  }
+}

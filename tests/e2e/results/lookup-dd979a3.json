@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 2,
+  "runId": "lookup-2026-12-20T16:44:32.912Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+  "startedAt": "2026-12-20T16:44:32.912Z",
+  "finishedAt": "2026-12-20T16:45:14.489Z",
+  "operator": "tests/e2e/browser/public-lookup.mjs",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-20T16:44:32.725Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-20T16:45:14.193Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "matches": true
+  },
+  "checks": [
+    {
+      "filters": {},
+      "page": 1,
+      "shown": 20
+    },
+    {
+      "filters": {
+        "page": 2
+      },
+      "page": 2,
+      "shown": 20
+    },
+    {
+      "filters": {
+        "city": "臺北市",
+        "district": "萬華區",
+        "resourceCategory": "SERVICE_PROVIDER",
+        "serviceType": "HOME_CARE",
+        "q": "聖若瑟"
+      },
+      "page": 1,
+      "shown": 1
+    },
+    {
+      "filters": {
+        "city": "新北市",
+        "district": "板橋區",
+        "resourceCategory": "SERVICE_PROVIDER",
+        "serviceType": "HOME_CARE",
+        "q": "安毅"
+      },
+      "page": 1,
+      "shown": 1
+    }
+  ],
+  "results": [
+    {
+      "caseId": "E2E-44",
+      "status": "PASS",
+      "evidence": "Fresh Chromium home to public lookup. Real provider responses matched card names and pages 1/2. Both cities, district, category, service and name filters verified. Browser offline showed error without stale results, online retry and detail matched real data. No session API, private inputs or write requests to Kareo API."
+    }
+  ]
+}
