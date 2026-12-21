@@ -246,7 +246,29 @@ export async function verifyLocalStack(stack) {
       const ids = new Set(mainRecommendation.providers.map(p => p.id));
       assert.ok(list.items.some(p => p.serviceAreaStatus === 'UNCONFIRMED'));
       assert.ok(list.items.filter(p => p.serviceAreaStatus === 'UNCONFIRMED').every(p => !ids.has(p.id)));
-      const s = await session(); const r = await recommend(s, await assess(s), 'ASSISTIVE_DEVICE');
+      // A contract listing alone must never authorize referral. Use only this
+      // disposable stack's own recommendation and synthetic contact.
+      const s = await session();
+      const assessment = await assess(s);
+      const r = await recommend(s, assessment, 'ASSISTIVE_DEVICE');
+      for (const city of ['臺北市', '新北市']) {
+        const query = new URLSearchParams({serviceType:'ASSISTIVE_DEVICE', contractCity:city, pageSize:'50'});
+        const contracts = success(await call('GET', '/api/v1/providers?' + query));
+        assert.equal(contracts.appliedFilters.contractCity, city);
+        assert.ok(contracts.items.length > 0);
+        assert.ok(contracts.items.every(row => row.contractRegions.some(
+          region => region.city === city && region.serviceType === 'ASSISTIVE_DEVICE')));
+        const unconfirmed = contracts.items.find(row => row.serviceAreaStatus === 'UNCONFIRMED');
+        assert.ok(unconfirmed);
+        assert.ok(!r.providers.some(row => row.id === unconfirmed.id));
+        // Keep this synthetic family independent from LOCAL-12's daily phone allowance.
+        const body = { ...leadBody(), contact:{...contact, phone:'0900000017'}, sessionId:s.sessionId, assessmentId:assessment.assessmentId,
+          recommendationId:r.recommendationId, serviceType:'ASSISTIVE_DEVICE', providerId:unconfirmed.id };
+        error(await call('POST', '/api/v1/leads', {token:s.sessionToken, headers:{'Idempotency-Key':randomUUID()}, body}),
+          400, 'VALIDATION_ERROR');
+      }
+      assert.equal((await db.query('select count(*)::int n from leads where session_id=$1', [s.sessionId])).rows[0].n, 0);
+      assert.ok(r.providers.every(p => !('contractRegions' in p) && !('contractCity' in p)));
       assert.ok(r.providers.every(p => !list.items.some(item => item.id === p.id && item.serviceAreaStatus === 'UNCONFIRMED')));
       const centers = success(await call('GET', '/api/v1/providers?resourceCategory=ASSISTIVE_DEVICE_CENTER')).items;
       const centerIds = new Set(centers.map(p => p.id));
