@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 2,
+  "runId": "token-expiry-2026-12-21T05:26:56.174Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+  "startedAt": "2026-12-21T05:26:56.174Z",
+  "finishedAt": "2026-12-21T05:29:00.816Z",
+  "operator": "Codex connector-coordinated empty acceptance fixture",
+  "scope": "TOKEN_REJECTION_ONLY_NO_PERSONAL_PAYLOAD",
+  "formalConsentActivated": false,
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T05:26:51.205Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T05:28:56.213Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "matches": true
+  },
+  "probes": [
+    {
+      "name": "missing token",
+      "status": "PASS",
+      "httpStatus": 401,
+      "code": "SESSION_INVALID"
+    },
+    {
+      "name": "malformed token",
+      "status": "PASS",
+      "httpStatus": 401,
+      "code": "SESSION_INVALID"
+    },
+    {
+      "name": "forged token",
+      "status": "PASS",
+      "httpStatus": 401,
+      "code": "SESSION_INVALID"
+    },
+    {
+      "name": "valid unconsented token before expiry",
+      "status": "PASS",
+      "httpStatus": 403,
+      "code": "CONSENT_REQUIRED"
+    },
+    {
+      "name": "actual expired fixture token",
+      "status": "PASS",
+      "httpStatus": 401,
+      "code": "SESSION_INVALID"
+    }
+  ],
+  "cleanup": [
+    {
+      "status": "REQUEST_ACCEPTED",
+      "physicalDeletionVerified": false
+    }
+  ],
+  "results": [
+    {
+      "caseId": "E2E-17",
+      "status": "PASS",
+      "evidence": "Actual missing/malformed/forged/expired-token rejection, with a valid-token control. Expiry is controlled only on a recent owned empty acceptance fixture through guarded connector SQL; this does not measure elapsed 7/30-day lifetime. No consent or personal payload; deletion requested separately."
+    }
+  ]
+}

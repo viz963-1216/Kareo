@@ -85,7 +85,9 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         check(select("#guide-title").innerText.includes("哪些事"),"guided entry");
         check(select(".assessment-form").innerText.includes("已帶入 協助沐浴"),"carry");
         click(".care-controls button","資料使用說明");
+        click("dialog[open] .public-policy summary","查資料時");
         check(select("dialog[open]").innerText.includes("Cloudflare"),"privacy");
+        checkContrast("dialog[open] .public-policy summary");
         click("dialog[open] button","返回評估");
         check(select(".assessment-form").innerText.includes("已帶入 協助沐浴"),"return step");
         checkContrast("#guide-title");

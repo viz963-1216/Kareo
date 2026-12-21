@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 2,
+  "runId": "location-none-2026-12-21T14:03:56.924Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+  "startedAt": "2026-12-21T14:03:56.924Z",
+  "finishedAt": "2026-12-21T14:04:27.644Z",
+  "operator": "Codex / Kareo P0 automated checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:03:56.924Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:04:19.593Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-10",
+      "status": "PASS",
+      "evidence": "Live Netlify public UI in Chromium using GET relay. No city, district or address supplied. Completed guided assessment, saw home care and assistive device suggestions and area-selection prompt. No nearby wording, recommendation link, API or write. Prompt opens city and district selectors."
+    }
+  ],
+  "checks": {
+    "api": [],
+    "bad": []
+  }
+}
