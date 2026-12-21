@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 2,
+  "runId": "benefits-2026-12-21T05:34:44.530Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+  "startedAt": "2026-12-21T05:34:44.530Z",
+  "finishedAt": "2026-12-21T05:35:08.237Z",
+  "operator": "Codex / Kareo P0 automated checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T05:34:44.530Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T05:35:08.177Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-05",
+      "status": "PASS",
+      "evidence": "Deployed public browser assessment using synthetic Taipei answers via live GET relay. Two service suggestions, conditional benefit wording, non-approval warning and 1966 shown. Monthly, respite and assistive limits and three copay percentages matched published KR-2026-004 and 006. Version matches real status endpoint. No private API claim."
+    }
+  ],
+  "checks": {
+    "version": "KB-2026-09-24-001",
+    "amounts": [
+      10020,
+      36180,
+      32340,
+      48510,
+      40000,
+      60000
+    ],
+    "rates": {
+      "1": 0,
+      "2": 5,
+      "3": 16
+    }
+  }
+}

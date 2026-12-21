@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 2,
+  "runId": "public-2026-12-20T16:44:43.717Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+  "startedAt": "2026-12-20T16:44:43.717Z",
+  "finishedAt": "2026-12-20T16:45:04.186Z",
+  "operator": "tests/e2e/run-public-api-e2e.mjs",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-20T16:44:43.718Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-20T16:45:04.122Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-21",
+      "status": "PASS",
+      "evidence": "unknown API: HTTP 404; JSON NOT_FOUND present"
+    },
+    {
+      "caseId": "E2E-44",
+      "status": "PENDING",
+      "evidence": "/api/v1/providers: list returned 20 items; filters, provenance, UI and no-session browser checks not accepted"
+    },
+    {
+      "caseId": "E2E-48",
+      "status": "PENDING",
+      "evidence": "/api/v1/knowledge/records: list returned 20 items; filters, provenance, UI and no-session browser checks not accepted"
+    }
+  ],
+  "diagnostics": [
+    {
+      "check": "published knowledge status",
+      "status": 200,
+      "version": "KB-2026-09-24-001"
+    }
+  ]
+}
