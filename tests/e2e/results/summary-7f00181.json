@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "runId": "summary-2026-12-21T14:45:31.613Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+  "startedAt": "2026-12-21T14:45:31.613Z",
+  "finishedAt": "2026-12-21T14:46:10.427Z",
+  "operator": "Codex / Kareo P0 automated checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:45:31.613Z",
+      "httpStatus": 200,
+      "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2937e9c0ac34853eee0fb8",
+      "builtAt": "2026-12-21T14:31:14.777Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:46:05.956Z",
+      "httpStatus": 200,
+      "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2937e9c0ac34853eee0fb8",
+      "builtAt": "2026-12-21T14:31:14.777Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-49",
+      "status": "PASS",
+      "evidence": "Public browser assessment, synthetic choices only, Chromium via live GET relay. Clipboard and actual A4 PDF text contained all rendered list items, approved questions and reminders twice. Print action invoked; no share link, URL change, network request during summary, storage or private fields. No cloud assessment claimed."
+    }
+  ],
+  "checks": {
+    "pages": 3,
+    "items": 26,
+    "stores": [
+      0,
+      0,
+      0
+    ]
+  }
+}

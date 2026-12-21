@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "runId": "info-2026-12-21T14:47:52.529Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+  "startedAt": "2026-12-21T14:47:52.529Z",
+  "finishedAt": "2026-12-21T14:48:27.800Z",
+  "operator": "tests/e2e/browser/public-info.mjs",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:47:52.450Z",
+      "httpStatus": 200,
+      "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2937e9c0ac34853eee0fb8",
+      "builtAt": "2026-12-21T14:31:14.777Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:48:27.727Z",
+      "httpStatus": 200,
+      "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2937e9c0ac34853eee0fb8",
+      "builtAt": "2026-12-21T14:31:14.777Z"
+    },
+    "matches": true
+  },
+  "checks": [
+    {
+      "params": {},
+      "count": 20,
+      "version": "KB-2026-09-24-001"
+    },
+    {
+      "params": {
+        "page": 2
+      },
+      "count": 1,
+      "version": "KB-2026-09-24-001"
+    },
+    {
+      "params": {
+        "jurisdiction": "TAIWAN"
+      },
+      "count": 9,
+      "version": "KB-2026-09-24-001"
+    },
+    {
+      "params": {
+        "jurisdiction": "TAIPEI"
+      },
+      "count": 7,
+      "version": "KB-2026-09-24-001"
+    },
+    {
+      "params": {
+        "jurisdiction": "NEW_TAIPEI"
+      },
+      "count": 5,
+      "version": "KB-2026-09-24-001"
+    },
+    {
+      "params": {
+        "category": "ELIGIBILITY"
+      },
+      "count": 2,
+      "version": "KB-2026-09-24-001"
+    },
+    {
+      "params": {
+        "jurisdiction": "TAIWAN",
+        "category": "RESPITE"
+      },
+      "count": 0,
+      "version": "KB-2026-09-24-001"
+    },
+    {
+      "params": {},
+      "count": 20,
+      "version": "KB-2026-09-24-001"
+    },
+    {
+      "params": {
+        "page": 2
+      },
+      "count": 1,
+      "version": "KB-2026-09-24-001"
+    }
+  ],
+  "results": [
+    {
+      "caseId": "E2E-48",
+      "status": "PENDING",
+      "evidence": "Live Chrome verified published version, dates, sources, regions, category, empty result, offline error and retry without session or writes. Unpublished state still requires a deployed environment without a published version."
+    }
+  ]
+}
