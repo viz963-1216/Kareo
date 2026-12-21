@@ -489,3 +489,9 @@ h1[tabindex="-1"]:focus { outline: 3px solid var(--kareo-color-focus); outline-o
     border-radius: .2rem;
   }
 }
+
+.public-policy { max-width: 48rem; overflow-wrap: anywhere; }
+.public-policy details { border-block-end: 1px solid var(--kareo-color-line); }
+.public-policy summary { padding: 1rem 0; font-weight: 700; cursor: pointer; color: var(--kareo-color-text); }
+.public-policy details + h2 { margin-top: 1.5rem; }
+.start-care .stack .checkbox input { flex-shrink: 0; }

@@ -40,7 +40,12 @@ test('public production UI analyses actual answers locally while resource reads 
     assert.match(app.render()[1], /不保存至資料庫/);
     assert.match(app.render()[2], /公開資源與制度查詢讀取 Kareo 資料庫/);
 
+    assert.match(app.render()[1], /同意並開始評估/);
+    assert.match(app.render()[1], /不做評估，直接查長照資源/);
     const privacy = app.render()[2];
+    assert.match(privacy, /本次同意不包含雲端儲存個案/);
+    assert.match(privacy, /報告不會自動送件/);
+    assert.doesNotMatch(privacy, /Cloudflare 測試站/);
     const knowledge = JSON.parse(await readFile(new URL('../../../data/public-preview/published-knowledge.json', import.meta.url), 'utf8'));
     const providers = JSON.parse(await readFile(new URL('../../../data/providers/staging/provider-public-info.json', import.meta.url), 'utf8'));
     const latest = providers.map((p:{publicInfo:{checkedAt:string}}) => p.publicInfo.checkedAt).filter(Boolean).sort().at(-1);

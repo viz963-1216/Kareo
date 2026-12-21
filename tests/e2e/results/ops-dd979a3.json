@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 2,
+  "runId": "ops-2026-12-21T05:27:12.366Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+  "startedAt": "2026-12-21T05:27:12.366Z",
+  "finishedAt": "2026-12-21T05:30:58.958Z",
+  "operator": "Codex / Kareo P0 automated checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T05:27:12.366Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T05:30:58.895Z",
+      "httpStatus": 200,
+      "commit": "dd979a3efeb893dfd1c6c5d4d33dbe2e8a0802c8",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2805a14072bf31ed81d083",
+      "builtAt": "2026-12-20T16:44:19.163Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-25",
+      "status": "PASS",
+      "evidence": "Revalidated initial transaction documented in J003-2026-10-03-first-knowledge-publication, including later audit backfill. All 21 approved records in 5 local packs matched recalculated fingerprints, version, record ID, CLI_PACK approvals and published membership in acceptance Supabase; import preceded publication. GET knowledge/status matches KB-2026-09-24-001. No new review or publication."
+    },
+    {
+      "caseId": "E2E-27",
+      "status": "PASS",
+      "evidence": "A-004 passed with zero errors. SHA-256 of four ordered scalar datasets matched Supabase. verify-cloud-provider-rollback.sql passed including actual positive-control write and two foreign-key failures with full state checked after rollback, zero remaining test rows."
+    },
+    {
+      "caseId": "E2E-39",
+      "status": "PASS",
+      "evidence": "Dec 18-21 Taipei: verified 72 linked raw snapshots including 28 PDF byte hashes, no false change for 24 same-hash consecutive observations and no duplicate record/hash pairs."
+    },
+    {
+      "caseId": "E2E-26",
+      "status": "PASS",
+      "evidence": "Scheduled staging 2d5bd44 run 50672611391 cron 16:10 UTC, delayed start 03:57 Taipei Dec 21: 18 distinct successful sources, 9 changes in NEEDS_REVIEW. Same-day repeat 50602755252 on Dec 20 used identical API and workflow as release, logged no fetch or write, verified 18 runs that day with no duplicate changes. See J003-2026-12-20-operations."
+    }
+  ],
+  "checks": {
+    "roll": {
+      "verified_role": "service_role",
+      "verification": "ASSERTIONS_COMPLETED",
+      "providers": 1262,
+      "services": 1245,
+      "areas": 2517,
+      "contracts": 588,
+      "retained_test_providers": 0,
+      "retained_test_services": 0,
+      "retained_test_areas": 0
+    },
+    "datasets": [
+      {
+        "f": "providers",
+        "hash": "7b340f8334feaa3708d51ff771c0226e6b860af4f5695e064e86fc3f50698674"
+      },
+      {
+        "f": "provider-services",
+        "hash": "ebd1c2a0d21ccc071c6623f4ed05ba64bad4aa4dc333500b51e63b7db756480b"
+      },
+      {
+        "f": "provider-service-areas",
+        "hash": "3f9a842f034ebb9055a779754f9ee90bf1dcc8ddc13313090d4cc6aa27092e66"
+      },
+      {
+        "f": "provider-contract-regions",
+        "hash": "985f45138f1009acddc3dbb6ed2b7eb74eeacafacfc12381cb5615ee668dea9c"
+      }
+    ],
+    "crawler": {
+      "runs": 72,
+      "snapshots": 72,
+      "verified": 72,
+      "pdf": 28,
+      "pdf_ok": 28,
+      "unchanged": 24,
+      "false_changes": 0,
+      "duplicate_groups": 0,
+      "pending_changes": 36
+    },
+    "days": [
+      {
+        "d": "2026-12-18",
+        "status": "SUCCESS",
+        "count": 18,
+        "min": "2026-12-17 17:15:00+00",
+        "max": "2026-12-17 17:16:05+00",
+        "sum": 9
+      },
+      {
+        "d": "2026-12-19",
+        "status": "SUCCESS",
+        "count": 18,
+        "min": "2026-12-18 20:28:03+00",
+        "max": "2026-12-18 20:29:06+00",
+        "sum": 9
+      },
+      {
+        "d": "2026-12-20",
+        "status": "SUCCESS",
+        "count": 18,
+        "min": "2026-12-19 19:45:08+00",
+        "max": "2026-12-19 19:45:39+00",
+        "sum": 9
+      },
+      {
+        "d": "2026-12-21",
+        "status": "SUCCESS",
+        "count": 18,
+        "min": "2026-12-20 19:57:21+00",
+        "max": "2026-12-20 19:58:07+00",
+        "sum": 9
+      }
+    ],
+    "run": 50672611391,
+    "retry": 50602755252
+  }
+}
