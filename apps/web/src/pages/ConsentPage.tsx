@@ -51,17 +51,18 @@ export function ConsentPage({ onAccept }: Props) {
 
   if (localAnalysisMode) return <main id="main-content" className="content start-care">
     <h1>開始前，先看這兩件事</h1>
-    <p><strong>1. 回答只留在這個分頁。</strong><br />不保存至資料庫。重新整理或重新開始就會清除。</p>
+    <p><strong>1. 回答只留在這個分頁。</strong><br />健康與照顧資料只用來整理建議和報告，不保存至資料庫。重新整理就會清除。</p>
     <p><strong>2. 這裡只提供建議。</strong><br />不會替你申請、決定補助或做醫療診斷。</p>
-    <Link to="/privacy">查看完整資料使用與隱私說明</Link>
+    <Link to="/privacy">查看隱私權政策與服務條款</Link>
     <form className="stack" onSubmit={handleSubmit} aria-busy={status === "loading"}>
-      <label className="checkbox"><input ref={read} type="checkbox" aria-describedby="read-help" checked={accepted} onChange={event => setAccepted(event.target.checked)} disabled={status === "loading"}/><span>我已閱讀上面的說明。</span></label>
+      <label className="checkbox"><input ref={read} type="checkbox" aria-describedby="read-help" checked={accepted} onChange={event => setAccepted(event.target.checked)} disabled={status === "loading"}/><span>我已閱讀並同意隱私權政策與服務條款，同意在此分頁使用我有權提供的資料做初評。</span></label>
       {status === "error" && <div ref={errorRef} tabIndex={-1} role="alert" className="error">{error}</div>}
       <div className="start-bar">
-        <small id="read-help" role="status">{!accepted && prompt && "請先勾選上面的方框。"}</small>
-        <button type="submit" className="button primary" disabled={status === "loading"}>{status === "loading" ? "正在開始…" : "開始回答"}</button>
+        <small id="read-help" role="status">{!accepted && prompt && "請先閱讀並勾選同意，或直接查資源。"}</small>
+        <button type="submit" className="button primary" disabled={status === "loading"}>{status === "loading" ? "正在開始…" : "同意並開始評估"}</button>
       </div>
     </form>
+    <p><Link to="/resources">不做評估，直接查長照資源</Link></p>
     <details className="more-help"><summary>想直接問人或查資料？</summary><LongTermCareContact resources /><FamilySlot /></details>
   </main>;
 
