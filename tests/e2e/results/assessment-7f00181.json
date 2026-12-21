@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "runId": "assessment-2026-12-21T14:47:52.256Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+  "startedAt": "2026-12-21T14:47:52.256Z",
+  "finishedAt": "2026-12-21T14:48:03.868Z",
+  "operator": "tests/e2e/browser/public-assessment.mjs",
+  "scope": "PUBLIC_BROWSER_ONLY_NO_CLOUD_CASES",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:47:52.159Z",
+      "httpStatus": 200,
+      "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2937e9c0ac34853eee0fb8",
+      "builtAt": "2026-12-21T14:31:14.777Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:48:03.795Z",
+      "httpStatus": 200,
+      "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2937e9c0ac34853eee0fb8",
+      "builtAt": "2026-12-21T14:31:14.777Z"
+    },
+    "matches": true
+  },
+  "checks": [
+    {
+      "width": 375,
+      "serviceCount": 2
+    },
+    {
+      "width": 1366,
+      "serviceCount": 2
+    }
+  ],
+  "results": [
+    {
+      "caseId": "E2E-10",
+      "status": "PASS",
+      "evidence": "No-location service suggestions, no nearby claims or recommendation requests; area link opened both selectors."
+    },
+    {
+      "caseId": "E2E-05",
+      "status": "PASS",
+      "evidence": "Taipei public assessment showed service suggestions and benefit ranges matching approved records, with 1966 and estimate disclaimer."
+    },
+    {
+      "caseId": "E2E-35",
+      "status": "PASS",
+      "evidence": "Official sources and version matched published API status and pack content. Checked monthly, respite and equipment amounts and copay percentages. No guaranteed award language."
+    }
+  ]
+}
