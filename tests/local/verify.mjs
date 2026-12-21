@@ -261,7 +261,8 @@ export async function verifyLocalStack(stack) {
         const unconfirmed = contracts.items.find(row => row.serviceAreaStatus === 'UNCONFIRMED');
         assert.ok(unconfirmed);
         assert.ok(!r.providers.some(row => row.id === unconfirmed.id));
-        const body = { ...leadBody(), sessionId:s.sessionId, assessmentId:assessment.assessmentId,
+        // Keep this synthetic family independent from LOCAL-12's daily phone allowance.
+        const body = { ...leadBody(), contact:{...contact, phone:'0900000017'}, sessionId:s.sessionId, assessmentId:assessment.assessmentId,
           recommendationId:r.recommendationId, serviceType:'ASSISTIVE_DEVICE', providerId:unconfirmed.id };
         error(await call('POST', '/api/v1/leads', {token:s.sessionToken, headers:{'Idempotency-Key':randomUUID()}, body}),
           400, 'VALIDATION_ERROR');
