@@ -18,6 +18,8 @@ test('actual consent page permits draft reading acknowledgement without offering
         import { renderToStaticMarkup } from 'react-dom/server';
         import { MemoryRouter } from 'react-router-dom';
         import { ConsentPage } from './src/pages/ConsentPage';
+        import { PrivacyPage } from './src/pages/PrivacyPage';
+        export const privacy = () => renderToStaticMarkup(createElement(MemoryRouter, {}, createElement(PrivacyPage)));
         export const render = () => renderToStaticMarkup(createElement(MemoryRouter, {},
           createElement(ConsentPage, { onAccept: async () => { throw new Error('not submitted'); } })));
       `, resolveDir: fileURLToPath(new URL('..', import.meta.url)), loader: 'tsx' },
@@ -34,6 +36,12 @@ test('actual consent page permits draft reading acknowledgement without offering
       assert.ok(button);
       assert.match(button, /disabled/, 'unchecked form cannot submit');
       if (mode === 'real') {
+        const privacy = require(outfile).privacy();
+        const draft = html.match(/<section class="panel" aria-label="雲端個資告知草案">[\s\S]*?<\/section>/)?.[0];
+        assert.ok(draft && privacy.includes(draft));
+        for (const term of ['viz963@gmail.com', '保存與刪除', '補助資訊', '授權', '另外同意']) {
+          assert.ok(draft.includes(term), term);
+        }
         assert.match(checkbox, /aria-describedby="consent-unavailable"/);
         assert.match(html, /僅閱讀確認，尚未送出正式同意/);
         assert.match(html, /不會建立使用階段或保存同意紀錄/);
