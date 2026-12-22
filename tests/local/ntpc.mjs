@@ -18,14 +18,10 @@ try {
   assert.equal(before.length, 21);
   const expected = before.filter(id=>!['KR-2026-012','KR-2026-013'].includes(id)).concat(['KR-2026-023','KR-2026-024']).sort();
   assert.equal(expected.length, 21);
-  const args = ['--commit', '--operator-id', LOCAL_OPERATOR, path, resolve('docs/knowledge/source-registry.md')];
-  assert.match(await cli('importKnowledgePack', args), /Result: DATA WRITTEN/);
-  assert.match(await cli('importKnowledgePack', args), /Result: NO DATA WRITTEN/);
-  assert.match(await cli('approveKnowledgePack', [path]), /Approved: 2/);
-  const log = await cli('publishKnowledgeVersion', [LOCAL_OPERATOR, pack.review.reviewedBy, '--', path]);
-  assert.ok(log.includes('Published version: ' + next));
-  assert.match(log, /Superseded records \(replaced or expired\): 2/);
-  assert.match(log, /Carried forward from previous version: 19/);
+  process.env.KAREO_OPERATOR_KEY = stack.operatorKey;
+  const { publishNtpc } = await import('../../scripts/publish-ntpc-dec22.mjs');
+  assert.equal(await publishNtpc(LOCAL_OPERATOR),'published 2, retained 19, total 21');
+  assert.equal(await publishNtpc(LOCAL_OPERATOR),'already published');
   assert.deepEqual(await members(next), expected);
   assert.deepEqual(await members(previous), before);
   const current = async () => (await db.query("select pack_record_id from knowledge_records where status='PUBLISHED' order by 1")).rows.map(r=>r.pack_record_id);

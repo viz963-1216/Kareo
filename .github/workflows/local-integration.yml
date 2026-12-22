@@ -9,6 +9,7 @@ on:
       - 'data/providers/**'
       - 'docs/knowledge/source-registry.md'
       - 'tests/local/**'
+      - 'scripts/publish-ntpc-dec22.mjs'
       - 'tests/e2e/browser/**'
       - 'tests/scripts/local-stack-guards.test.mjs'
       - 'tests/db/package*.json'
@@ -78,6 +79,7 @@ jobs:
           elif [[ "${{ matrix.suite }}" == benefits ]]; then
             node tests/local/benefits.mjs
           elif [[ "${{ matrix.suite }}" == ntpc ]]; then
+            npm run build --prefix apps/api
             node tests/local/ntpc.mjs
           else
             node tests/local/run.mjs --out=local-evidence/http-integration.json
