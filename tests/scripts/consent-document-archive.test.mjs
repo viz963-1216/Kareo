@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
@@ -51,7 +52,7 @@ test('formal archive refuses incomplete approvals, changed bytes, mismatched bac
 test('the real draft registry produces no active formal archives', async () => {
   const output = await mkdtemp(join(tmpdir(), 'kareo-draft-consent-'));
   try {
-    const manifest = await publishConsentDocuments(new URL('../..', import.meta.url).pathname, output);
+    const manifest = await publishConsentDocuments(fileURLToPath(new URL('../..', import.meta.url)), output);
     assert.deepEqual(manifest, { schemaVersion: 1, archives: [] });
   } finally { await rm(output, { recursive: true, force: true }); }
 });
