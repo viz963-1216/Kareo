@@ -40,11 +40,22 @@ try {
   const day = new Date();
   const observe = ()=>observeDay(registry,day);
   assert.equal((await observe()).pendingOnRepeat,2);
-  const fetchLocal = (id, rawBytes, text)=>crawlSource(repo,id,baseUrl,async ()=>({
+  const fetchLocal = (id, rawBytes, text, target=repo)=>crawlSource(target,id,baseUrl,async ()=>({
     ok:true, rawBytes, text, errorMessage:null, contentType:text===null?'application/pdf':'text/html',
   }));
   const record = await repo.findLatestRecordBySourceId(sources[0]);
-  const same = await fetchLocal(sources[0],Buffer.from(record.rawText),record.rawText);
+  // Packs store an excerpt, not the original page. Supply a known complete local
+  // baseline for this one comparison without altering any published DB record.
+  const html = '<p>Local unchanged source</p>';
+  const bytesHtml = Buffer.from(html);
+  class LocalBaseline extends SupabaseKnowledgeRepository {
+    async findLatestRecordBySourceId(id) {
+      assert.equal(id,sources[0]);
+      assert.ok(record);
+      return {...record, contentHash:computeBytesHash(bytesHtml), rawText:html};
+    }
+  }
+  const same = await fetchLocal(sources[0],bytesHtml,html,new LocalBaseline());
   assert.equal(same.run.status,'SUCCESS');
   assert.equal(same.changeCreated,false);
   assert.equal((await observe()).complete,false);
