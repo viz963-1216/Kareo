@@ -1,3 +1,4 @@
+import { verifyOutages } from './crawler-outage.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -28,6 +29,7 @@ try {
   assert.deepEqual(await current(), expected);
   const rows = (await db.query("select pack_record_id, summary, rule_data from knowledge_records where status='PUBLISHED' and pack_id=$1 order by 1",[pack.packId])).rows;
   assert.deepEqual(rows, pack.records.map(r=>({ pack_record_id:r.recordId, summary:r.summary, rule_data:r.ruleData })));
+  const outages = await verifyOutages(stack, next, pack.records[0].source.sourceId);
   async function post(endpoint, body, token) {
     const res = await fetch(baseUrl+'/api/v1/admin/'+endpoint, {method:'POST',redirect:'error',
       headers:{'Content-Type':'application/json',...(token?{'X-Kareo-Admin-Token':token}:{})},body:JSON.stringify(body)});
@@ -39,6 +41,6 @@ try {
   assert.deepEqual(await current(),before);
   assert.deepEqual(await members(next),expected);
   mkdirSync('local-evidence',{recursive:true});
-  writeFileSync('local-evidence/ntpc.json',JSON.stringify({previous,next,carried:19,replaced:2,restored:21,releaseAcceptance:false}));
+  writeFileSync('local-evidence/ntpc.json',JSON.stringify({previous,next,outages,carried:19,replaced:2,restored:21,releaseAcceptance:false}));
   console.log('PASS isolated NTPC import, repeat, approval, replacement and withdrawal');
 } finally { await stack.close(); }
