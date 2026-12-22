@@ -43,6 +43,13 @@ test('public production UI analyses actual answers locally while resource reads 
     assert.match(app.render()[1], /同意並開始評估/);
     assert.match(app.render()[1], /不做評估，直接查長照資源/);
     const privacy = app.render()[2];
+    const consent = app.render()[1];
+    assert.match(consent, /長照初評同意書/);
+    const wording = consent.match(/<span>(我已閱讀隱私權政策[^<]+)<\/span>/)?.[1];
+    assert.ok(wording && privacy.includes(wording));
+    for (const label of ['2026-12-22-r1', '確認有代理權', '下載門牌資料的請求會顯示行政區', '關閉分頁即可清除']) {
+      assert.ok(consent.includes(label) && privacy.includes(label), label);
+    }
     assert.match(privacy, /本次同意不包含雲端儲存個案/);
     assert.match(privacy, /報告不會自動送件/);
     assert.doesNotMatch(privacy, /Cloudflare 測試站/);
