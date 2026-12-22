@@ -18,7 +18,7 @@ describe('public real records and actual rule engine; no contract mock fixtures'
   it('explicit NO wins over functional impairment and changes the result', async () => {
     const yes = await assess();
     expect(yes.careNeedProfile.careNeeds).toEqual(['HOME_CARE','ASSISTIVE_DEVICE']);
-    expect(yes.knowledgeVersion).toBe('KB-2026-09-24-001');
+    expect(yes.knowledgeVersion).toBe('KB-2026-12-22-001');
     const no = await assess({mobilityLevel:'BEDRIDDEN',needs:{homeCare:'NO',medicalNursing:'NO',assistiveDevice:'NO',transportation:'NO'}});
     expect(no.careNeedProfile.careNeeds).toEqual([]);
     expect(no.careNeedProfile.summary).not.toBe(yes.careNeedProfile.summary);
@@ -97,7 +97,18 @@ describe('public real records and actual rule engine; no contract mock fixtures'
     expect(records.totalCount).toBeGreaterThan(0);
     expect(records.items.every(r=>r.jurisdiction==='NEW_TAIPEI')).toBe(true);
     expect(records.items.every(r=>r.source.url?.startsWith('https://'))).toBe(true);
-    expect(records.knowledgeVersion).toBe('KB-2026-09-24-001');
+    expect(records.items.some(r=>r.summary.includes('22710'))).toBe(false);
+    expect(records.knowledgeVersion).toBe('KB-2026-12-22-001');
+  });
+  it('shows the reviewed NTPC contacts once effective in Taipei', async () => {
+    vi.setSystemTime(new Date('2026-12-22T02:00:00Z'));
+    const records = await api.getKnowledgeRecords({jurisdiction:'NEW_TAIPEI',category:'APPLICATION',page:1,pageSize:20});
+    expect(records.totalCount).toBe(2);
+    const summary = records.items.map(r => r.summary).join(' ').replace(/\s/g, '');
+    expect(summary).toContain('02-2995-5000分機22710');
+    expect(summary).toContain('板樹分站位於新北市板橋區中正路10號5樓');
+    expect(summary).not.toMatch(/02-2257-7155|英士路192號5樓/);
+    expect(records.knowledgeVersion).toBe('KB-2026-12-22-001');
   });
   it('rejects out of scope locations, stale analyses and precise GPS', async () => {
     await expect(assess({location:{precision:'DISTRICT',city:'桃園市',district:'桃園區',lat:null,lng:null}})).rejects.toThrow('僅支援');

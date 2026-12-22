@@ -77,7 +77,7 @@ test('public production UI analyses actual answers locally while resource reads 
       needs:{homeCare:'YES',medicalNursing:'NO',assistiveDevice:'YES',transportation:'NO'},freeText:''};
     const result = await app.api.submitAssessment(request);
     assert.deepEqual(result.careNeedProfile.careNeeds, ['HOME_CARE','ASSISTIVE_DEVICE']);
-    assert.equal(result.knowledgeVersion, 'KB-2026-09-24-001');
+    assert.equal(result.knowledgeVersion, knowledge.version);
     const recommendation = await app.api.getRecommendation({assessmentId:result.assessmentId, serviceType:'ASSISTIVE_DEVICE'});
     assert.equal(recommendation.providers.length, 3);
     assert.ok(recommendation.providers.every((p: {district:string}) => p.district === '大安區'));

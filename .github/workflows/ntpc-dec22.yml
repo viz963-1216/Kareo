@@ -1,0 +1,32 @@
+name: NTPC approved update 2026-12-22
+on:
+  push:
+    branches: [staging]
+    paths: ['contracts/knowledge/packs/updates/KP-2026-12-22-001.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kareo-staging-knowledge-maintenance
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'viz963-1216/Kareo' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix apps/api
+      - run: npm run build --prefix apps/api
+      - name: Verify operator, exact approved replacements and preview before publishing
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          KAREO_OPERATOR_KEY: ${{ secrets.KAREO_OPERATOR_KEY }}
+        run: node scripts/publish-ntpc-dec22.mjs
