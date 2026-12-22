@@ -52,3 +52,14 @@ jobs:
       - name: Failure notice
         if: failure()
         run: echo "::error::Acceptance retention cleanup failed. Jerry must inspect DeletionRun and retry before the seven-day deletion deadline; this run is not success evidence."
+      - name: Verify deletion journal and aggregate counts after scheduled cleanup
+        if: success() && github.event_name == 'schedule'
+        run: node scripts/check-erasure-readiness.mjs
+      - name: Preserve sanitized observations for review
+        if: success() && github.event_name == 'schedule'
+        uses: actions/upload-artifact@v4
+        with:
+          name: post-cleanup-observations
+          path: work/erasure-readiness.json
+          if-no-files-found: error
+          retention-days: 7

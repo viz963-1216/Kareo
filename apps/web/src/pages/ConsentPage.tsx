@@ -1,4 +1,5 @@
-import { PublicConsentScope, publicConsentStatement, publicConsentVersion } from "../consent/PublicConsent";
+import { CloudPrivacyDraft } from "../consent/CloudPrivacyDraft";
+import { PublicConsentScope, publicConsentExclusions, publicConsentStatement, publicConsentVersion } from "../consent/PublicConsent";
 import { VerifiedConsentText } from "../consent/ConsentDocument";
 import { FamilySlot } from "../family/FamilyFlow";
 import { FormEvent, useEffect, useRef, useState } from "react";
@@ -55,10 +56,10 @@ export function ConsentPage({ onAccept }: Props) {
   if (localAnalysisMode) return <main id="main-content" className="content start-care">
     <p className="eyebrow">Kareo 公開版 · {publicConsentVersion}</p>
     <h1>長照初評同意書</h1>
-    <p><strong>回答只留在這個分頁，不保存至資料庫。</strong><br />本次不使用 GPS、不會電話媒合，也不會自動送出報告。</p>
+    <p><strong>回答只留在這個分頁，不保存至資料庫。</strong><br />{publicConsentExclusions}</p>
     <p>初評只提供建議，不會替你申請、決定補助或做醫療診斷。</p>
     <details className="more-help">
-      <summary>會用哪些資料？怎麼清除？</summary>
+      <summary>個人資料告知與同意書｜會用哪些資料？怎麼清除？</summary>
       <PublicConsentScope />
     </details>
     <Link to="/privacy">查看隱私權政策與服務條款</Link>
@@ -88,9 +89,9 @@ export function ConsentPage({ onAccept }: Props) {
       <FormalAssessmentReminder />
       {consentArchive && <section className="panel" aria-label="本次同意文件">
         <h2>長照初評同意書</h2>
-        <p>本次是雲端評估，Kareo 會收到你的評估回答。定位和電話媒合需另外同意。</p>
+        <p>這是雲端評估。Kareo 會收到你的健康與照顧資料，用來整理需求及補助建議。定位、電話聯絡與轉交機構需另行同意。</p>
         {documentText && <details>
-          <summary>在這裡閱讀本版全文</summary>
+          <summary>閱讀本版個資告知、免責聲明與服務條款全文</summary>
           <VerifiedConsentText text={documentText} />
         </details>}
         <p><Link to={`/privacy?version=${consentArchive.version}`}>另頁閱讀免責聲明、隱私告知與服務條款</Link>，也可<a href={consentArchive.fullTextUrl} download>下載保存全文</a>。</p>
@@ -104,14 +105,13 @@ export function ConsentPage({ onAccept }: Props) {
         <p>
           Kareo 提供的是依您填寫資料所做的<strong>初步預估</strong>與資訊整理，不是政府正式的長照資格、長照需要等級（CMS）或補助核定，也不是醫療診斷。實際資格、等級、服務內容與補助，請以長照專線 <strong>1966</strong> 或所在地長期照顧管理中心的正式評估為準。
         </p>
-        <h2 id="privacy-heading">隱私告知（重點）</h2>
+        <h2 id="privacy-heading">個人資料告知與同意書</h2>
+        <p>正式雲端評估尚未開放。閱讀或下載不代表同意。</p>
+        <details>
+          <summary>查看個資用途、保存期限與撤回方式</summary>
+          <CloudPrivacyDraft />
+        </details>
         <p><Link to="/privacy">閱讀完整隱私告知、權利申請與保存說明</Link></p>
-        <ul>
-          <li>評估不需要提供姓名或電話。</li>
-          <li>您的評估回答（包含行動能力、日常生活協助等與健康相關的資訊）只會由 Kareo 系統依固定規則產生初步結果，不會交給 AI 服務分析；網站與資料庫由 Netlify、Supabase 受委託處理。</li>
-          <li>只有在您按下「我要媒合」並勾選同意後，我們才會保存您的稱呼與電話，由 Kareo 服務人員聯繫您。未經您同意，不會把您的資料交給服務單位。</li>
-          <li>預定保存期限：評估資料在最後使用後 90 天刪除；媒合聯絡資料在案件結束後 180 天刪除。到期清理、結果頁刪除與撤回同意須完成驗證後才正式開放；也可以來信 <a href="mailto:viz963@gmail.com">viz963@gmail.com</a> 要求刪除。</li>
-        </ul>
         {consentVersions && (
           <p className="field-hint">
             文件版本：免責聲明 {consentVersions.disclaimerVersion}、隱私告知 {consentVersions.privacyVersion}、服務條款 {consentVersions.termsVersion}
