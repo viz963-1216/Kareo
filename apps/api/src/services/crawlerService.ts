@@ -1,3 +1,4 @@
+import { isMojError, reviewText } from "./crawlerReviewText.js";
 import { createHash } from "node:crypto";
 import type { KnowledgeRepository } from "../repositories/types.js";
 import type { CrawlerRun, CrawlerRunStatus, CrawlerSnapshot } from "../types/index.js";
@@ -54,7 +55,7 @@ export function looksLikePdf(bytes: Uint8Array): boolean {
 //
 // HTML_NORMALIZE_VERSION：這個函式的規則版本字串，隨 CrawlerSnapshot 一起存。日後調整正規化規則
 // 時記得同步升版，讓舊快照的 normalizedHash 不會被誤認為是用新規則算出來的。
-export const HTML_NORMALIZE_VERSION = "html-strip-v1";
+export const HTML_NORMALIZE_VERSION = "html-strip-v2";
 
 export function normalizeFetchedContent(raw: string): string {
   return raw
@@ -174,11 +175,19 @@ export async function crawlSource(
     }
 
     const rawHash = computeBytesHash(rawBytes);
+    let legacyHash: string | null = null;
     let normalizedHash: string | null = null;
     let newContentForChange = "（PDF 來源：未抽取文字，請開啟 sourceUrl 查看原始內容）";
 
     if (!isPdf && fetched.text !== null) {
-      const normalized = normalizeFetchedContent(fetched.text);
+      const original = normalizeFetchedContent(fetched.text);
+      if (isMojError(sourceId, original)) {
+        const run = failedRun(runId, sourceId, startedAt, "法規來源回傳錯誤頁，未取得正文");
+        await repo.insertCrawlerRun(run);
+        return { run, changeCreated: false };
+      }
+      const normalized = reviewText(sourceId, original);
+      if (normalized !== original) legacyHash = computeContentHash(original);
       // 抓取成功但正規化後沒有任何內容 → 視為格式改變（無法擷取正文），不得誤判為「內容變成空白」。
       // 這個情況連快照都不建立：拿到的原始位元組本身無法判斷是否只是版型調整，優先明確失敗、
       // 促使人工檢查，比默默存一筆看不出問題的快照更安全。
@@ -215,7 +224,7 @@ export async function crawlSource(
     if (baseline) {
       // 不知道基準當初是用哪種表示法建立（docs/knowledge/source-registry.md 對不同來源不一致，
       // 見檔頭說明），任一種相符就視為未變更，不得只試單一表示法。
-      const matchesBaseline = baseline.contentHash === rawHash || (normalizedHash !== null && baseline.contentHash === normalizedHash);
+      const matchesBaseline = baseline.contentHash === rawHash || (legacyHash !== null && baseline.contentHash === legacyHash) || (normalizedHash !== null && baseline.contentHash === normalizedHash);
       if (!matchesBaseline) {
         // 記錄哪一種表示法當作「新內容雜湊」：PDF 用原始位元組雜湊，文字來源用正規化文字雜湊——
         // 跟匯入時的慣例一致，供人工審核時可重現比對。

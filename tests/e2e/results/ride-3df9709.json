@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "runId": "ride-2026-12-22T00:50:51.082Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "3df97099d0ac1d5b2ee0b9423e252064ebfddae6",
+  "startedAt": "2026-12-22T00:50:51.082Z",
+  "finishedAt": "2026-12-22T00:51:24.929Z",
+  "operator": "Codex / Kareo P0 automated checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "3df97099d0ac1d5b2ee0b9423e252064ebfddae6",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-22T00:50:51.082Z",
+      "httpStatus": 200,
+      "commit": "3df97099d0ac1d5b2ee0b9423e252064ebfddae6",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b29c71dcb48a00d8298b0df",
+      "builtAt": "2026-12-22T00:42:05.376Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-22T00:51:24.647Z",
+      "httpStatus": 200,
+      "commit": "3df97099d0ac1d5b2ee0b9423e252064ebfddae6",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b29c71dcb48a00d8298b0df",
+      "builtAt": "2026-12-22T00:42:05.376Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-16",
+      "status": "PASS",
+      "evidence": "Chromium live GET relay. API returned NEW_TAB and Kareocar URL. Before assessment both /resources navigation and homepage links used _blank noopener noreferrer, opened separate tabs with actual Kareocar UI and no embedded ride frame."
+    }
+  ],
+  "checks": {
+    "url": "https://kareocar.netlify.app/",
+    "blockedNonGet": [
+      {
+        "site": "https://kareocar.netlify.app",
+        "method": "POST",
+        "path": "/api/v2/session"
+      },
+      {
+        "site": "https://kareocar.netlify.app",
+        "method": "POST",
+        "path": "/api/v2/session"
+      }
+    ]
+  }
+}
