@@ -47,9 +47,17 @@ test('public production UI analyses actual answers locally while resource reads 
     assert.match(consent, /長照初評同意書/);
     const wording = consent.match(/<span>(我已閱讀隱私權政策[^<]+)<\/span>/)?.[1];
     assert.ok(wording && privacy.includes(wording));
-    for (const label of ['2026-12-22-r1', '確認有代理權', '下載門牌資料的請求會顯示行政區', '關閉分頁即可清除']) {
+    for (const label of ['2026-12-22-r2', '確認有代理權', '下載門牌資料的請求會顯示行政區', '關閉分頁即可清除']) {
       assert.ok(consent.includes(label) && privacy.includes(label), label);
     }
+    const download = (page: string) => page.match(/href="data:text\/plain;charset=utf-8,([^"]+)"/)?.[1];
+    const file = download(consent);
+    assert.ok(file && file === download(privacy));
+    const copy = decodeURIComponent(file);
+    for (const term of [wording, '2026-12-22-r2', '蘇子傑', 'viz963@gmail.com', '如何申請資料權利', '不代表已勾選同意', '不包含雲端儲存個案']) {
+      assert.ok(copy.includes(term), term);
+    }
+    assert.doesNotMatch(copy, /SES-|sessionToken|已取得同意/);
     assert.match(privacy, /本次同意不包含雲端儲存個案/);
     assert.match(privacy, /報告不會自動送件/);
     assert.doesNotMatch(privacy, /Cloudflare 測試站/);
