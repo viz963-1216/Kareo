@@ -1,17 +1,18 @@
 {
-  "$schema": "../content-pack.schema.json",
+  "$schema": "../../content-pack.schema.json",
   "packId": "KP-2026-12-22-001",
   "formatVersion": "1.0",
   "createdAt": "2026-12-22T08:52:00+08:00",
   "createdBy": "Kareo / J-003-r50",
   "sourceRegistryVersion": "SR-2026-09-24-01",
-  "status": "NEEDS_REVIEW",
+  "status": "APPROVED",
   "review": {
-    "reviewedBy": null,
-    "reviewedAt": null,
-    "decision": null
+    "reviewedBy": "Jerry",
+    "reviewedAt": "2026-12-22T01:38:02Z",
+    "decision": "APPROVED",
+    "notes": "Jerry 授權代發逐筆核准 https://github.com/viz963-1216/Kareo/pull/197#issuecomment-7933264990"
   },
-  "intendedKnowledgeVersion": null,
+  "intendedKnowledgeVersion": "KB-2026-12-22-001",
   "records": [
     {
       "recordId": "KR-2026-023",
@@ -61,11 +62,12 @@
           "phone": "02-2995-5000 分機 22710"
         }
       },
-      "status": "NEEDS_REVIEW",
+      "status": "APPROVED",
       "review": {
-        "reviewedBy": null,
-        "reviewedAt": null,
-        "decision": null
+        "reviewedBy": "Jerry",
+        "reviewedAt": "2026-12-22T01:38:02Z",
+        "decision": "APPROVED",
+        "notes": "取代 KR-2026-012。Jerry 授權代發逐筆核准 https://github.com/viz963-1216/Kareo/pull/197#issuecomment-7933264990"
       }
     },
     {
@@ -327,11 +329,12 @@
           }
         ]
       },
-      "status": "NEEDS_REVIEW",
+      "status": "APPROVED",
       "review": {
-        "reviewedBy": null,
-        "reviewedAt": null,
-        "decision": null
+        "reviewedBy": "Jerry",
+        "reviewedAt": "2026-12-22T01:38:02Z",
+        "decision": "APPROVED",
+        "notes": "取代 KR-2026-013。Jerry 授權代發逐筆核准 https://github.com/viz963-1216/Kareo/pull/197#issuecomment-7933264990"
       }
     }
   ]
