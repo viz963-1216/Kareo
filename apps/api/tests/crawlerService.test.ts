@@ -98,6 +98,11 @@ describe("source-specific crawler review", () => {
     expect(repo.changes).toHaveLength(0);
   });
 
+  it("ignores law search rankings only before the navigation menu", () => {
+    const suffix = "全國法規資料庫 最新訊息 中央法規 條文生效日 115-12-22";
+    expect(reviewText("SRC-LAW-L0070059", "熱門詞彙： 刑法 、 勞基法 " + suffix)).toBe(suffix);
+    expect(reviewText("SRC-LAW-L0070059", "熱門詞彙： 保留本文")).toBe("熱門詞彙： 保留本文");
+  });
   it("retains article dates, contact numbers, effective dates and unrelated sources", () => {
     const text = "電話 22710 點閱數： 100 資料更新：115-12-10 更新日期 115-12-22 瀏覽人次 ..";
     expect(reviewText("SRC-TPE-HEALTH-LTC-APPLY", text)).toBe("電話 22710 點閱數： 資料更新：115-12-10 更新日期 瀏覽人次 ..");
