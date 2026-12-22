@@ -1,3 +1,4 @@
+import { PublicConsentScope, publicConsentStatement, publicConsentVersion } from "../consent/PublicConsent";
 import knowledge from "../../../../data/public-preview/published-knowledge.json";
 import providers from "../../../../data/providers/staging/provider-public-info.json";
 
@@ -14,23 +15,27 @@ const latestProviderCheck = providers.reduce((latest, {publicInfo}) => {
 export function PrivacyPage({embedded=false}:{embedded?:boolean}) {
   const [parameters] = useSearchParams();
   if (localAnalysisMode) return <section id={embedded ? undefined : "main-content"} className="content public-policy">
-    <p className="eyebrow">Kareo 公開版 · 2026 年 12 月 21 日</p>
+    <p className="eyebrow">Kareo 公開版 · 初評同意書 {publicConsentVersion}</p>
     <h1>隱私權政策與服務條款</h1>
     <p><strong>回答留在這個分頁，報告由你決定要交給誰。</strong> 不做評估也能免費查詢長照資源。</p>
     <section className="panel">
       <h2>這次同意使用哪些資料？</h2>
-      <p>我們依你填寫的年齡區間、行動與生活能力、照顧需求、居住情形和家庭人力，在瀏覽器內整理長照建議。替別人填寫前，請先取得本人同意或確認有代理權。</p>
-      <p>身障證明狀況、家庭經濟身分、地區及地址可略過。不填仍可評估，但補助估算或同區名單可能較少。</p>
-      <p>評估回答、完整地址與報告不會送到 Kareo 伺服器、外部 AI 或服務機構。我們不販售這些資料，也不用來投放廣告。</p>
+      <PublicConsentScope />
+      <p>我們不販售評估資料，也不用來投放廣告。</p>
+      <details>
+        <summary>開始評估時，我同意了什麼？</summary>
+        <p>{publicConsentStatement}</p>
+        <p>只有在評估頁勾選並按下「同意並開始評估」才會開始。閱讀本頁不代表同意。</p>
+      </details>
       <details>
         <summary>地址怎麼用？會自動定位嗎？</summary>
-        <p>公開版不使用 GPS。你選填地址時，瀏覽器會下載所選行政區的公開門牌檔，在裝置上比對地址和估算直線距離。下載請求會顯示行政區，不含完整住址。門牌座標可能有誤差。</p>
+        <p>公開版不使用 GPS。你選填地址時，瀏覽器會下載所選行政區的公開門牌檔，在裝置上比對地址和估算直線距離。門牌座標可能有誤差。</p>
         <p>居家照顧與護理只列出確認能到府的同區單位。輔具名單依店面所在地整理，到府與租借請另洽商家。特約縣市不代表服務範圍。</p>
       </details>
       <details>
-        <summary>怎麼清除回答？誰能看到報告？</summary>
-        <p>重新整理、重新開始或關閉分頁，即可清除本次評估。工具箱和個管師報告的補充資料也只在本分頁處理。請勿輸入姓名、身分證字號、完整病歷或電話。</p>
-        <p>報告不會自動送件。你複製的文字、另存的 PDF、列印或傳出的副本不會隨分頁清除。使用共用裝置時，請自行清除剪貼簿及下載檔案。</p>
+        <summary>使用工具箱或分享報告時要注意什麼？</summary>
+        <p>工具箱和個管師報告的補充資料也只在本分頁處理。請勿輸入姓名、身分證字號、完整病歷或電話。</p>
+        <p>報告不會自動送件。使用共用裝置時，請自行清除剪貼簿及下載檔案。</p>
       </details>
       <details>
         <summary>查資料時，哪些服務會收到資訊？</summary>
