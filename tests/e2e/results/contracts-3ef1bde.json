@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "runId": "contracts-2026-12-22T14:42:46.702Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "3ef1bdeb17dc27494a649dc878260b460eb09723",
+  "startedAt": "2026-12-22T14:42:46.702Z",
+  "finishedAt": "2026-12-22T14:43:44.481Z",
+  "operator": "Codex / Kareo P0 automated checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "3ef1bdeb17dc27494a649dc878260b460eb09723",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-22T14:42:46.702Z",
+      "httpStatus": 200,
+      "commit": "3ef1bdeb17dc27494a649dc878260b460eb09723",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2a8b0f339f3710c27a8162",
+      "builtAt": "2026-12-22T14:38:14.530Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-22T14:43:44.422Z",
+      "httpStatus": 200,
+      "commit": "3ef1bdeb17dc27494a649dc878260b460eb09723",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2a8b0f339f3710c27a8162",
+      "builtAt": "2026-12-22T14:38:14.530Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-47",
+      "status": "PASS",
+      "evidence": "Real provider GET contractCity filters and Chromium live GET relay for both municipal labels and resource centers. Centers have no recommendation services. Checked deployed revision recommendation and lead service source for contract field exclusion. No private lead sent. Per KUI-r3 contractCity is API-only."
+    }
+  ],
+  "checks": {
+    "checks": [
+      {
+        "city": "臺北市",
+        "items": 50,
+        "id": "CAT-AD-092B8F60C001"
+      },
+      {
+        "city": "新北市",
+        "items": 11,
+        "id": "NTPC-AD-002"
+      }
+    ],
+    "centers": 17
+  }
+}
