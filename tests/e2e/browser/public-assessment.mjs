@@ -16,13 +16,25 @@ const startedAt = new Date().toISOString();
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const snapshot = read('data/public-preview/published-knowledge.json');
 const packs = 'contracts/knowledge/packs/';
-const approved = readdirSync(packs)
+const baseline = readdirSync(packs)
   .filter((f) => f.endsWith('.json'))
   .flatMap((f) => {
     const pack = read(packs + f);
-    assert.equal(pack.intendedKnowledgeVersion, snapshot.version);
+    assert.equal(pack.intendedKnowledgeVersion, 'KB-2026-09-24-001');
     return pack.records.filter((r) => r.review.decision === 'APPROVED');
   });
+const update = read(packs + 'updates/KP-2026-12-22-001.json');
+assert.equal(update.intendedKnowledgeVersion, snapshot.version);
+assert.equal(update.status, 'APPROVED');
+assert.deepEqual(update.records.map(r => r.recordId), ['KR-2026-023', 'KR-2026-024']);
+const approved = baseline.filter(r => !['KR-2026-012','KR-2026-013'].includes(r.recordId));
+assert.equal(approved.length, 19);
+for (const record of update.records) {
+  assert.equal(record.status, 'APPROVED');
+  assert.equal(record.review.decision, 'APPROVED');
+  approved.push(record);
+}
+assert.deepEqual(snapshot.records.map(r=>r.packRecordId).sort(),approved.map(r=>r.recordId).sort());
 assert.ok(approved.length && approved.length === snapshot.records.length);
 for (const record of snapshot.records) {
   const source = approved.find((a) => a.recordId === record.packRecordId);

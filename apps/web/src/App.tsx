@@ -142,7 +142,7 @@ export function AppRoutes() {
         {active && <button type="button" className="type-toggle" aria-pressed={large} onClick={()=>enlarge(!large)}>{large?"標準字級":"大字模式"}</button>}
         {!active && <button type="button" className="type-toggle" aria-pressed={large} onClick={() => enlarge(!large)}>{large ? "標準字級" : "Aa 大字"}</button>}
       </header>
-      {demoMode && <aside className="demo-notice" aria-label="Demo 版說明"><strong>Demo・公開資料版</strong>｜依輸入條件分析需求、查詢真實機構。請以虛構情境試用；回答只在本分頁使用，不建立媒合案件。機構資料核對：2026/09/29–10/11；知識快照：2026/10/08。</aside>}
+      {demoMode && <aside className="demo-notice" aria-label="Demo 版說明"><strong>Demo・公開資料版</strong>｜依輸入條件分析需求、查詢真實機構。請以虛構情境試用；回答只在本分頁使用，不建立媒合案件。機構資料核對：2026/09/29–10/11；知識快照：2026/12/22。</aside>}
       {active && <div className="content care-controls">
         {path!=="/consent" && <button className="button secondary" type="button" onClick={()=>privacy.current?.showModal()}>資料使用說明</button>}
         <dialog ref={privacy} className="care-drawer" aria-label="資料使用說明">
