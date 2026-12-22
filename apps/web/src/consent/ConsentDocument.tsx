@@ -19,8 +19,12 @@ export function ConsentDocument({ archive }: { archive: ConsentArchive }) {
     {failed && <p className="error" role="alert">無法載入完整文件。請重新載入頁面；文件未完整載入前，無法進行正式評估。</p>}
     {text && <>
       <p><a href={archive.fullTextUrl} download>下載保存本版全文</a>　<button type="button" className="button secondary" onClick={() => window.print()}>列印本版全文</button></p>
-      <pre className="panel" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", font: "inherit" }}>{text}</pre>
+      <VerifiedConsentText text={text} />
     </>}
     <p><Link to="/consent">返回服務說明與同意</Link>　<Link to="/resources">查詢公開資源</Link></p>
   </main>;
+}
+
+export function VerifiedConsentText({ text }: { text: string }) {
+  return <pre className="panel" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", font: "inherit" }}>{text}</pre>;
 }

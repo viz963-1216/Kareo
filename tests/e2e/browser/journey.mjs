@@ -117,6 +117,10 @@ async function journey(browser, stack, scenario) {
     }
     await activate(main.getByRole('link', { name: /開始免費長照評估/ }).first());
     await screen('consent', /服務說明與同意/);
+    const fullText = main.locator('details pre');
+    await fullText.waitFor({ state: 'attached' });
+    assert.ok((await fullText.textContent()).trim().length > 0);
+    assert.equal(await main.getByRole('link', { name: '不同意，直接查長照資源' }).getAttribute('href'), '/resources');
     const agree = main.getByRole('checkbox');
     assert.ok(!(await agree.isChecked()));
     await activate(agree, 'Space');

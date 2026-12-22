@@ -1,3 +1,5 @@
+import { PublicConsentScope, publicConsentStatement, publicConsentVersion } from "../consent/PublicConsent";
+import { VerifiedConsentText } from "../consent/ConsentDocument";
 import { FamilySlot } from "../family/FamilyFlow";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -21,6 +23,7 @@ export function ConsentPage({ onAccept }: Props) {
   const [error, setError] = useState("");
   const errorRef = useRef<HTMLDivElement>(null);
   const [documentReady, setDocumentReady] = useState(apiMode === "mock" || localAnalysisMode);
+  const [documentText, setDocumentText] = useState("");
   const [documentError, setDocumentError] = useState("");
   const formalConsentUnavailable = !localAnalysisMode && apiMode === "real" && !consentArchive;
 
@@ -31,7 +34,7 @@ export function ConsentPage({ onAccept }: Props) {
   useEffect(() => {
     if (localAnalysisMode || apiMode === "mock" || !consentArchive) return;
     let cancelled = false;
-    getConsentDocument().then(() => { if (!cancelled) setDocumentReady(true); })
+    getConsentDocument().then(text => { if (!cancelled) { setDocumentText(text); setDocumentReady(true); } })
       .catch(() => { if (!cancelled) setDocumentError("無法載入完整服務說明，暫時無法開始評估。請重新載入頁面或查詢公開資訊。"); });
     return () => { cancelled = true; };
   }, []);
@@ -50,12 +53,17 @@ export function ConsentPage({ onAccept }: Props) {
   }
 
   if (localAnalysisMode) return <main id="main-content" className="content start-care">
-    <h1>開始前，先看這兩件事</h1>
-    <p><strong>1. 回答只留在這個分頁。</strong><br />健康與照顧資料只用來整理建議和報告，不保存至資料庫。重新整理就會清除。</p>
-    <p><strong>2. 這裡只提供建議。</strong><br />不會替你申請、決定補助或做醫療診斷。</p>
+    <p className="eyebrow">Kareo 公開版 · {publicConsentVersion}</p>
+    <h1>長照初評同意書</h1>
+    <p><strong>回答只留在這個分頁，不保存至資料庫。</strong><br />本次不使用 GPS、不會電話媒合，也不會自動送出報告。</p>
+    <p>初評只提供建議，不會替你申請、決定補助或做醫療診斷。</p>
+    <details className="more-help">
+      <summary>會用哪些資料？怎麼清除？</summary>
+      <PublicConsentScope />
+    </details>
     <Link to="/privacy">查看隱私權政策與服務條款</Link>
     <form className="stack" onSubmit={handleSubmit} aria-busy={status === "loading"}>
-      <label className="checkbox"><input ref={read} type="checkbox" aria-describedby="read-help" checked={accepted} onChange={event => setAccepted(event.target.checked)} disabled={status === "loading"}/><span>我已閱讀並同意隱私權政策與服務條款，同意在此分頁使用我有權提供的資料做初評。</span></label>
+      <label className="checkbox"><input ref={read} type="checkbox" aria-describedby="read-help" checked={accepted} onChange={event => setAccepted(event.target.checked)} disabled={status === "loading"}/><span>{publicConsentStatement}</span></label>
       {status === "error" && <div ref={errorRef} tabIndex={-1} role="alert" className="error">{error}</div>}
       <div className="start-bar">
         <small id="read-help" role="status">{!accepted && prompt && "請先閱讀並勾選同意，或直接查資源。"}</small>
@@ -79,8 +87,13 @@ export function ConsentPage({ onAccept }: Props) {
       {consentIsDraft && <p><DraftBadge>草案版本・正式啟用驗證尚未完成</DraftBadge></p>}
       <FormalAssessmentReminder />
       {consentArchive && <section className="panel" aria-label="本次同意文件">
-        <h2>本次服務說明</h2>
-        <p>請先<Link to={`/privacy?version=${consentArchive.version}`}>閱讀本版完整免責聲明、隱私告知與服務條款</Link>，也可<a href={consentArchive.fullTextUrl} download>下載保存全文</a>。</p>
+        <h2>長照初評同意書</h2>
+        <p>本次是雲端評估，Kareo 會收到你的評估回答。定位和電話媒合需另外同意。</p>
+        {documentText && <details>
+          <summary>在這裡閱讀本版全文</summary>
+          <VerifiedConsentText text={documentText} />
+        </details>}
+        <p><Link to={`/privacy?version=${consentArchive.version}`}>另頁閱讀免責聲明、隱私告知與服務條款</Link>，也可<a href={consentArchive.fullTextUrl} download>下載保存全文</a>。</p>
         <p className="field-hint">免責聲明 {consentArchive.disclaimerVersion}、隱私告知 {consentArchive.privacyVersion}、服務條款 {consentArchive.termsVersion}</p>
         {!documentReady && !documentError && <p role="status">正在載入本版完整服務說明…</p>}
         {documentError && <p className="error" role="alert">{documentError}</p>}
@@ -125,6 +138,7 @@ export function ConsentPage({ onAccept }: Props) {
           {formalConsentUnavailable ? "正式評估尚未開放" : status === "loading" ? "處理中…" : "同意並開始評估"}
         </button>
       </form>
+      {consentArchive && <p><Link to="/resources">不同意，直接查長照資源</Link></p>}
       <LongTermCareContact resources />
     </main>
   );
