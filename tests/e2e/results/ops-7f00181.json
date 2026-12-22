@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 2,
+  "runId": "ops-2026-12-21T14:47:51.881Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+  "startedAt": "2026-12-21T14:47:51.881Z",
+  "finishedAt": "2026-12-21T14:50:51.719Z",
+  "operator": "Codex / Kareo P0 automated checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:47:51.881Z",
+      "httpStatus": 200,
+      "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2937e9c0ac34853eee0fb8",
+      "builtAt": "2026-12-21T14:31:14.777Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-21T14:50:51.660Z",
+      "httpStatus": 200,
+      "commit": "7f0018134ea7fbabe78242a268fe6b054a44d926",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2937e9c0ac34853eee0fb8",
+      "builtAt": "2026-12-21T14:31:14.777Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-25",
+      "status": "PASS",
+      "evidence": "Public KB-2026-09-24-001 matches 21 approved CLI_PACK records by source, version, fingerprint, review and import order."
+    },
+    {
+      "caseId": "E2E-26",
+      "status": "PASS",
+      "evidence": "Dec 18–21 Taipei, 18 distinct sources each day, 72 successful runs. Actions 50672611391 checked 18, same-day retry 50602755252 skipped completed sources on Dec 20. API and workflow unchanged."
+    },
+    {
+      "caseId": "E2E-39",
+      "status": "PASS",
+      "evidence": "72 matched snapshots and byte hashes, including 28 PDFs. 24 unchanged comparisons had no false changes. No duplicate record/hash groups. 36 changes remain for review."
+    },
+    {
+      "caseId": "E2E-27",
+      "status": "PASS",
+      "evidence": "Provider validator and four canonical data comparisons passed. verify-cloud-provider-rollback.sql confirmed invalid imports roll back, positive control executed, no retained fixtures."
+    }
+  ],
+  "checks": {
+    "knowledge": [
+      21,
+      21,
+      true
+    ],
+    "daily": [
+      {
+        "d": "2026-12-18",
+        "runs": 18,
+        "sources": 18,
+        "ok": 18,
+        "min": "2026-12-17 17:15:00+00",
+        "changes": 9
+      },
+      {
+        "d": "2026-12-19",
+        "runs": 18,
+        "sources": 18,
+        "ok": 18,
+        "min": "2026-12-18 20:28:03+00",
+        "changes": 9
+      },
+      {
+        "d": "2026-12-20",
+        "runs": 18,
+        "sources": 18,
+        "ok": 18,
+        "min": "2026-12-19 19:45:08+00",
+        "changes": 9
+      },
+      {
+        "d": "2026-12-21",
+        "runs": 18,
+        "sources": 18,
+        "ok": 18,
+        "min": "2026-12-20 19:57:21+00",
+        "changes": 9
+      }
+    ],
+    "snapshots": [
+      {
+        "runs": 72,
+        "snapshots": 72,
+        "verified": 72,
+        "pdf": 28,
+        "pdf_ok": 28,
+        "unchanged": 24,
+        "false_changes": 0,
+        "duplicate_groups": 0,
+        "pending_changes": 36
+      }
+    ],
+    "rollback": [
+      {
+        "verified_role": "service_role",
+        "verification": "ASSERTIONS_COMPLETED",
+        "providers": 1262,
+        "services": 1245,
+        "areas": 2517,
+        "contracts": 588,
+        "retained_test_providers": 0,
+        "retained_test_services": 0,
+        "retained_test_areas": 0
+      }
+    ],
+    "verifiedDatasets": [
+      {
+        "f": "providers",
+        "hash": "7b340f8334feaa3708d51ff771c0226e6b860af4f5695e064e86fc3f50698674"
+      },
+      {
+        "f": "provider-services",
+        "hash": "ebd1c2a0d21ccc071c6623f4ed05ba64bad4aa4dc333500b51e63b7db756480b"
+      },
+      {
+        "f": "provider-service-areas",
+        "hash": "3f9a842f034ebb9055a779754f9ee90bf1dcc8ddc13313090d4cc6aa27092e66"
+      },
+      {
+        "f": "provider-contract-regions",
+        "hash": "985f45138f1009acddc3dbb6ed2b7eb74eeacafacfc12381cb5615ee668dea9c"
+      }
+    ]
+  }
+}
