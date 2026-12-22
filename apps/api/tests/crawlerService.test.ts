@@ -1,3 +1,4 @@
+import { reviewText } from "../src/services/crawlerReviewText.js";
 import { createHash } from "node:crypto";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
@@ -70,6 +71,41 @@ describe("computeContentHash", () => {
   });
 });
 
+describe("source-specific crawler review", () => {
+  it("keeps daily snapshots but queues only substantive changes", async () => {
+    const repo = new InMemoryKnowledgeRepository();
+    const sourceId = "SRC-NTPC-CAREYOU-BRANCH";
+    repo.records.push(record({ sourceId }));
+    const run = (n: number, address: string) => crawlSource(repo, sourceId, "https://www.careyou.ntpc.gov.tw/",
+      okFetcher(address + " 瀏覽人數：" + n + " 網站最後更版時間：2026-12-20 今日日期：2026-12-2" + n + " 有其他問題嗎？"));
+    const first = await run(1, "板樹分站 中正路10號");
+    const second = await run(2, "板樹分站 中正路10號");
+    expect(first.changeCreated).toBe(true);
+    expect(second.changeCreated).toBe(false);
+    expect(second.run.contentHash).toBe(first.run.contentHash);
+    expect(second.run.snapshotId).not.toBe(first.run.snapshotId);
+    expect((await run(3, "板樹分站 中正路11號")).changeCreated).toBe(true);
+  });
+
+  it("does not turn an HTTP 200 MOJ error page into legal text", async () => {
+    const repo = new InMemoryKnowledgeRepository();
+    const sourceId = "SRC-LAW-L0020178-T";
+    repo.records.push(record({ sourceId }));
+    const result = await crawlSource(repo, sourceId, "https://law.moj.gov.tw/",
+      okFetcher("Error Error Error This page can't be displayed. Contact MOJ support for additional information. The EVENT ID is: 1."));
+    expect(result.run.status).toBe("FAILED");
+    expect(result.run.snapshotId).toBeNull();
+    expect(repo.changes).toHaveLength(0);
+  });
+
+  it("retains article dates, contact numbers, effective dates and unrelated sources", () => {
+    const text = "電話 22710 點閱數： 100 資料更新：115-12-10 更新日期 115-12-22 瀏覽人次 ..";
+    expect(reviewText("SRC-TPE-HEALTH-LTC-APPLY", text)).toBe("電話 22710 點閱數： 資料更新：115-12-10 更新日期 瀏覽人次 ..");
+    expect(reviewText("OTHER", text)).toBe(text);
+    expect(reviewText("SRC-NTPC-ESERVICE-LTC", "分機 22710 瀏覽人次：123 回最上方")).toBe("分機 22710 瀏覽人次： 回最上方");
+    expect(reviewText("SRC-LAW-L0070059", "生效日 115-12-22 瀏覽人次總計：1,234人 本月瀏覽人次：123人 目前使用人次：1人 電子報訂閱：12人")).toBe("生效日 115-12-22 網站統計");
+  });
+});
 describe("crawlSource", () => {
   it("no baseline record for the source: records a CrawlerRun but creates no KnowledgeChange", async () => {
     const repo = new InMemoryKnowledgeRepository();
