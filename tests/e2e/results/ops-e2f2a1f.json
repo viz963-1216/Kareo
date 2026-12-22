@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 2,
+  "runId": "ops-2026-12-22T08:14:53.202Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "e2f2a1f8b04f27f543099670c9718fba2ced9019",
+  "startedAt": "2026-12-22T08:14:53.202Z",
+  "finishedAt": "2026-12-22T08:16:12.195Z",
+  "operator": "Codex / Kareo P0 automated checks",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "e2f2a1f8b04f27f543099670c9718fba2ced9019",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-22T08:14:53.202Z",
+      "httpStatus": 200,
+      "commit": "e2f2a1f8b04f27f543099670c9718fba2ced9019",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b29d805002d9cd796159e8a",
+      "builtAt": "2026-12-22T01:54:12.384Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-22T08:16:11.890Z",
+      "httpStatus": 200,
+      "commit": "e2f2a1f8b04f27f543099670c9718fba2ced9019",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b29d805002d9cd796159e8a",
+      "builtAt": "2026-12-22T01:54:12.384Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-25",
+      "status": "PASS",
+      "evidence": "Published API and SQL version KB-2026-12-22-001. All 21 approved pack fingerprints match review events and membership, including 023 and 024 replacing 012 and 013."
+    },
+    {
+      "caseId": "E2E-27",
+      "status": "PASS",
+      "evidence": "Provider QA passed, four live datasets match repository projections. Cloud rollback assertions completed with zero retained test rows."
+    }
+  ],
+  "checks": {
+    "checksVersion": 1,
+    "records": [
+      {
+        "pack": "KP-2026-09-23-001",
+        "id": "KR-2026-001",
+        "fp": "sha256:4739f5b3f59fbf377fd332678a77b0d5db7dec75c0e110e5ba656c33e2effe28",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-23-001",
+        "id": "KR-2026-002",
+        "fp": "sha256:8657a5d1fe775838aa9459095ffb5119fa394c1e253549bff93d9286dcc8ec45",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-23-001",
+        "id": "KR-2026-003",
+        "fp": "sha256:85485fd6162468ba999d7f518985317b55371d9070a5341e7e550150f90f0ee7",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-23-001",
+        "id": "KR-2026-004",
+        "fp": "sha256:aebaeb72d57120956a62e734dbb649104f1c081fcf5d8fc5eabe62a689a65349",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-23-001",
+        "id": "KR-2026-005",
+        "fp": "sha256:0abfd05847bbc8fbadc22487acf52835de0a7d4c4c9c3e687f645d554385eb51",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-23-001",
+        "id": "KR-2026-006",
+        "fp": "sha256:a973e1acb1862c12a6a63aaff425f30e7caf07364cb9518ced45e24cea5212ef",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-23-001",
+        "id": "KR-2026-007",
+        "fp": "sha256:c19d55bc6ea26fdcb1b7a7d723ba0f745ac1e0510d7831c0eca817f664278df8",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-23-001",
+        "id": "KR-2026-008",
+        "fp": "sha256:129a9707972f8ec452eeb46a66b4baa1c6dfeaa3ab362260818813505cff47b5",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-23-001",
+        "id": "KR-2026-009",
+        "fp": "sha256:f9cc562fd515d7548356766dac071d69ef733ac617ad2808212d186395ceca67",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-24-002",
+        "id": "KR-2026-010",
+        "fp": "sha256:b1f11e93485019349c497a94e397bbd642e3164bf1f43a0a85fe3195c8392117",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-24-002",
+        "id": "KR-2026-011",
+        "fp": "sha256:3cdec051fb3e7740372cc1987cf11066b1c1a876775aafac51ff1214b07d706c",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-24-002",
+        "id": "KR-2026-014",
+        "fp": "sha256:aca9c00249f137596a215703d0489179ad9881643d2525eb6d4c56876d3e064e",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-24-002",
+        "id": "KR-2026-015",
+        "fp": "sha256:eed7c4ffdd7e8571fb4742b92ae5982d0e3ba7cd26530ba022c6bc264986efc7",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-24-003",
+        "id": "KR-2026-016",
+        "fp": "sha256:2a0ccc81e71c465b7e8dcb2058b86febc911c278bebebd593594d802871283d9",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-24-004",
+        "id": "KR-2026-018",
+        "fp": "sha256:ddb06a6ec3b58649b1cbdef9c56e2d56e55b912afba20593428b12df1af45ccb",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-24-005",
+        "id": "KR-2026-019",
+        "fp": "sha256:faeeefbfb9764a12470a0f61189b126e3a421e9abb4d57cc9ba7f376c1cfa32e",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-24-005",
+        "id": "KR-2026-020",
+        "fp": "sha256:9dfc4e06096be76aaab73ac4fe0c21aa0f7dd0bf84f68e907d5d1df3e001c7e0",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-24-005",
+        "id": "KR-2026-021",
+        "fp": "sha256:ebae75663f419cb5795a0ec527e452b6626f7d0d7e6fb631fc045509f25d84cc",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-09-24-005",
+        "id": "KR-2026-022",
+        "fp": "sha256:531369e384cbfa28549249211ccb606747c3a623d15201087fa5cd384b06a130",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "CLI_PACK",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-12-22-001",
+        "id": "KR-2026-023",
+        "fp": "sha256:2ccc2f58aa0ad81e79f2077d87afefa0a3870c43f739ba285256a74102ee85f5",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "ADMIN_API",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      },
+      {
+        "pack": "KP-2026-12-22-001",
+        "id": "KR-2026-024",
+        "fp": "sha256:63c08a0dc0a7b2e4bbd246f64b46f9e5d1d10cabb0e15a2f634cfea94feb2006",
+        "version": "KB-2026-12-22-001",
+        "decision": "APPROVED",
+        "source": "ADMIN_API",
+        "same": true,
+        "status": "PUBLISHED",
+        "imported_first": true
+      }
+    ],
+    "dataset": [
+      {
+        "f": "providers",
+        "keys": [
+          "id",
+          "name",
+          "type",
+          "address",
+          "city",
+          "district",
+          "lat",
+          "lng",
+          "phone",
+          "website",
+          "googleMapsUrl",
+          "status",
+          "verified"
+        ],
+        "hash": "7b340f8334feaa3708d51ff771c0226e6b860af4f5695e064e86fc3f50698674"
+      },
+      {
+        "f": "provider-services",
+        "keys": [
+          "id",
+          "providerId",
+          "serviceType",
+          "active"
+        ],
+        "hash": "ebd1c2a0d21ccc071c6623f4ed05ba64bad4aa4dc333500b51e63b7db756480b"
+      },
+      {
+        "f": "provider-service-areas",
+        "keys": [
+          "id",
+          "providerId",
+          "city",
+          "district",
+          "active"
+        ],
+        "hash": "3f9a842f034ebb9055a779754f9ee90bf1dcc8ddc13313090d4cc6aa27092e66"
+      },
+      {
+        "f": "provider-contract-regions",
+        "keys": [
+          "id",
+          "providerId",
+          "city",
+          "serviceType",
+          "sourceId",
+          "checkedAt",
+          "active"
+        ],
+        "hash": "985f45138f1009acddc3dbb6ed2b7eb74eeacafacfc12381cb5615ee668dea9c"
+      }
+    ],
+    "rollback": [
+      {
+        "verified_role": "service_role",
+        "verification": "ASSERTIONS_COMPLETED",
+        "providers": 1262,
+        "services": 1245,
+        "areas": 2517,
+        "contracts": 588,
+        "retained_test_providers": 0,
+        "retained_test_services": 0,
+        "retained_test_areas": 0
+      }
+    ]
+  }
+}
