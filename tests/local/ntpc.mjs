@@ -30,6 +30,45 @@ try {
   const rows = (await db.query("select pack_record_id, summary, rule_data from knowledge_records where status='PUBLISHED' and pack_id=$1 order by 1",[pack.packId])).rows;
   assert.deepEqual(rows, pack.records.map(r=>({ pack_record_id:r.recordId, summary:r.summary, rule_data:r.ruleData })));
   const outages = await verifyOutages(stack, next, pack.records[0].source.sourceId);
+  // Only the disposable stack may exercise writes and repeated synthetic changes.
+  const { observeDay } = await import('../../scripts/check-crawler-day.mjs');
+  const { SupabaseKnowledgeRepository } = await import('../../apps/api/dist/repositories/supabaseKnowledgeRepository.js');
+  const { crawlSource, computeBytesHash } = await import('../../apps/api/dist/services/crawlerService.js');
+  const repo = new SupabaseKnowledgeRepository();
+  const sources = pack.records.map(r=>r.source.sourceId);
+  const registry = new Map(sources.map(id=>[id,{active:true,authority:'LOCAL'}]));
+  const day = new Date();
+  const observe = ()=>observeDay(registry,day);
+  assert.equal((await observe()).pendingOnRepeat,2);
+  const fetchLocal = (id, rawBytes, text)=>crawlSource(repo,id,baseUrl,async ()=>({
+    ok:true, rawBytes, text, errorMessage:null, contentType:text===null?'application/pdf':'text/html',
+  }));
+  const record = await repo.findLatestRecordBySourceId(sources[0]);
+  const same = await fetchLocal(sources[0],Buffer.from(record.rawText),record.rawText);
+  assert.equal(same.run.status,'SUCCESS');
+  assert.equal(same.changeCreated,false);
+  assert.equal((await observe()).complete,false);
+  const bytes=Buffer.from('%PDF-1.7\\nsynthetic-local-only\\n%%EOF');
+  const pdf=await fetchLocal(sources[1],bytes,null);
+  assert.equal(pdf.run.status,'SUCCESS');
+  assert.equal(pdf.run.contentHash,computeBytesHash(bytes));
+  assert.equal(pdf.changeCreated,true);
+  const saved=await repo.findLatestSnapshotBySourceId(sources[1]);
+  assert.deepEqual(Buffer.from(saved.rawBytes),bytes);
+  const daily=await observe();
+  assert.equal(daily.complete,true);
+  assert.equal(daily.html,1);
+  assert.equal(daily.pdf,1);
+  assert.equal(daily.changes,1);
+  assert.equal(daily.pendingOnRepeat,0);
+  const repeated=await fetchLocal(sources[1],bytes,null);
+  assert.equal(repeated.run.status,'SUCCESS');
+  assert.equal(repeated.changeCreated,false);
+  assert.equal((await observe()).complete,false,'duplicate successes must not certify the day');
+  const changes=await db.query("select status from knowledge_changes where new_content_hash=$1",[pdf.run.contentHash]);
+  assert.deepEqual(changes.rows,[{status:'NEEDS_REVIEW'}]);
+  assert.deepEqual(await current(),expected);
+  console.log('PASS isolated HTML unchanged, PDF snapshot, repeat skip and pending change deduplication');
   async function post(endpoint, body, token) {
     const res = await fetch(baseUrl+'/api/v1/admin/'+endpoint, {method:'POST',redirect:'error',
       headers:{'Content-Type':'application/json',...(token?{'X-Kareo-Admin-Token':token}:{})},body:JSON.stringify(body)});
@@ -41,6 +80,6 @@ try {
   assert.deepEqual(await current(),before);
   assert.deepEqual(await members(next),expected);
   mkdirSync('local-evidence',{recursive:true});
-  writeFileSync('local-evidence/ntpc.json',JSON.stringify({previous,next,outages,carried:19,replaced:2,restored:21,releaseAcceptance:false}));
+  writeFileSync('local-evidence/ntpc.json',JSON.stringify({previous,next,outages,daily,carried:19,replaced:2,restored:21,releaseAcceptance:false}));
   console.log('PASS isolated NTPC import, repeat, approval, replacement and withdrawal');
 } finally { await stack.close(); }

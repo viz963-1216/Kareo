@@ -58,3 +58,6 @@ jobs:
         # address before connecting. Actual Ubuntu diagnostic 37570726462 confirmed these
         # documented flags give HTTP 200 with normal TLS. They do not solve careyou routing.
         run: node --dns-result-order=ipv4first --no-network-family-autoselection apps/api/dist/scripts/runCrawler.js
+      - name: Verify daily snapshot metadata and repeat eligibility without another fetch
+        if: success() && github.event_name == 'schedule'
+        run: node scripts/check-crawler-day.mjs
