@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 2,
+  "runId": "crawler-2026-12-24T03:10:57.298Z",
+  "apiMode": "real",
+  "baseUrl": "https://kareo-tw.netlify.app",
+  "commit": "3ef1bdeb17dc27494a649dc878260b460eb09723",
+  "startedAt": "2026-12-24T03:10:57.298Z",
+  "finishedAt": "2026-12-24T03:13:17.135Z",
+  "operator": "Codex / Kareo P0 operational verification",
+  "deployment": {
+    "method": "kareo-version.json",
+    "targetCommit": "3ef1bdeb17dc27494a649dc878260b460eb09723",
+    "before": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-24T03:10:57.298Z",
+      "httpStatus": 200,
+      "commit": "3ef1bdeb17dc27494a649dc878260b460eb09723",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2a8b0f339f3710c27a8162",
+      "builtAt": "2026-12-22T14:38:14.530Z"
+    },
+    "after": {
+      "versionUrl": "https://kareo-tw.netlify.app/kareo-version.json",
+      "fetchedAt": "2026-12-24T03:13:17.135Z",
+      "httpStatus": 200,
+      "commit": "3ef1bdeb17dc27494a649dc878260b460eb09723",
+      "commitSource": "netlify:COMMIT_REF",
+      "context": "production",
+      "branch": "release",
+      "deployId": "6b2a8b0f339f3710c27a8162",
+      "builtAt": "2026-12-22T14:38:14.530Z"
+    },
+    "matches": true
+  },
+  "results": [
+    {
+      "caseId": "E2E-26",
+      "status": "PASS",
+      "evidence": "Scheduled 51173583091 completed 18. Run 51439632115 succeeded on 17 before retry job 159150030698 fetched only the missing source. Both days ended with one success per source and zero pending on repeat. 9 changes queued for review on Dec 23. No duplicate open record/hash pairs."
+    },
+    {
+      "caseId": "E2E-38",
+      "status": "PASS",
+      "evidence": "Actual MOJ error page for SRC-LAW-L0070040 recorded FAILED without snapshot or change. Published KB-2026-12-22-001 remained available. Both public sites completed assessments during the failure, followed by successful Netlify version, benefit and service checks after recovery. Public in-browser flow only. Timeout and HTTP 503 separately exercised in isolation."
+    },
+    {
+      "caseId": "E2E-39",
+      "status": "PASS",
+      "evidence": "Recomputed 36 linked raw snapshot hashes in SQL. All 14 PDFs matched original byte hashes, 22 HTML records matched v2 metadata. 25 unchanged comparisons generated no changes. No duplicate open revisions. Scheduled API, source registry and workflow identical to release."
+    }
+  ],
+  "checks": {
+    "worker": "09d4731e0bf06ab2bbb278c709b084f0a18662ab",
+    "days": [
+      {
+        "day": "2026-12-23",
+        "runs": 18,
+        "sources": 18,
+        "pdf": 7,
+        "html": 11,
+        "raw_verified": 18,
+        "same": 8,
+        "repeat_insert": 0,
+        "inserted": 9,
+        "queued": 9
+      },
+      {
+        "day": "2026-12-24",
+        "runs": 18,
+        "sources": 18,
+        "pdf": 7,
+        "html": 11,
+        "raw_verified": 18,
+        "same": 17,
+        "repeat_insert": 0,
+        "inserted": 0,
+        "queued": 0
+      }
+    ],
+    "priorSuccesses": 17,
+    "failedSource": "SRC-LAW-L0070040",
+    "failureJob": 158953303907,
+    "retryJob": 159150030698,
+    "knowledge": {
+      "queued": 603,
+      "duplicates": 0,
+      "new_today": 0,
+      "members": 21,
+      "version": "KB-2026-12-22-001"
+    },
+    "postRecovery": [
+      {
+        "width": 375,
+        "serviceCount": 2
+      },
+      {
+        "width": 1366,
+        "serviceCount": 2
+      }
+    ]
+  }
+}
