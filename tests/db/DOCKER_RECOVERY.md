@@ -7,7 +7,9 @@ GitHub Actions 的 Docker recovery rehearsal 在送往 staging、release、main 
 3. 分別在獨立容器以 pg_restore 和實體資料目錄復原。逐表比對筆數，核對刪除前狀態。混入異專案收據的批次必須被拒且不更動測試紀錄。正確重播須清除目標聯絡資料、保留對照組評估，重試須為零筆刪除。
 4. 移除容器及測試磁碟區。僅上傳 synthetic-postgres-recovery 的 JSON 摘要，保存七天。失敗時查 Actions 步驟記錄。
 
-在具備 Docker Engine 及 Node 22 的拋棄式 Linux 環境可從 repo 根目錄執行
+邏輯備份沿用[正式加密腳本](../../docs/ENCRYPTED_BACKUP.md)，使用一次性 age 身分核對密文摘要、解密、錯誤私鑰及損壞檔案。實體備份僅留於臨時測試磁碟區。
+
+在具備 age、age-keygen、Python 3、flock、GNU coreutils、Docker Engine 及 Node 22 的拋棄式 Linux 環境可從 repo 根目錄執行
 
 ```sh
 npm ci --prefix tests/db --ignore-scripts --no-audit --no-fund
