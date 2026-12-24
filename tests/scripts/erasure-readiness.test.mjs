@@ -145,3 +145,35 @@ test('a successful HTTP response without an exact count stops the real observer'
     await assert.rejects(createCountObserver(client)([]), /COUNT_QUERY_FAILED/);
   }
 });
+
+test('D-05 volume review uses retained assessments and distinct receipt sessions independently', async () => {
+  for (const [assessments, sessions, expected] of [
+    [999, 799, []], [1000, 799, ['ASSESSMENTS']], [999, 800, ['RECEIPT_SESSIONS']],
+    [1001, 1000, ['ASSESSMENTS', 'RECEIPT_SESSIONS']],
+  ]) {
+    const rows = Array.from({ length: sessions }, (_, i) => ({ ...receipt, sessionId: 'SES-TEST-' + i }));
+    // A withdrawal and a deletion for one session must count only once.
+    rows.push({ ...rows[0], action: 'CONSENT_WITHDRAWN' });
+    const { exitCode, report } = await run(fixture({ rows, observe: async () => ({ ...clean, assessments }) }));
+    assert.equal(exitCode, 0);
+    assert.equal(report.schemaVersion, 2);
+    assert.deepEqual(report.vendorPhysicalRestoreReview.triggers, expected);
+    assert.equal(report.vendorPhysicalRestoreReview.status, expected.length ? 'REVIEW_REQUIRED' : 'BELOW_VOLUME_THRESHOLDS');
+    assert.equal(report.activationAllowed, false);
+    assert.equal(report.receiptPurgeAllowed, false);
+    assert.equal(report.physicalRestoreVerified, false);
+    assert.ok(report.backupRequirements.some(x => x.name === 'LOGICAL_RESTORE_AND_DELETION_REPLAY' && x.status === 'PENDING'));
+    assert.ok(!report.backupRequirements.some(x => x.name === 'VENDOR_PHYSICAL_RESTORE'));
+    assert.ok(!JSON.stringify(report).includes('SES-TEST-'));
+  }
+});
+
+test('an incomplete or oversized observation cannot defer review', async () => {
+  const rows = Array.from({ length: 1001 }, (_, i) => ({ ...receipt, sessionId: 'SES-TEST-' + i }));
+  for (const f of [fixture({ rows }), fixture({ values: { ...clean, assessments: null } })]) {
+    const { exitCode, report } = await run(f);
+    assert.equal(exitCode, 1);
+    assert.equal(report.vendorPhysicalRestoreReview.status, 'UNKNOWN');
+    assert.equal(report.activationAllowed, false);
+  }
+});

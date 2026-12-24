@@ -1,5 +1,7 @@
 # Kareo Release Runbook / 發布與維運手冊
 
+> 2026-12-24 · J-004-r24 [D-05 分階段復原規則](D05_RECOVERY.md) 取代舊版對指定還原環境的要求。低量階段驗證受控邏輯備份與隔離復原。留存評估達 1,000 筆、收據涉及 800 個工作階段或復原風險升高時重評 C。D-05 仍未啟用。
+
 Owner: Jerry（TASK-J-004）
 Submission Version: J-004-r3
 Status: DRAFT — 尚未演練

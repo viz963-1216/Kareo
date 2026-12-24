@@ -13,7 +13,10 @@ export const TARGET = Object.freeze({
 const COUNT_KEYS = ['assessments', 'profiles', 'recommendationRuns', 'recommendationItems',
   'receiptSessions', 'disabledReceiptSessions', 'openReceiptLeads', 'receiptContactFields',
   'retainedReceiptLeads', 'retainedReceiptConsents'];
-const BACKUP_REQUIREMENTS = ['VENDOR_PHYSICAL_RESTORE', 'VENDOR_RECOVERABLE_COPIES',
+// Operational review thresholds only. Never infer consent or erasure from volume.
+const MAX_RECEIPT_SESSIONS = 1000;
+const REVIEW_AT = Object.freeze({ assessments: 1000, receiptSessions: 800 });
+const BACKUP_REQUIREMENTS = ['LOGICAL_RESTORE_AND_DELETION_REPLAY', 'VENDOR_RECOVERABLE_COPIES',
   'MANUAL_OFFLINE_COPIES', 'INCIDENT_EXPORTS_AND_LOGS', 'JOURNAL_AND_VENDOR_SUPPORT_COPIES',
   'HUMAN_RETIREMENT_CHECKPOINT'];
 
@@ -41,7 +44,7 @@ function receiptSet(raw, validateReceipt) {
       sessionId: r.sessionId, action: r.action, requestedAt: r.requestedAt };
   });
   const sessionIds = [...new Set(receipts.map(r => r.sessionId))].sort();
-  if (sessionIds.length > 1000) throw new Error('JOURNAL_TOO_LARGE_FOR_THIS_CHECK');
+  if (sessionIds.length > MAX_RECEIPT_SESSIONS) throw new Error('JOURNAL_TOO_LARGE_FOR_THIS_CHECK');
   const canonical = receipts.map(r => JSON.stringify(r)).sort().join('\n');
   return { sessionIds, count: receipts.length,
     digest: createHash('sha256').update(canonical).digest('hex') };
@@ -61,11 +64,12 @@ function counts(raw, sessionCount) {
 }
 
 export async function checkErasureReadiness({ env, load, now = () => new Date().toISOString() }) {
-  const report = { schemaVersion: 1, scope: 'READ_ONLY_ACCEPTANCE_ERASURE_OBSERVATIONS_NOT_E2E',
+  const report = { schemaVersion: 2, scope: 'READ_ONLY_ACCEPTANCE_ERASURE_OBSERVATIONS_NOT_E2E',
     projectRef: TARGET.projectRef, siteId: TARGET.siteId, operatorId: TARGET.operatorId,
     commit: /^[a-f0-9]{40}$/.test(env.GITHUB_SHA ?? '') ? env.GITHUB_SHA : 'LOCAL_WORKTREE',
     startedAt: now(), status: 'STOPPED', currentErasure: 'NOT_ESTABLISHED',
     receiptPurgeAllowed: false, activationAllowed: false, physicalRestoreVerified: false,
+    vendorPhysicalRestoreReview: { status: 'UNKNOWN', thresholds: REVIEW_AT, triggers: [] },
     backupRequirements: BACKUP_REQUIREMENTS.map(name => ({ name, status: 'PENDING' })) };
   let stage = 'CONFIGURATION';
   try {
@@ -89,6 +93,10 @@ export async function checkErasureReadiness({ env, load, now = () => new Date().
       stage = 'OBSERVATIONS_CHANGED';
       throw new Error('OBSERVATIONS_CHANGED');
     }
+    const review = report.vendorPhysicalRestoreReview;
+    if (first.assessments >= REVIEW_AT.assessments) review.triggers.push('ASSESSMENTS');
+    if (before.sessionIds.length >= REVIEW_AT.receiptSessions) review.triggers.push('RECEIPT_SESSIONS');
+    review.status = review.triggers.length ? 'REVIEW_REQUIRED' : 'BELOW_VOLUME_THRESHOLDS';
     report.receiptsRead = before.count;
     report.receiptSessionCount = before.sessionIds.length;
     report.observedCounts = first;
@@ -182,6 +190,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const { exitCode, report } = await checkErasureReadiness({ env: process.env, load: realDependencies });
     mkdirSync('work', { recursive: true });
     writeFileSync('work/erasure-readiness.json', JSON.stringify(report, null, 2) + '\n', { mode: 0o600 });
+    if (process.env.GITHUB_ACTIONS === 'true' && report.vendorPhysicalRestoreReview.status === 'REVIEW_REQUIRED') {
+      console.log('::warning::D-05 volume threshold reached. Review recovery capacity before expanding service.');
+    }
     console.log(JSON.stringify(report));
     process.exitCode = exitCode;
   }
