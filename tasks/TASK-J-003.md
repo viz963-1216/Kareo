@@ -1,7 +1,7 @@
 # TASK-J-003 — CI + Staging Integration + End-to-End Acceptance
 
 Owner: Jerry  
-Status: 進行中。r32：修正公開real adapter轉顯內部／未知錯誤訊息，新增14項本機HTTP傳輸驗證；root132、frontend87、typecheck/build通過。修正未部署，既有release56500c8仍7／49部署PASS、42 PENDING，完整UI待驗。D-05 DRAFT、付費隔離還原暫緩、Integrated否。見 docs/acceptance/J003-2026-10-09-public-http-safety.md。
+Status: 進行中。2026-12-24 [J-003-r62 整合查核](../docs/acceptance/J003-2026-12-24-integration.md)。Netlify `3ef1bde` 部署案例通過 18／49，31 項待驗。D-05 未啟用，Integrated 否。
 Plan revision: 2026-09-19 / 10-22 MVP
 
 ## Goal / 目標
@@ -39,7 +39,7 @@ CI 與整合接線（已交付，持續維護）：
 
 知識與資料：
 
-- [ ] 依 D-02 核准內容，用 B-008 import → approve → publish 在整合環境建立第一個 PUBLISHED 版本；未核准資料不得發布；記錄來源、審核、版本與 `GET /knowledge/status`
+- [x] E2E-25（[部署證據](../tests/e2e/results/ops-3ef1bde.json)）依 D-02 核准內容，用 B-008 import → approve → publish 在整合環境建立第一個 PUBLISHED 版本；未核准資料不得發布；記錄來源、審核、版本與 `GET /knowledge/status`
 - [x] Provider 正式匯入通過 A-004；staging Supabase 實際RPC負向／正向回滾測試（D-10，2026-10-09 r30）；正式資料1118／1101／2517／588與本機驗證業務欄位一致，無保留測試列。
 
 真實 E2E（release 模式，`tests/e2e/acceptance-cases.json`）：
@@ -50,7 +50,7 @@ CI 與整合接線（已交付，持續維護）：
 - [ ] **API 失敗行為**：資料庫／resolver 失敗 → 安全錯誤（不回成功格式）；網路中斷重試不產生重複資料；未知 API → JSON 404
 - [ ] **位置**：GPS 且候選都有已驗證座標 → DISTANCE；GPS 但缺座標 → DISTRICT_ROTATION＋說明；GPS 拒絕 → 改選行政區完成；只有行政區 → 同 session 同日穩定；只有縣市 → CITY_ROTATION；不提供位置 → 完成評估、不呼叫推薦、不顯示「附近」
 - [ ] 安全：拒絕／撤回同意、偽造／過期 token、跨 session、限流、Lead 重複送出
-- [ ] 每日知識更新：B-009 排程觸發紀錄、變更進 NEEDS_REVIEW、失敗保留 Last Published
+- [x] [E2E-26、38、39](../docs/acceptance/J003-2026-12-24-operations.md) 每日知識更新：B-009 排程觸發紀錄、變更進 NEEDS_REVIEW、失敗保留 Last Published
 - [ ] 手機／平板／桌機與鍵盤操作；截圖不含真實個資
 - [ ] `docs/INTEGRATION_ACCEPTANCE.md` 記錄 commit、環境、Provider 資料版本、Knowledge 版本、rulesVersion、日期、步驟與實際結果。只有全部必要項通過才標記 Integrated
 

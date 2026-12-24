@@ -1,7 +1,9 @@
 # Kareo MVP Release Checklist / 發布檢查表
 
+> 2026-12-24 · J-004-r24 [D-05 分階段復原規則](D05_RECOVERY.md) 取代舊版對指定還原環境的要求。低量階段驗證受控邏輯備份與隔離復原。留存評估達 1,000 筆、收據涉及 800 個工作階段或復原風險升高時重評 C。D-05 仍未啟用。
+
 Owner: Jerry（TASK-J-004）
-Submission Version: J-004-r9
+Submission Version: J-004-r24
 Target: 2026-10-22（10/19 功能凍結、10/20–10/21 發布演練）
 Release gate status: **CLOSED**
 
@@ -120,8 +122,9 @@ Jerry 指定 release 為 Netlify 正式部署来源，自動PR預覽與其他分
 ## Gate 6 — 備份與復原演練
 
 - [ ] 確認 production Supabase 方案的備份能力與保存天數（記錄方案名稱與查閱日期）。
-- [ ] 若無自動備份：發布前以 `pg_dump` 做一次完整備份，存放於 Jerry 控管的加密位置。
-- [ ] **在隔離的測試專案**還原備份，確認資料表、列數、權限正確；記錄耗時（RTO）與資料時間點（RPO）。
+- [ ] 核定可接受 RPO／RTO、加密邏輯備份排程、告警、金鑰保管及各類副本汰換週期。
+- [ ] 使用預定備份流程在隔離 PostgreSQL 還原合成個案，核對權限、RLS、資料、刪除重播及重試。記錄實測 RPO／RTO 並比對目標。
+- [ ] 檢查最新資料量及提前觸發條件。達門檻時附重評決策，未達時可暫緩 C。依賴代管實體還原前須驗證該途徑。
 - [ ] 前端／Functions 回滾演練：Netlify 發布上一個 deploy，確認可用。
 - [ ] 資料庫只做相容 migration；回滾以前向修復處理，不刪除 production 資料。
 

@@ -1,6 +1,10 @@
 <!-- 2026-10-11 J-004-r19: Demo optional residence + offline public house coordinates, distance/retained district random recommendations; formal gate unchanged. -->
 # Kareo Tasks
 
+## 2026-12-24 [J-003-r62 整合查核](../docs/acceptance/J003-2026-12-24-integration.md)
+
+Netlify `3ef1bde` 的部署驗收為 18／49 通過。加計 115 項靜態檢查，共 133 PASS、0 FAIL、31 PENDING。D-05 未啟用，完整 MVP 尚未通過。優先核對錯誤畫面及工作階段失效（E2E-42、43）。下方各日期紀錄保留當時狀態。
+
 ## 2026-10-10 J-004-r20：Netlify 可操作 Demo
 
 依 Jerry 最新要求，新增獨立 `/demo/` 靜態流程，首頁與原 `/consent` 可進入；使用已核對公開機構及已發布知識快照，回答只留本分頁。需求分析、初步結果、地區服務推薦與條列摘要已本機實際操作，未啟用正式健康資料蒐集。根目錄查詢維持 real API，D-05 狀態不變；發布與線上實測於 release PR 記錄。見 [Demo 交付與驗證](../docs/acceptance/J004-2026-10-10-netlify-demo.md)。
@@ -190,7 +194,7 @@ Jerry 已授權 Codex 接手目前 ABCJ 任務與一般技術選擇。現有 Kar
 | C | C-009 | MERGED（#66） | 瀏覽器摘要模組完成，真實評估／列印流程待 J-003 |
 | J | J-001 | 環境可用，非完整驗收 | staging／production 隔離、設定與權限仍需確認 |
 | J | J-002-r13 | 本輪規格交付完成 | D-05a／D-16c／B-013 範圍已同步；D-05 最終審閱另行收尾 |
-| J | J-003 | 工具與部分真實證據已合併（#44、#63）；r10 接線／工具交付，Integrated 否 | #48 → #55 → #57 → #67；#58 在 #57 後。三路由已補在原 PR；仍需 DB／回填、共用安全整合與49項E2E |
+| J | J-003 | r62 · 18／49 部署案例通過，尚未整合完成 | [J-003-r62 整合查核](../docs/acceptance/J003-2026-12-24-integration.md)列出 31 項待驗條件 |
 | J | J-004 | 準備文件已合併（#22、#45、#64），gate CLOSED | 隔離還原、權利／接件演練、同意正式啟用與發布驗收 |
 
 J-002 本輪證據：[工程規格收尾](../docs/acceptance/J002-2026-10-03-spec-closeout.md)。D-05 工程／最終審閱與 J-004 尚未完成，不因規格文件合併變成 ACTIVE 或 PROD-ACCEPTED。
