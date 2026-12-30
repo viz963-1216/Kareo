@@ -13,7 +13,7 @@
 
 ## 正式設定
 
-1. 在受控離線裝置以 `age-keygen -o kareo-identity.txt` 建立身分，另行保管可復原的私鑰副本。以 `age-keygen -y kareo-identity.txt` 核對公鑰。備份主機只放 age1 開頭的公鑰。輪替後保留能解密尚未汰換備份的舊私鑰。
+1. 在受控離線裝置以 `age-keygen -o kareo-identity.txt` 建立身分，另行保管可復原的私鑰副本。以 `age-keygen -y kareo-identity.txt` 核對公鑰。備份主機只放公鑰。新版 age 1.4 產生的 `age1pq1…` 混合式公鑰需要 age 1.4 或更新版執行備份與還原，既有 `age1…` 原生公鑰仍可使用。輪替後保留能解密尚未汰換備份的舊私鑰。
 2. 使用有 systemd、Bash、Python 3、GNU coreutils、flock、age 及 PostgreSQL 17 客戶端的 Linux 主機。建立專用無登入帳戶和群組 kareo-backup。配置獨立私有位置 /var/lib/kareo-backups，目錄歸該帳戶、權限 0700，需支援 flock、硬連結和 sync。若為掛載磁碟，設定系統掛載相依性並讓未掛載的底層目錄維持 root 所有。確認可用容量、留存期限和人工汰換責任。
 3. 將 scripts/backup/encrypt.sh 安裝到 /opt/kareo/scripts/backup/encrypt.sh，以 root 持有、不可由服務帳戶改寫。建立 root 私有的 /etc/kareo-backup/config，填入下列四項。CA 檔必須可由服務帳戶讀取，使用對應端點的可信 CA。直接連線時選 db.ojawadobnaxduxybqolk.supabase.co，或填控制台列出的東京 Session pooler 主機名，埠固定 5432。腳本自動為 pooler 的角色名附加專案識別碼。確認專用唯讀角色可以完整匯出預定範圍，不能以只匯出可見部分資料來規避 RLS。
 

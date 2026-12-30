@@ -12,7 +12,13 @@ if [[ -n ${CREDENTIALS_DIRECTORY:-} ]]; then
   password=$(<"$CREDENTIALS_DIRECTORY/db-password") || fail credential
 fi
 recipient=${KAREO_BACKUP_RECIPIENT:-}
-[[ $recipient =~ ^age1[a-z0-9]{58}$ ]] || fail recipient
+# Accept only native age recipients. age-keygen 1.4+ defaults to the hybrid format.
+if [[ ! $recipient =~ ^age1[023456789acdefghjklmnpqrstuvwxyz]{58}$ &&
+      ! $recipient =~ ^age1pq1[023456789acdefghjklmnpqrstuvwxyz]{1952}$ ]]; then
+  fail recipient
+fi
+# Let age verify the checksum and key format before connecting to PostgreSQL.
+age -r "$recipient" </dev/null >/dev/null 2>&1 || fail recipient
 dest=${KAREO_BACKUP_DIR:-}
 [[ $dest == /* && -d $dest && ! -L $dest ]] || fail directory
 dest=$(realpath -e -- "$dest")

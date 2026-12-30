@@ -40,6 +40,16 @@ exit "\${TEST_EXIT:-0}"
 
 test('refuse missing key, other projects, incorrect port, bad mode and non-private directories',t=>{
   const {dir,run}=fixture(t);
+  const invalidRecipients = [
+    'age1' + 'q'.repeat(58),
+    'age1pq1' + 'q'.repeat(1952),
+    'age1customplugin1' + 'q'.repeat(58),
+  ];
+  for (const recipient of invalidRecipients) {
+    const result = run({ KAREO_BACKUP_RECIPIENT: recipient });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /failed: recipient/);
+  }
   for(const bad of [{KAREO_BACKUP_RECIPIENT:''},{KAREO_BACKUP_HOST:'db.other.supabase.co'},
     {KAREO_BACKUP_HOST:'aws-0-ap-northeast-1.pooler.supabase.com:6543'},
     {KAREO_BACKUP_DB_PASSWORD:''},{KAREO_BACKUP_MODE:'synthetic'},{KAREO_BACKUP_MODE:''},
