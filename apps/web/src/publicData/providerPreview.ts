@@ -12,6 +12,7 @@ import knowledge from '../../../../data/public-preview/published-knowledge.json'
 import { RuleBasedAssessmentEngine } from '../../../api/src/assessment/ruleBasedAssessmentEngine';
 import { taipeiDate, type KnowledgeSnapshot, type KnowledgeSnapshotRecord } from '../../../api/src/assessment/knowledgeSnapshot';
 import { lookupProviders } from '../../../api/src/services/providerLookupService';
+import { hasRecommendationRestriction } from '../../../api/src/services/providerRecommendationEligibility';
 import type { ProviderRepository, RecommendationCandidateQuery } from '../../../api/src/repositories/types';
 import type { Provider, CreateAssessmentInput } from '../../../api/src/types';
 import type { AssessmentRequest, AssessmentResponse, KnowledgeRecordsRequest, KnowledgeRecordsResponse,
@@ -46,6 +47,7 @@ function detail(id: string): ProviderDetail | null {
 }
 function eligible(query: RecommendationCandidateQuery): PublicProvider[] {
   return publicCandidates.filter(c => c.provider.resourceCategory === 'SERVICE_PROVIDER' && c.services.includes(query.serviceType)
+    && !hasRecommendationRestriction(c.provider)
     && (!query.district || (c.provider.city === query.city && c.provider.district === query.district))
     && (query.serviceType === 'ASSISTIVE_DEVICE'
       ? c.provider.city === query.city
@@ -119,7 +121,7 @@ export const publicProviderApi = {
     const selected = located.length ? located.slice(0,3) : ranked.slice(0,3).map(row => ({...row,distance:null}));
     const response: RecommendationResponse = { recommendationId: `LOCAL-REC-${crypto.randomUUID()}`, serviceType: request.serviceType, rankingType, locationPrecision: loc.precision,
       providers: selected.map(({provider, distance}, i) => ({ id: provider.id, name: provider.name, type: request.serviceType, address: provider.address, district: provider.district, phone: provider.phone, website: provider.website, googleMapsUrl: provider.googleMapsUrl, verified: provider.verified, rank: (i+1) as 1|2|3, distanceKm: distance === null ? null : Math.round(distance*10)/10,
-        reasons: [...(storeVisit ? ['依輔具店面所在地提供資訊；到府服務需另洽商家。'] : [loc.district ? `服務範圍包含${loc.district}` : `服務範圍包含${loc.city}部分行政區`, `提供您需要的${label[request.serviceType]}服務`]), ...(provider.publicInfo?.notice?.includes("評鑑不合格") ? ["官方名冊列評鑑不合格，請向 1966 確認目前服務資格。"] : [])] })),
+        reasons: storeVisit ? ['依輔具店面所在地提供資訊；到府服務需另洽商家。'] : [loc.district ? `服務範圍包含${loc.district}` : `服務範圍包含${loc.city}部分行政區`, `提供您需要的${label[request.serviceType]}服務`] })),
       notice: (candidates.length === 0 ? `目前未收錄所在地與您相同行政區的${candidateLabel}。可查詢同區公開資料；不補入其他行政區的單位。`
         : rankingType === 'DISTANCE' ? `只列出與居住地同縣市、同行政區的${storeVisit ? '輔具店面' : '單位'}，依居住地至機構的直線距離排序，非行車路程或到府時間。已定位 ${located.length}／${candidates.length} 家同區候選；${located.length < candidates.length ? '名次僅涵蓋已定位單位，其餘可由公開資源查詢查看。' : '依全部符合範圍且已定位的候選排序。'}門牌位置來源：臺北市／新北市政府民政局公開資料。`
         : rankingType === 'CITY_ROTATION' ? storeVisit ? '目前依店面所在縣市提供名單；請補充行政區，並非依距離排序。' : '目前只依縣市比對已確認的部分服務行政區；請補充行政區，並非依距離排序。'

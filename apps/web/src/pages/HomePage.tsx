@@ -1,6 +1,6 @@
 import { FamilyArt, LineIcon } from "../components/FamilyArt";
 import { Link } from "react-router-dom";
-import { KAREOCAR_URL } from "../externalServices";
+import { KAREOCAR_URL, OFFICIAL_CARE_MAP_URL } from "../externalServices";
 import { demoEntryUrl } from "../demo";
 
 export function HomePage() {
@@ -11,7 +11,7 @@ export function HomePage() {
           <h1 id="home-title">照顧家人，<br /><span>誰能幫忙？</span></h1>
           <p className="lead">洗澡需要人扶？去醫院沒人接送？<br />回答幾個問題，幫自己或家人找服務。</p>
           {demoEntryUrl ? <a className="button primary" href={demoEntryUrl}>開始免費長照評估</a> : <Link className="button primary" to="/consent">開始免費長照評估</Link>}
-          <p className="supporting-text">不用登入，不用填姓名。</p>
+          <p className="supporting-text">不用登入，不用填姓名。服務單位查詢涵蓋臺北市、新北市。</p>
         <details className="result-example">
           <summary>先看一個例子</summary>
           <p className="eyebrow">結果示意・不是您的評估</p>
@@ -29,6 +29,7 @@ export function HomePage() {
       </section>
       <section className="notice home-note" aria-labelledby="boundary-heading">
         <p id="boundary-heading">想直接問人？<a href="tel:1966" aria-label="撥打長照專線 1966">打長照專線 1966</a></p>
+        <p>其他縣市可查<a href={OFFICIAL_CARE_MAP_URL} target="_blank" rel="noopener noreferrer">衛福部長照服務地圖（另開新分頁）</a>。</p>
         <Link to="/privacy">查看資料使用與隱私說明</Link>
       </section>
     </main>

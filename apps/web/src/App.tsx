@@ -25,6 +25,9 @@ import { ProviderDetailPage } from "./pages/ProviderDetailPage";
 import { SessionEndedPage } from "./pages/SessionEndedPage";
 import { SessionContext } from "./session/SessionContext";
 
+const assessmentPaths = ["/assessment", "/consent", "/result"];
+const isAssessmentFollowup = (path: string) => /^\/(recommendations|providers)\/[^/]+\/?$/i.test(path);
+
 // All answers, results and contact details live only in this component's memory (never URL or
 // localStorage). The session token is kept in sessionStorage by the real API adapter (API_CONTRACT §6).
 export function AppRoutes() {
@@ -35,9 +38,10 @@ export function AppRoutes() {
   const [location, setLocation] = useState<AssessmentLocation | null>(null);
   const [form, setForm] = useState<AssessmentForm>(defaultAssessmentForm);
 
-  const path=useLocation().pathname;
+  const path = useLocation().pathname.replace(/\/+$/, "").toLowerCase() || "/";
   const simpleHome = publicAnalysisMode && path === "/";
-  const active=localAnalysisMode && ["/assessment","/consent","/result"].includes(path);
+  const active = localAnalysisMode && assessmentPaths.includes(path);
+  const assessmentFollowup = localAnalysisMode && result !== null && isAssessmentFollowup(path);
   const privacy=useRef<HTMLDialogElement>(null);
   const dirty=useRef(false);
   const [large,enlarge]=useState(false);
@@ -46,7 +50,7 @@ export function AppRoutes() {
     return ()=>document.documentElement.classList.remove("care-large");
   },[large]);
   useEffect(()=>{
-    if(!active) {dirty.current=false;return;}
+    if(!active && !assessmentFollowup) {dirty.current=false;return;}
     function mark(){dirty.current=true;}
     function leave(e:BeforeUnloadEvent){
       if(dirty.current){e.preventDefault();e.returnValue=true;}
@@ -61,9 +65,10 @@ export function AppRoutes() {
       if(a.target || e.metaKey || e.ctrlKey || e.shiftKey || e.button!==0) return;
       const to=demoMode?a.hash.slice(1):a.pathname;
       if(a.origin!==window.location.origin || a.getAttribute("href")?.startsWith("#main")) return;
-      if(to==="/privacy"){
+      if(to==="/privacy" && privacy.current){
         e.preventDefault();e.stopPropagation();privacy.current?.showModal();return;
       }
+      if (to === "/result" || (result && isAssessmentFollowup(to))) return;
       if(to === path && a.getAttribute("aria-current") === "page") return;
       if(dirty.current && !confirm("離開可能清除未保留的內容。按取消可先複製摘要或討論清單。確定離開？")){
         e.preventDefault();e.stopPropagation();
@@ -77,7 +82,7 @@ export function AppRoutes() {
       document.removeEventListener("click",link,true);
       window.removeEventListener("beforeunload",leave);
     };
-  },[active,path]);
+  },[active,assessmentFollowup,path,result]);
   const clearState = useCallback(() => {
     api.forgetLocalSession();
     setSessionId("");
@@ -150,7 +155,10 @@ export function AppRoutes() {
           <PrivacyPage embedded/>
         </dialog>
       </div>}
-      <FamilyFlow profile={result?.careNeedProfile} located={!!location && location.precision !== "NONE"}>
+      <FamilyFlow profile={result?.careNeedProfile} located={!!location && location.precision !== "NONE"} keepAnalysis={assessmentFollowup}>
+      {(path === "/result" || assessmentFollowup) && (
+        <ResultPage form={form} result={result} location={location} onSessionClosed={sessionClosed} hidden={assessmentFollowup} />
+      )}
       <Routes>
         <Route path="/admin/knowledge" element={localAnalysisMode ? <Navigate to="/" replace /> : <AdminKnowledgePage />} />
         <Route path="/" element={<HomePage />} />
@@ -161,7 +169,7 @@ export function AppRoutes() {
           path="/assessment"
           element={hasConsent ? <AssessmentPage sessionId={sessionId} initialForm={form} onSubmit={submitAssessment} /> : <Navigate to="/consent" replace />}
         />
-        <Route path="/result" element={<ResultPage form={form} result={result} location={location} onSessionClosed={sessionClosed} />} />
+        <Route path="/result" element={<></>} />
         <Route path="/resources" element={<ResourceLookupPage />} />
         <Route path="/providers/:providerId" element={<ProviderDetailPage />} />
         <Route

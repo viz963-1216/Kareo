@@ -1,9 +1,15 @@
 # Kareo / 長照一點通
 
-Kareo 是一個提供給可能有長照需求之本人與家屬使用的免費長照需求初評與服務媒合平台。
+Kareo／長照一點通協助初次面對家人照顧需求的人，整理目前需要的幫忙、查詢雙北的服務單位，並準備可以向 1966 或照管人員提出的問題。公開版免費、免登入，初評資料在瀏覽器分頁內處理。
 
 平台提供的是**初步預估、資訊整理與服務導引**，不代表政府正式長照資格、CMS 等級或補助核定結果。正式資格與服務內容仍應由 1966 或所在地長期照顧管理中心評估確認。
 
+## 公開試用與上線
+
+- [Kareo 公開站](https://kareo-tw.netlify.app/)提供初評、臺北市與新北市的服務查詢、制度與補助資訊。其他縣市可使用[衛福部長照服務地圖](https://ltcpap.mohw.gov.tw/public/index.html)或撥打 1966。
+- 推薦須符合服務與地區條件。官方資料已標示評鑑不合格、暫停派案或停止派案的機構不列入推薦。名單最多三家，實際接案情形請向服務單位或 1966 確認。
+- 先用[五人可用性測試](docs/acceptance/KUI_FIVE_PERSON_TEST.md)驗證首次使用者能從手機完成初評、找到下一步，並理解正式評估的界線。通過後，再以單一正式網址開放公開資訊頁搜尋收錄。
+- 雲端個案、聯絡資料及轉介功能依[完整發版檢核](docs/RELEASE_CHECKLIST.md)另行驗收，包括正式同意、撤回、刪除與資料保留。
 
 ## 專案導覽
 
@@ -13,7 +19,7 @@ Kareo 是一個提供給可能有長照需求之本人與家屬使用的免費�
 - [前端 Mock Contract](contracts/mock/README.md)、[Provider 資料說明](data/providers/README.md)
 - [歷史規劃封存](docs/archive/FOUNDATION_PLANS.md)：僅供追溯，不作為目前開工指令。
 
-`apps/api` 放後端實作，`apps/web` 待 C 的前端任務交付；`services/*` 在對應模組實作時建立。`deploy/staging` 是前端完成前仍由建置腳本使用的暫時頁面，不能提前刪除。測試、migration、lockfile 與 Mock 範例均為必要開發檔案。
+`apps/api` 放後端實作，`apps/web` 放網站及瀏覽器內的初評流程，`deploy/staging` 放建置用的暫時頁面。測試、migration、lockfile 與 Mock 範例均為必要開發檔案。
 
 ---
 
@@ -32,7 +38,7 @@ PR → staging
         ↓
 Jerry Review + Integration Test
         ↓
-staging → main
+staging → release
         ↓
 Production
 ```
@@ -43,13 +49,15 @@ A / B / C 原則上不互相修改程式，所有跨模組整合由 Jerry 在 `s
 
 ## 分支用途
 
-### `main`
+### `release`
 
 正式穩定分支。代表可以部署到 Production 的版本。
 
 - A / B / C 不直接 Push
 - A / B / C 不自行 Merge
-- 只有 Jerry 負責 `staging → main`
+- 只有 Jerry 負責 `staging → release`
+
+`main` 保留歷史紀錄。
 
 ### `staging`
 
@@ -58,7 +66,7 @@ A / B / C 原則上不互相修改程式，所有跨模組整合由 Jerry 在 `s
 - 所有 Feature PR 先進 `staging`
 - Jerry 在此串接 Frontend / Backend / Provider Data
 - 執行 Integration / E2E Test
-- 通過後才建立 Release PR 到 `main`
+- 通過後才建立 Release PR 到 `release`
 
 ### Feature Branch
 
@@ -158,7 +166,7 @@ staging
 feat/b-003-recommendation
 ```
 
-禁止直接在 `main` 或 `staging` 開發。
+禁止直接在 `release` 或 `staging` 開發。
 
 ## Step 3 — 把 Task 交給自己的 AI
 
@@ -208,7 +216,7 @@ feat/b-003-recommendation
 禁止直接 Push：
 
 ```text
-main
+release
 staging
 ```
 
@@ -248,12 +256,12 @@ Integration / E2E Test
 
 Feature PR 被合併到 staging，只代表 **Module Complete**，不代表正式上線。
 
-## Step 10 — Release to main
+## Step 10 — Release to production
 
 只有 Jerry 建立：
 
 ```text
-staging → main
+staging → release
 ```
 
 Release PR。
@@ -295,13 +303,13 @@ MVP 不做 iframe、Backend Integration、Database Integration 或共用登入�
 
 # 重要規則
 
-1. 不直接改 `main`。
+1. 不直接改 `release`。
 2. 不直接改 `staging`。
 3. Feature Branch 從最新 `staging` 建立。
 4. Feature PR 一律進 `staging`。
 5. Spec / Contract / Database Schema 不自行修改。
 6. 跨模組整合全部交給 Jerry。
-7. 只有 Jerry 將 `staging` 發布到 `main`。
+7. 只有 Jerry 將 `staging` 發布到 `release`。
 
 ---
 

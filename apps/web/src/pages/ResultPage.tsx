@@ -8,7 +8,7 @@ import { localAnalysisMode } from "../demo";
 import { DraftBadge } from "../components/DraftBadge";
 import { FormalAssessmentReminder } from "../components/FormalAssessmentReminder";
 import { SessionProblem } from "../components/SessionProblem";
-import { KAREOCAR_URL } from "../externalServices";
+import { KAREOCAR_URL, OFFICIAL_CARE_MAP_URL } from "../externalServices";
 import { useSession } from "../session/SessionContext";
 import { useMockState } from "../session/useMockState";
 import type { AssessmentLocation, AssessmentResponse, CareNeed } from "../types/api";
@@ -27,6 +27,7 @@ interface Props {
   result: AssessmentResponse | null;
   location: AssessmentLocation | null;
   onSessionClosed: (closure: SessionClosure) => void;
+  hidden?: boolean;
 }
 
 /**
@@ -43,7 +44,7 @@ function locationText(location: AssessmentLocation | null) {
   return `${location.city}${location.district}${location.precision === "GPS" ? "，並提供目前位置" : ""}`;
 }
 
-export function ResultPage({ form, result, location, onSessionClosed }: Props) {
+export function ResultPage({ form, result, location, onSessionClosed, hidden = false }: Props) {
   const [report,setReport] = useState<CaseManagerSummaryModel | null>(null);
   const [summary, setSummary] = useState<CaseManagerSummaryModel | null>(null);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
@@ -78,7 +79,7 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
   }
 
   return (
-    <main id="main-content" className="content result-guide">
+    <main id={hidden ? undefined : "main-content"} hidden={hidden} className="content result-guide">
       {localAnalysisMode ? <>
         <h1 id="summary-heading">接下來可以怎麼做？</h1>
         <section className="panel plain-plan" aria-labelledby="needs-heading">
@@ -97,7 +98,10 @@ export function ResultPage({ form, result, location, onSessionClosed }: Props) {
                   : !noLocation && <Link to={`/recommendations/${need}`}>找{labels[need]}單位 →</Link>}
               </li>)}
           </ul>}
-          {noLocation && recommendable.length>0 && <p className="no-location"><Link to="/assessment" state={{focus:"location"}}>選地區，找能來幫忙的單位</Link></p>}
+          {noLocation && recommendable.length > 0 && <p className="no-location">
+            <Link to="/assessment" state={{focus:"location"}}>選雙北地區，找服務單位</Link>。其他縣市可查
+            <a href={OFFICIAL_CARE_MAP_URL} target="_blank" rel="noopener noreferrer">衛福部長照服務地圖（另開新分頁）</a>。
+          </p>}
           <div className="call-care">
             <a className="button primary" href="tel:1966">打長照專線 1966</a>
             <p>可以這樣問：「您好，我想找{profile.priority.length && profile.careNeeds.includes(profile.priority[0]) ? labels[profile.priority[0]] : "長照服務"}，請問怎麼申請？要準備什麼？」</p>

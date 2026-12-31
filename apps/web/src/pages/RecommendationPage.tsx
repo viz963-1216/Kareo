@@ -15,6 +15,7 @@ import type {
   RecommendationServiceType,
 } from "../types/api";
 import { NoLocationPanel } from "./ResultPage";
+import { OFFICIAL_CARE_MAP_URL } from "../externalServices";
 
 const serviceLabels: Record<RecommendationServiceType, string> = {
   HOME_CARE: "居家照顧",
@@ -158,8 +159,8 @@ export function RecommendationPage({ assessmentId, locationPrecision, location }
         <>
           <section className="recommendation-notice" aria-label="推薦方式說明">
             <h2>推薦方式說明</h2>
-            <p>{rankingExplanation(recommendation)}</p>
-            {recommendation.notice && <p>{recommendation.notice}</p>}
+            <p>{localAnalysisMode && recommendation.notice ? recommendation.notice : rankingExplanation(recommendation)}</p>
+            {!localAnalysisMode && recommendation.notice && <p>{recommendation.notice}</p>}
             {recommendation.rankingType === "CITY_ROTATION" && (
               <Link to="/assessment" state={{ focus: "location" }}>補充行政區並重新評估</Link>
             )}
@@ -171,7 +172,10 @@ export function RecommendationPage({ assessmentId, locationPrecision, location }
               <p>這不代表沒有服務需求。建議稍後再試、查看更多官方資源，或聯絡 1966 與所在地長期照顧管理中心。</p>
               {localAnalysisMode && <p><Link className="button primary" to={`/resources?${lookupQuery}`}>查詢真實{serviceLabels[serviceType]}單位（依所在地）</Link></p>}
               {localAnalysisMode && serviceType === "ASSISTIVE_DEVICE" && <p><Link to="/resources?resourceCategory=ASSISTIVE_DEVICE_CENTER">查詢輔具資源中心</Link></p>}
-              <Link className="button secondary" to="/result">返回初步結果</Link>
+              <div className="button-row">
+                <a className="button secondary" href={OFFICIAL_CARE_MAP_URL} target="_blank" rel="noopener noreferrer">查官方長照地圖（另開新分頁）</a>
+                <a className="button secondary" href="tel:1966">打長照專線 1966</a>
+              </div>
             </section>
           ) : (
             <section aria-label="服務單位推薦結果">
@@ -195,6 +199,7 @@ export function RecommendationPage({ assessmentId, locationPrecision, location }
         </>
       ))}
 
+      <p><Link to="/result">返回初步結果</Link></p>
       <FormalAssessmentReminder compact />
     </main>
   );

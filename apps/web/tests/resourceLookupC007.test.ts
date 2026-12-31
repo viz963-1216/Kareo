@@ -74,7 +74,8 @@ test("resource lookup renders API notices and keeps unconfirmed results separate
   assert.match(page, /includeUnconfirmed/);
   assert.match(page, /已確認服務範圍/);
   assert.match(page, /服務範圍待確認，請洽機構/);
-  assert.match(page, /本階段只提供臺北市、新北市/);
+  assert.match(page, /Kareo 提供臺北市、新北市的服務查詢/);
+  assert.match(page, /href=\{OFFICIAL_CARE_MAP_URL\}/);
   for (const forbidden of ["為您推薦", "最近", "附近", "適合您", "一定可到府"]) {
     assert.doesNotMatch(page, new RegExp(forbidden), forbidden);
   }
