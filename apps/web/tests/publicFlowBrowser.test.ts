@@ -104,6 +104,14 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         click(".answer-list button","75–84");
         for(let i=3;i<=6;i++)click(".answer-list button","不確定");
         check(select(".guide-extra").open,"benefit questions");
+        const locationSelects = document.querySelectorAll("#location select");
+        function selectLocation(index, value) {
+          const input = locationSelects[index];
+          input.value = value;
+          flushSync(()=>input.dispatchEvent(new Event("change",{bubbles:true})));
+        }
+        selectLocation(0,"臺北市");
+        selectLocation(1,"松山區");
         document.documentElement.style.fontSize="200%";
         click(".assessment-actions .primary");
         await waitFor("#summary-heading");
@@ -131,6 +139,13 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         click(".handoff-preview button","複製完整報告");
         check(copied.includes("家庭自述")&&copied.includes("不會自動送件"),"copy handoff");
         capture("full");
+        click('.plain-services a[href*="recommendations/HOME_CARE"]');
+        await waitFor(".provider-grid .provider-card");
+        check(warnings===1 && select(".result-guide").hidden,"recommendation opens without confirming exit");
+        check(!select("#provider-TP-HC-151")&&!select(".rank-badge"),"restricted institutions and ranking labels omitted");
+        check(document.querySelectorAll("#main-content").length===1,"unique main content");
+        click(".recommendation-page a","返回初步結果");
+        check(!select(".result-guide").hidden && select(".handoff-document"),"return preserves the report");
         click("button","重新開始");
         check(warnings===2 && select(".handoff-document"),"cancel restart");
         check(requests===0,"unexpected transmission");

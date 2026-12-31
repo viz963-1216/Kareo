@@ -181,6 +181,24 @@ describe("createRecommendation: DISTRICT precision -> DISTRICT_ROTATION", () => 
     expect(result.providers).toHaveLength(3);
   });
 
+  it("excludes restricted providers before choosing distance or filling the list", async () => {
+    const f = await buildFixture();
+    f.assessmentRepo.assessments.push(assessment({ sessionId: f.sessionId, locationPrecision: "EXACT", lat: 25.06, lng: 121.48 }));
+    const services: Array<{ serviceType: ProviderService["serviceType"] }> = [{ serviceType: "HOME_CARE" }];
+    const areas = [{ city: "新北市", district: "三重區" }];
+    seedProvider(f, provider({ id: "AVAILABLE", lat: 25.07, lng: 121.49 }), services, areas);
+    for (const [id, notice] of [["FAILED", "114年評鑑不合格"], ["PAUSED", "官方註明暫停派案"], ["STOPPED", "停止派案"]]) {
+      seedProvider(f, provider({
+        id,
+        publicInfo: { notice, sourceUrl: "https://example.test", checkedAt: "2026-09-25", assistivePrograms: [], publicServices: [] },
+      }), services, areas);
+    }
+
+    const result = await createRecommendation(f, { assessmentId: "ASM-001", serviceType: "HOME_CARE" }, f.sessionToken);
+    expect(result.rankingType).toBe("DISTANCE");
+    expect(result.providers.map((provider) => provider.id)).toEqual(["AVAILABLE"]);
+  });
+
   it("reasons and notice match the approved mock wording exactly (contracts/mock/recommendations/HOME_CARE.json)", async () => {
     const f = await buildFixture();
     f.assessmentRepo.assessments.push(assessment({ sessionId: f.sessionId }));

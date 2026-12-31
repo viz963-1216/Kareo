@@ -17,6 +17,7 @@ import type {
 import { AppError } from "../errors/AppError.js";
 import { generateId, nowTaipeiISOString } from "../lib/response.js";
 import { hashSessionToken, requireOwnedResource, requireValidSession } from "./sessionSecurityService.js";
+import { hasRecommendationRestriction } from "./providerRecommendationEligibility.js";
 
 // 依 PRODUCT_SPEC §17：AI／LLM 完全不參與挑選，全部由本檔的規則決定，可重現、可測試。
 
@@ -134,19 +135,18 @@ export async function createRecommendation(
       district: null,
     });
     rankingType = "CITY_ROTATION";
-  } else if (precision === "DISTRICT") {
-    const city = assessment.city as string;
-    const district = assessment.district as string;
-    candidates = await deps.providerRepo.findEligibleForRecommendation({ serviceType, city, district });
-    rankingType = "DISTRICT_ROTATION";
-    matchedByDistrict = true;
   } else {
-    // GPS／EXACT：所有候選都有已驗證座標才走 DISTANCE，否則整批退回 DISTRICT_ROTATION（D-13c）。
     const city = assessment.city as string;
     const district = assessment.district as string;
     candidates = await deps.providerRepo.findEligibleForRecommendation({ serviceType, city, district });
     matchedByDistrict = true;
-    rankingType = candidates.length > 0 && candidates.every(hasVerifiedCoordinates) ? "DISTANCE" : "DISTRICT_ROTATION";
+    rankingType = "DISTRICT_ROTATION";
+  }
+
+  candidates = candidates.filter((provider) => !hasRecommendationRestriction(provider));
+  // GPS／EXACT：所有符合資格的候選都有已驗證座標才走 DISTANCE（D-13c）。
+  if ((precision === "GPS" || precision === "EXACT") && candidates.length > 0 && candidates.every(hasVerifiedCoordinates)) {
+    rankingType = "DISTANCE";
   }
 
   const top3 = selectTop3(rankingType, candidates, {
@@ -170,7 +170,6 @@ export async function createRecommendation(
     if (rankingType === "DISTANCE" && distanceKm !== null) {
       reasons.push(`距離約 ${distanceKm} 公里`);
     }
-    if (provider.publicInfo?.notice?.includes("評鑑不合格")) reasons.push("官方名冊列評鑑不合格，請向 1966 確認目前服務資格。");
     return {
       id: generateId("RECI"),
       recommendationRunId: recommendationId,

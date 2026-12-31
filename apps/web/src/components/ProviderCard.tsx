@@ -42,9 +42,6 @@ export function ProviderCard({ provider, rankingType, recommendationId, serviceT
   return (
     <article className="provider-card" aria-labelledby={`provider-${provider.id}`}>
       <div className="provider-card-heading">
-        <span className="rank-badge" aria-label={`推薦順位第 ${provider.rank} 名`}>
-          #{provider.rank}
-        </span>
         <div>
           <p className="provider-type">{serviceLabels[provider.type] ?? serviceLabels[serviceType]}</p>
           <h2 id={`provider-${provider.id}`}>{provider.name}</h2>
@@ -71,10 +68,6 @@ export function ProviderCard({ provider, rankingType, recommendationId, serviceT
           </div>
         )}
       </dl>
-
-      {provider.reasons.some(reason => reason.includes("評鑑不合格")) && <p className="verification-note" role="note">
-        官方名冊列評鑑不合格，請向 1966 確認目前服務資格。
-      </p>}
 
       <p className="verification-note">
         {provider.verified ? "平台已確認基本資料" : "基本資料尚未經平台確認"}；此標示不代表政府認證。
