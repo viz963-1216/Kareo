@@ -5,6 +5,7 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { api, ApiError, apiMode } from "../api";
 import { RESOURCE_LOOKUP_MOCK_SCENARIOS, type ResourceLookupMockScenario } from "../api/mockScenarios";
 import { DISTRICTS, isServiceCity } from "../location/location";
+import { OFFICIAL_CARE_MAP_URL } from "../externalServices";
 import {
   buildResourceLookupRequest,
   changeAreaFilter,
@@ -234,7 +235,10 @@ export function ResourceLookupPage() {
 
       {state.status === "loading" && <section className="loading" role="status">正在查詢長照資源，請稍候。</section>}
       {state.status === "unsupported-city" && (
-        <section className="panel empty-state" role="status"><h2>本階段只提供臺北市、新北市</h2><p>其他縣市可聯絡 1966 長照專線洽詢。</p></section>
+        <section className="panel empty-state" role="status">
+          <h2>Kareo 提供臺北市、新北市的服務查詢</h2>
+          <p>其他縣市可查詢<a href={OFFICIAL_CARE_MAP_URL} target="_blank" rel="noopener noreferrer">衛福部長照服務地圖（另開新分頁）</a>，或<a href="tel:1966">撥打長照專線 1966</a>。</p>
+        </section>
       )}
       {state.status === "error" && (
         <section className="error" role="alert"><h2>暫時無法取得資料</h2><p>{state.message}</p><button className="button secondary" type="button" onClick={() => setAttempt((value) => value + 1)}>再試一次</button></section>

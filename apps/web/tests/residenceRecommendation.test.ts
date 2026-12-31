@@ -69,9 +69,13 @@ test('actual local recommendation flow supports exact residence and preserves th
         assert.equal(source.city,'新北市'); assert.equal(source.district,'板橋區');
       }
       const areas=JSON.parse(readFileSync(new URL('../../../data/providers/staging/provider-service-areas.json',import.meta.url),'utf8'));
+      const publicInfo=JSON.parse(readFileSync(new URL('../../../data/providers/staging/provider-public-info.json',import.meta.url),'utf8'));
+      const restrictedIds=new Set(publicInfo.filter(row=>/評鑑不合格|暫停派案|停止派案/.test(row.publicInfo.notice ?? '')).map(row=>row.providerId));
+      assert.ok(restrictedIds.has('TP-HC-151'));
+      assert.match((await api.getProvider('TP-HC-151')).publicInfo.notice,/評鑑不合格/);
       for(const provider of [...random.providers,...recommendation.providers]) assert.ok(areas.some(a => a.providerId===provider.id&&a.active&&a.city==='新北市'&&a.district==='板橋區'));
-      const html=renderCard({...recommendation.providers[0],reasons:['提供您需要的服務','官方名冊列評鑑不合格']});
-      assert.doesNotMatch(html,/推薦原因|提供您需要的服務/); assert.match(html,/評鑑不合格/); assert.match(html,/直線距離/);
+      const html=renderCard(recommendation.providers[0]);
+      assert.doesNotMatch(html,/推薦原因|推薦順位/); assert.match(html,/直線距離/);
       // The reported regression: Nangang must never return Neihu or Beitou,
       // even though those institutions officially serve Nangang.
       const nangangIndex=JSON.parse(readFileSync(new URL('../../../data/residence/tp09.json',import.meta.url),'utf8'));
@@ -84,10 +88,11 @@ test('actual local recommendation flow supports exact residence and preserves th
       ]) {
         const result=await api.submitAssessment({...input,location});
         const top=await api.getRecommendation({assessmentId:result.assessmentId,serviceType:'HOME_CARE'});
-        assert.equal(top.providers.length,3);
+        assert.equal(top.providers.length,2);
         for(const provider of top.providers) {
           const source=sourceProviders.find(p=>p.id===provider.id);
           assert.equal(source.city,'臺北市'); assert.equal(source.district,'南港區');
+          assert.ok(!restrictedIds.has(provider.id));
         }
       }
       // Songshan / Daan exact addresses must remain in their own district for every service.
@@ -108,7 +113,7 @@ test('actual local recommendation flow supports exact residence and preserves th
         const result=await api.submitAssessment({...input,needs:{homeCare:'YES',medicalNursing:'YES',assistiveDevice:'YES',transportation:'NO'},location:{precision:'DISTRICT',city,district:districtName,lat:null,lng:null}});
         for(const serviceType of ['HOME_CARE','HOME_MEDICAL_NURSING','ASSISTIVE_DEVICE']) {
           const top=await api.getRecommendation({assessmentId:result.assessmentId,serviceType});
-          const eligibleIds=sourceProviders.filter(p=>p.status==='ACTIVE' && (p.resourceCategory??'SERVICE_PROVIDER')==='SERVICE_PROVIDER' && p.city===city && p.district===districtName
+          const eligibleIds=sourceProviders.filter(p=>p.status==='ACTIVE' && (p.resourceCategory??'SERVICE_PROVIDER')==='SERVICE_PROVIDER' && p.city===city && p.district===districtName && !restrictedIds.has(p.id)
             && services.some(s=>s.providerId===p.id && s.active && s.serviceType===serviceType)
             && (serviceType==='ASSISTIVE_DEVICE' || areas.some(a=>a.providerId===p.id && a.active && a.city===city && a.district===districtName))).map(p=>p.id);
           assert.equal(top.providers.length,Math.min(3,eligibleIds.length),`${city}/${districtName}/${serviceType}: no cross-district filler`);

@@ -10,14 +10,15 @@ const Host = createContext<HTMLDivElement | null>(null);
 
 // Move the same DOM host between steps so even unfinished tool inputs survive
 // navigation. Unmount the portal when leaving the assessment. No storage or API.
-export function FamilyFlow({ children, profile, located }: {
+export function FamilyFlow({ children, profile, located, keepAnalysis = false }: {
   children: ReactNode;
   profile?: AssessmentResponse["careNeedProfile"];
   located: boolean;
+  keepAnalysis?: boolean;
 }) {
   const { pathname } = useLocation();
   const route = pathname.replace(/\/+$/, "").toLowerCase();
-  const analysis = route === "/result" && !!profile;
+  const analysis = (route === "/result" || keepAnalysis) && !!profile;
   const active = analysis || route === "/consent" || route === "/assessment";
   const [host] = useState(() => typeof document === "undefined" ? null : document.createElement("div"));
   const [notes,setNotes] = useState("");
