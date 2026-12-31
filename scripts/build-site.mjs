@@ -5,6 +5,7 @@ import { frontendEnvProblems } from './lib/frontend-env.mjs';
 import { isFullSha, VERSION_MARKER } from './lib/release-target.mjs';
 import {acceptanceProbeHtml} from './lib/acceptance-session-probe.mjs';
 import {acceptancePublicProbeHtml} from './lib/acceptance-public-probe.mjs';
+import { copyNetlifySearchFiles } from './lib/netlify-search-files.mjs';
 
 await rm('dist', { recursive: true, force: true });
 if (existsSync('apps/web/package.json')) {
@@ -23,6 +24,7 @@ if (existsSync('apps/web/package.json')) {
   }
   await cp('apps/web/dist', 'dist', { recursive: true });
   if (process.env.VITE_KAREO_PUBLIC_ANALYSIS === 'true') {
+    await copyNetlifySearchFiles('dist', process.env);
     // Public doorplate modules contain government open data only; typed addresses
     // are matched in the browser, never sent to a geocoder or personal-flow API.
     const manifest = JSON.parse(await readFile('data/residence/manifest.json', 'utf8'));
