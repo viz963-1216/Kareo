@@ -1,4 +1,5 @@
 import providerRows from '../../../data/providers/staging/providers.json';
+import coordinates from '../../../data/residence/provider-coordinates.json';
 import ntpcManifest from '../../../data/providers/qa/ntpc-home-care-manifest.json';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { publicProviderApi as api, previewRotationHash } from '../../web/src/publicData/providerPreview';
@@ -15,6 +16,34 @@ async function assess(overrides: Partial<AssessmentRequest> = {}) {
 }
 beforeEach(() => { api.reset(); vi.setSystemTime(new Date('2026-10-08T02:00:00Z')); });
 describe('public real records and actual rule engine; no contract mock fixtures', () => {
+  it.each([
+    ['CAT-HC-NTPC-1A4C3759499A', '暫停派案至改善為止'],
+    ['CAT-HC-NTPC-51C4F7180A5E', '自民國 116 年 1 月 1 日起暫停派案'],
+    ['CAT-HC-NTPC-A79AED6D446B', '自民國 116 年 1 月 1 日起暫停派案'],
+    ['CAT-HC-NTPC-6DF3F4044008', '自民國 116 年 1 月 1 日起暫停派案'],
+    ['CAT-HC-NTPC-F1959FEE81C6', '暫停派案至改善為止'],
+    ['TP-HC-152', '解除狀態待主管機關確認'],
+  ] as const)('keeps %s visible in the directory and out of nearest recommendations', async (id, notice) => {
+    const provider = await api.getProvider(id);
+    expect(provider?.publicInfo).toMatchObject({ checkedAt: '2027-01-01' });
+    expect(provider?.publicInfo?.notice).toContain(notice);
+    const { lat, lng } = coordinates[id];
+    const assessment = await assess({
+      location: { precision: 'EXACT', city: provider!.city, district: provider!.district, lat, lng },
+    });
+    const result = await api.getRecommendation({ assessmentId: assessment.assessmentId, serviceType: 'HOME_CARE' });
+    expect(result.rankingType).toBe('DISTANCE');
+    expect(result.providers.length).toBeGreaterThan(0);
+    expect(result.providers.map(p => p.id)).not.toContain(id);
+  });
+
+  it('keeps the unresolved Sanmu entry inactive and shows verified corrections for other entries', async () => {
+    expect(await api.getProvider('CAT-HC-NTPC-78959D434442')).toBeNull();
+    expect((await api.getProvider('CAT-HC-NTPC-69AB4F2ACEC0'))?.publicInfo?.notice).toContain('119 年 12 月 31 日');
+    expect((await api.getProvider('TP-HC-024'))?.publicInfo?.notice).toContain('續評正式結果待確認');
+    expect((await api.getProvider('TP-HC-146'))?.phone).toBe('02-7752-2272#260');
+  });
+
   it('explicit NO wins over functional impairment and changes the result', async () => {
     const yes = await assess();
     expect(yes.careNeedProfile.careNeeds).toEqual(['HOME_CARE','ASSISTIVE_DEVICE']);

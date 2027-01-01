@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import type { LeadSelection } from "../components/ProviderCard";
+import { ProviderPhone } from "../components/ProviderPhone";
 import type { ProviderDetail } from "../types/api";
+import { hasRecommendationRestriction } from "../../../api/src/services/providerRecommendationEligibility";
 
 const labels: Record<ProviderDetail["type"], string> = {
   HOME_CARE: "居家照顧",
@@ -73,6 +75,7 @@ export function ProviderDetailPage() {
   }, [providerId, simulateError]);
 
   const provider = state.status === "success" ? state.provider : null;
+  const restricted = provider !== null && hasRecommendationRestriction(provider);
   const mapsUrl = safeWebUrl(provider?.googleMapsUrl ?? null);
   const websiteUrl = safeWebUrl(provider?.website ?? null);
 
@@ -84,6 +87,7 @@ export function ProviderDetailPage() {
       {state.status === "not-found" && <section className="panel empty-state" role="status"><h2>找不到這項資源</h2><p>目前沒有這項資源的詳細資料，請返回重新選擇。</p></section>}
       {state.status === "error" && <section className="error" role="alert"><h2>暫時無法取得資料</h2><p>{state.message}</p></section>}
       {provider && <>
+        {restricted && <p className="area-status unconfirmed">{provider.publicInfo?.notice}</p>}
         <section className="panel" aria-label="基本資料">
           <h2>基本資料</h2>
           <dl className="provider-details">
@@ -91,7 +95,7 @@ export function ProviderDetailPage() {
             <div><dt>類型</dt><dd>{labels[provider.type]}</dd></div>
             <div><dt>所在地</dt><dd>{provider.city} {provider.district}</dd></div>
             <div><dt>地址</dt><dd>{provider.address}</dd></div>
-            <div><dt>電話</dt><dd>{provider.phone ? <a href={`tel:${provider.phone}`}>{provider.phone}</a> : "電話待確認"}</dd></div>
+            <div><dt>電話</dt><dd><ProviderPhone phone={provider.phone} /></dd></div>
             <div><dt>網站</dt><dd>{websiteUrl ? <a href={websiteUrl} target="_blank" rel="noopener noreferrer">前往官方網站（開啟新分頁）</a> : provider.website ? "網站連結暫時無法使用" : "未提供網站"}</dd></div>
           </dl>
           <p className="verification-note">{provider.verified ? "平台已確認基本資料" : "基本資料尚未經平台確認"}；此標示不代表政府認證。</p>
@@ -104,7 +108,7 @@ export function ProviderDetailPage() {
             </>
           )}
         </section>
-        <section className="panel"><h2>{provider.resourceCategory === "ASSISTIVE_DEVICE_CENTER" ? "公共服務項目" : "服務項目"}</h2><p>{resourceServices(provider.resourceCategory, provider.services.map(s => labels[s]), provider.publicInfo)}</p>{provider.publicInfo && <><p>{provider.publicInfo.assistivePrograms.map(p => assistiveProgramLabels[p]).join("／")}</p>{provider.publicInfo.notice && <p className="field-hint">{provider.publicInfo.notice}</p>}<p>查核：{provider.publicInfo.checkedAt} · <a href={safeWebUrl(provider.publicInfo.sourceUrl)} target="_blank" rel="noopener noreferrer">官方名冊來源（開啟新分頁）</a></p></>}</section>
+        <section className="panel"><h2>{provider.resourceCategory === "ASSISTIVE_DEVICE_CENTER" ? "公共服務項目" : "服務項目"}</h2><p>{resourceServices(provider.resourceCategory, provider.services.map(s => labels[s]), provider.publicInfo)}</p>{provider.publicInfo && <><p>{provider.publicInfo.assistivePrograms.map(p => assistiveProgramLabels[p]).join("／")}</p>{!restricted && provider.publicInfo.notice && <p className="field-hint">{provider.publicInfo.notice}</p>}<p>查核：{provider.publicInfo.checkedAt} · <a href={safeWebUrl(provider.publicInfo.sourceUrl)} target="_blank" rel="noopener noreferrer">官方資料來源（開啟新分頁）</a></p></>}</section>
         <section className="panel">
           <h2>服務範圍</h2>
           {provider.serviceAreaStatus === "UNCONFIRMED"
@@ -114,7 +118,7 @@ export function ProviderDetailPage() {
               : <p>尚未提供服務範圍資料，請洽機構確認。</p>}
         </section>
         <section className="panel"><h2>Google Maps</h2>{mapsUrl ? <a className="button secondary" href={mapsUrl} target="_blank" rel="noopener noreferrer">在 Google Maps 查看（開啟新分頁）</a> : <p>地圖連結暫時無法使用，請洽服務單位確認。</p>}</section>
-        {!localAnalysisMode && !fromResourceLookup && provider.resourceCategory !== "ASSISTIVE_DEVICE_CENTER" && leadSelection && leadSelection.providerId === provider.id && (
+        {!restricted && !localAnalysisMode && !fromResourceLookup && provider.resourceCategory !== "ASSISTIVE_DEVICE_CENTER" && leadSelection && leadSelection.providerId === provider.id && (
           <section className="panel lead-cta">
             <h2>需要協助聯繫？</h2>
             <p>您可以留下稱呼與電話，提出這個服務單位的媒合需求。</p>

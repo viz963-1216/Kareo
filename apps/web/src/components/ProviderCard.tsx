@@ -1,6 +1,7 @@
 import { localAnalysisMode } from "../demo";
 import type { RankingType, RecommendationProvider, RecommendationServiceType } from "../types/api";
 import { Link, useLocation } from "react-router-dom";
+import { ProviderPhone } from "./ProviderPhone";
 
 const serviceLabels: Record<RecommendationProvider["type"], string> = {
   HOME_CARE: "居家照顧",
@@ -59,7 +60,7 @@ export function ProviderCard({ provider, rankingType, recommendationId, serviceT
         </div>
         <div>
           <dt>電話</dt>
-          <dd>{provider.phone ? <a href={`tel:${provider.phone}`}>{provider.phone}</a> : "電話待確認"}</dd>
+          <dd><ProviderPhone phone={provider.phone} /></dd>
         </div>
         {distance !== null && (
           <div>

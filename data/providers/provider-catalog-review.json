@@ -1,0 +1,106 @@
+{
+  "checkedAt": "2027-01-01",
+  "sources": {
+    "ntpcRoster": "https://www.careyou.ntpc.gov.tw/w/agecare/unit",
+    "ntpcEvaluation": "https://www.health.ntpc.gov.tw/archive/news/5YWs5ZGK6ZmE5Lu2LTExNeW5tOW6pumVt_eFp_apn_ani_iplemRkee1kOaenC43ODIxOTAzNjA=.pdf#page=1",
+    "taipeiRoster": "https://dosw.gov.taipei/cp.aspx?n=f07637f92e4e85a0&s=FC3F2CB36E78C95F",
+    "taipeiGazette14": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=ad735be1-53ee-43bc-a6b0-7872bb6b2238#page=14",
+    "taipeiGazette15": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=ad735be1-53ee-43bc-a6b0-7872bb6b2238#page=15",
+    "taipeiTianqin": "https://job.taiwanjobs.gov.tw/internet/index/JobDetail.aspx?RECRUIT_ID=2519761&HIRE_ID=14669935&R2=11"
+  },
+  "providers": {
+    "CAT-HC-NTPC-1A4C3759499A": {
+      "source": "ntpcRoster",
+      "notice": "新北市特約名冊（115/12/23）載明暫停派案至改善為止。115 年度評鑑不合格。"
+    },
+    "CAT-HC-NTPC-51C4F7180A5E": {
+      "source": "ntpcRoster",
+      "notice": "新北市特約名冊（115/12/23）載明自民國 116 年 1 月 1 日起暫停派案。115 年度評鑑不合格。"
+    },
+    "CAT-HC-NTPC-A79AED6D446B": {
+      "source": "ntpcRoster",
+      "notice": "新北市特約名冊（115/12/23）載明自民國 116 年 1 月 1 日起暫停派案。115 年度評鑑不合格。"
+    },
+    "CAT-HC-NTPC-6DF3F4044008": {
+      "source": "ntpcRoster",
+      "notice": "新北市特約名冊（115/12/23）載明自民國 116 年 1 月 1 日起暫停派案。115 年度評鑑不合格。"
+    },
+    "CAT-HC-NTPC-F1959FEE81C6": {
+      "source": "ntpcRoster",
+      "notice": "新北市特約名冊（115/12/23）載明暫停派案至改善為止。115 年度評鑑不合格。"
+    },
+    "CAT-HC-NTPC-69AB4F2ACEC0": {
+      "source": "ntpcEvaluation",
+      "notice": "新北市 115 年度評鑑合格，有效期為民國 116 年 1 月 1 日至 119 年 12 月 31 日。"
+    },
+    "TP-HC-016": {
+      "source": "taipeiGazette14",
+      "notice": "臺北市 115/12/18 名冊列 114 年評鑑不合格。原公報載明改善完成前暫停派案，解除狀態待主管機關確認。"
+    },
+    "TP-HC-017": {
+      "source": "taipeiGazette15",
+      "notice": "臺北市 115/12/18 名冊列 114 年評鑑不合格。原公報載明改善完成前暫停派案，解除狀態待主管機關確認。"
+    },
+    "TP-HC-047": {
+      "source": "taipeiGazette14",
+      "notice": "臺北市 115/12/18 名冊列 114 年評鑑不合格。原公報載明改善完成前暫停派案，解除狀態待主管機關確認。"
+    },
+    "TP-HC-144": {
+      "source": "taipeiGazette14",
+      "notice": "臺北市 115/12/18 名冊列 114 年評鑑不合格。原公報載明改善完成前暫停派案，解除狀態待主管機關確認。"
+    },
+    "TP-HC-147": {
+      "source": "taipeiGazette15",
+      "notice": "臺北市 115/12/18 名冊列 114 年評鑑不合格。原公報載明改善完成前暫停派案，解除狀態待主管機關確認。"
+    },
+    "TP-HC-151": {
+      "source": "taipeiGazette15",
+      "notice": "臺北市 115/12/18 名冊列 114 年評鑑不合格。原公報載明改善完成前暫停派案，解除狀態待主管機關確認。"
+    },
+    "TP-HC-153": {
+      "source": "taipeiGazette15",
+      "notice": "臺北市 115/12/18 名冊列 114 年評鑑不合格。原公報載明改善完成前暫停派案，解除狀態待主管機關確認。"
+    },
+    "TP-HC-158": {
+      "source": "taipeiGazette15",
+      "notice": "臺北市 115/12/18 名冊列 114 年評鑑不合格。原公報載明改善完成前暫停派案，解除狀態待主管機關確認。"
+    },
+    "TP-HC-159": {
+      "source": "taipeiGazette14",
+      "notice": "臺北市 115/12/18 名冊列 114 年評鑑不合格。原公報載明改善完成前暫停派案，解除狀態待主管機關確認。"
+    },
+    "TP-HC-165": {
+      "source": "taipeiGazette14",
+      "notice": "臺北市 115/12/18 名冊列 114 年評鑑不合格。原公報載明改善完成前暫停派案，解除狀態待主管機關確認。"
+    },
+    "TP-HC-141": {
+      "source": "taipeiGazette15",
+      "notice": "臺北市 114 年評鑑不合格，原公報載明改善完成前暫停派案。115/12/18 名冊未列本機構，現行特約服務區域與解限狀態待主管機關確認。"
+    },
+    "TP-HC-148": {
+      "source": "taipeiGazette14",
+      "notice": "臺北市 114 年評鑑不合格，原公報載明改善完成前暫停派案。115/12/18 名冊未列本機構，現行特約服務區域與解限狀態待主管機關確認。"
+    },
+    "TP-HC-150": {
+      "source": "taipeiGazette15",
+      "notice": "臺北市 114 年評鑑不合格，原公報載明改善完成前暫停派案。115/12/18 名冊未列本機構，現行特約服務區域與解限狀態待主管機關確認。"
+    },
+    "TP-HC-163": {
+      "source": "taipeiGazette15",
+      "notice": "臺北市 114 年評鑑不合格，原公報載明改善完成前暫停派案。115/12/18 名冊未列本機構，現行特約服務區域與解限狀態待主管機關確認。"
+    },
+    "TP-HC-152": {
+      "source": "taipeiGazette15",
+      "notice": "臺北市 114 年評鑑不合格，原公報載明改善完成前暫停派案。115/12/18 名冊未填評鑑結果，續評正式結果及解除狀態待主管機關確認。"
+    },
+    "TP-HC-024": {
+      "source": "taipeiRoster",
+      "notice": "臺北市 111 年度評鑑合格，原效期至民國 115 年 12 月 31 日。已列入 115 年度受評名單，續評正式結果待確認。"
+    },
+    "TP-HC-146": {
+      "source": "taipeiTianqin",
+      "notice": "臺北市 115/12/18 居服名冊列 114 年評鑑合格。已核對公開總機及分機。",
+      "phone": "02-7752-2272#260"
+    }
+  }
+}

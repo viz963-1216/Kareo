@@ -6,6 +6,7 @@ import { api, ApiError, apiMode } from "../api";
 import { RESOURCE_LOOKUP_MOCK_SCENARIOS, type ResourceLookupMockScenario } from "../api/mockScenarios";
 import { DISTRICTS, isServiceCity } from "../location/location";
 import { OFFICIAL_CARE_MAP_URL } from "../externalServices";
+import { ProviderPhone } from "../components/ProviderPhone";
 import {
   buildResourceLookupRequest,
   changeAreaFilter,
@@ -70,9 +71,9 @@ function ResourceCard({ item, from }: { item: ResourceLookupItem; from: string }
         <div><dt>服務</dt><dd>{resourceServices(item.resourceCategory, item.services.map(service => serviceLabels[service]), item.publicInfo)}</dd></div>
         <div><dt>所在地</dt><dd>{item.city} {item.district}</dd></div>
         <div><dt>地址</dt><dd>{item.address}</dd></div>
-        <div><dt>電話</dt><dd>{item.phone ? <a href={`tel:${item.phone}`}>{item.phone}</a> : "電話待確認"}</dd></div>
+        <div><dt>電話</dt><dd><ProviderPhone phone={item.phone} /></dd></div>
       </dl>
-      {item.publicInfo && <><p>{item.publicInfo.assistivePrograms.map(p => assistiveProgramLabels[p]).join("／")}</p>{item.publicInfo.notice && <p className="field-hint">{item.publicInfo.notice}</p>}<p className="field-hint">查核：{item.publicInfo.checkedAt} · <a href={safeHttpUrl(item.publicInfo.sourceUrl)} target="_blank" rel="noopener noreferrer">官方名冊來源（開啟新分頁）</a></p></>}
+      {item.publicInfo && <><p>{item.publicInfo.assistivePrograms.map(p => assistiveProgramLabels[p]).join("／")}</p>{item.publicInfo.notice && <p className="field-hint">{item.publicInfo.notice}</p>}<p className="field-hint">查核：{item.publicInfo.checkedAt} · <a href={safeHttpUrl(item.publicInfo.sourceUrl)} target="_blank" rel="noopener noreferrer">官方資料來源（開啟新分頁）</a></p></>}
       <p className="verification-note">{item.verified ? "平台已確認基本資料" : "基本資料尚未經平台確認"}；此標示不代表政府認證。</p>
       {item.serviceAreaStatus === "UNCONFIRMED" && item.resourceCategory !== "ASSISTIVE_DEVICE_CENTER" && <p className="area-status unconfirmed">服務範圍待確認，請洽機構</p>}
       {item.contractRegions.length > 0 && (
