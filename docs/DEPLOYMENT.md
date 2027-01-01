@@ -65,9 +65,15 @@ Default smoke leaves no test records. Explicit API write E2E creates synthetic r
 ## Later release
 
 Deployed end-to-end evidence, D-05 activation and the release gates are still required; merged module code alone is not acceptance. Use separate production Supabase
-credentials and a fully accepted release when ready. Remove the staging noindex header
-for the production configuration. Do not enable billing auto-recharge as part
-of this setup.
+credentials and a fully accepted release when ready. Search indexing follows the public trial criteria below. Keep automatic billing recharge disabled.
+
+### 公開試用後的搜尋收錄
+
+依[雙北五人手機試用手冊](acceptance/KUI_FIVE_PERSON_TEST.md)完成真人試用及複測，記下本次通過的部署版本。搜尋檔位於 `deploy/netlify/search/`，正式 Netlify 專案 `kareo-tw` 的 `release` 公開版建置會將它們放到網站根目錄。若正式主網址變更，兩份檔案的網址一起更新。
+
+發布搜尋收錄時，另設定頁面範圍，只允許首頁 `/`、資源 `/resources`、制度 `/info` 的正式主要網址收錄。核對其他路徑、帶篩選參數的網址及預覽站仍保有 `noindex`，再以 HTTP 和 Search Console 檢查三個公開頁的回應、主要網址和渲染內容，並提交 sitemap。準備搜尋檔期間維持目前全站 `noindex`。
+
+[Netlify 靜態檔路由](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/) · [Google Sitemap 說明](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
 
 ---
 
