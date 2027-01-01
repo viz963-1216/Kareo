@@ -1,0 +1,10 @@
+[Unit]
+Description=Kareo daily encrypted backup (Taipei)
+
+[Timer]
+OnCalendar=*-*-* 02:17:00 Asia/Taipei
+Persistent=true
+Unit=kareo-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -14,3 +14,8 @@ apps/web/public/privacy/versions/
 
 # Supabase CLI-generated local cache, not migration source
 apps/api/supabase/.temp/
+
+# Encrypted logical backup outputs and synthetic verification reports
+*.dump.age
+*.dump
+local-evidence/

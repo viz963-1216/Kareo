@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import pg from 'pg';
+import { rehearse } from '../../scripts/backup/rehearse.mjs';
 import { seedSource, checkRestore, tableCounts, requestDeletion } from './recovery-fixture.mjs';
 
 const docker = (args, input) =>
@@ -97,7 +98,8 @@ try {
     assert.equal(counts.leads, 1);
     assert.equal(counts.assessments, 2);
     report.tables = Object.keys(counts).length;
-    dump = docker(['exec', '-u', 'postgres', name, 'pg_dump', '-Fc', 'postgres']);
+    dump = rehearse(name);
+    report.encryptedRoundTrip = { format: 'age', wrongKeyRejected: true, corruptionRejected: true };
     report.dumpSha256 = createHash('sha256').update(dump).digest('hex');
     cmd('exec', '-u', 'root', name, 'chown', 'postgres:postgres', '/recovery');
     pgTool(
@@ -119,6 +121,8 @@ try {
     const start = Date.now();
     await cluster(kind, async (db, name) => {
       if (kind === 'logical') {
+        // pg_dump --schema=public includes CREATE SCHEMA. This target is a fresh disposable container.
+        await db.query('DROP SCHEMA public RESTRICT');
         assert.equal(createHash('sha256').update(dump).digest('hex'), report.dumpSha256);
         docker(
           [

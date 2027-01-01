@@ -1,0 +1,21 @@
+[Unit]
+Description=Kareo public schema encrypted logical backup
+RequiresMountsFor=/var/lib/kareo-backups
+
+[Service]
+Type=oneshot
+User=kareo-backup
+Group=kareo-backup
+UMask=0077
+EnvironmentFile=/etc/kareo-backup/config
+Environment=KAREO_BACKUP_MODE=live
+Environment=KAREO_BACKUP_DIR=/var/lib/kareo-backups
+LoadCredential=db-password:/etc/kareo-backup/db-password
+ExecStart=/bin/bash /opt/kareo/scripts/backup/encrypt.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/kareo-backups
+LimitCORE=0
+TimeoutStartSec=30min
