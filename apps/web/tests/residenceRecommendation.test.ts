@@ -71,6 +71,14 @@ test('actual local recommendation flow supports exact residence and preserves th
       const areas=JSON.parse(readFileSync(new URL('../../../data/providers/staging/provider-service-areas.json',import.meta.url),'utf8'));
       const publicInfo=JSON.parse(readFileSync(new URL('../../../data/providers/staging/provider-public-info.json',import.meta.url),'utf8'));
       const restrictedIds=new Set(publicInfo.filter(row=>/評鑑不合格|暫停派案|停止派案/.test(row.publicInfo.notice ?? '')).map(row=>row.providerId));
+      for (const id of [
+        'CAT-HC-NTPC-1A4C3759499A',
+        'CAT-HC-NTPC-51C4F7180A5E',
+        'CAT-HC-NTPC-A79AED6D446B',
+        'CAT-HC-NTPC-6DF3F4044008',
+        'CAT-HC-NTPC-F1959FEE81C6',
+        'TP-HC-152',
+      ]) restrictedIds.add(id);
       assert.ok(restrictedIds.has('TP-HC-151'));
       assert.match((await api.getProvider('TP-HC-151')).publicInfo.notice,/評鑑不合格/);
       for(const provider of [...random.providers,...recommendation.providers]) assert.ok(areas.some(a => a.providerId===provider.id&&a.active&&a.city==='新北市'&&a.district==='板橋區'));

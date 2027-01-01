@@ -13,6 +13,7 @@ import { RuleBasedAssessmentEngine } from '../../../api/src/assessment/ruleBased
 import { taipeiDate, type KnowledgeSnapshot, type KnowledgeSnapshotRecord } from '../../../api/src/assessment/knowledgeSnapshot';
 import { lookupProviders } from '../../../api/src/services/providerLookupService';
 import { hasRecommendationRestriction } from '../../../api/src/services/providerRecommendationEligibility';
+import { reviewedProviderFields } from '../../../api/src/services/providerCatalogReview';
 import type { ProviderRepository, RecommendationCandidateQuery } from '../../../api/src/repositories/types';
 import type { Provider, CreateAssessmentInput } from '../../../api/src/types';
 import type { AssessmentRequest, AssessmentResponse, KnowledgeRecordsRequest, KnowledgeRecordsResponse,
@@ -22,10 +23,12 @@ type PublicProvider = Provider & { googleMapsUrl: string };
 // The API contract permits null when an official directory omits a phone or its
 // printed digits cannot be verified. A missing phone must not hide the institution.
 if (providerRows.some(p => !(p.phone === null || (typeof p.phone === 'string' && p.phone.length > 0)) || !p.googleMapsUrl)) throw new Error('公開機構資料不完整。');
-const infoById = new Map(infoRows.map(row => [row.providerId, row.publicInfo]));
+const infoById = new Map(infoRows.map(row => [row.providerId, row.publicInfo as Provider['publicInfo']]));
 const providers = providerRows.map(p => ({ ...p,
   ...((p.lat === null || p.lng === null) && Object.hasOwn(residenceCoordinates,p.id)
-    ? (() => { const point = (residenceCoordinates as Record<string,{lat:number;lng:number}>)[p.id]; return {lat:point.lat,lng:point.lng}; })() : {}), ...(infoById.has(p.id) ? { publicInfo: infoById.get(p.id) } : {}) })) as PublicProvider[];
+    ? (() => { const point = (residenceCoordinates as Record<string,{lat:number;lng:number}>)[p.id]; return {lat:point.lat,lng:point.lng}; })() : {}),
+  ...reviewedProviderFields(p.id, p.phone, infoById.get(p.id)),
+})) as PublicProvider[];
 const publicKnowledge = knowledge as unknown as { version: string; publishedAt: string; records: Array<KnowledgeSnapshotRecord & { lastVerifiedAt: string; source: { title: string; publisher: string; url: string | null } }> };
 const snapshot = knowledge as unknown as KnowledgeSnapshot;
 const allowedCities = ['臺北市', '新北市'];

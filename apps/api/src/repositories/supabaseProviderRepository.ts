@@ -1,4 +1,5 @@
 import { isProviderPublicInfo } from "../services/providerPublicInfo.js";
+import { reviewedProviderFields } from "../services/providerCatalogReview.js";
 import { readPublicCatalogPages } from "./publicCatalogPagination.js";
 import { getSupabaseClient } from "./supabaseClient.js";
 import type {
@@ -11,10 +12,10 @@ import type {
 import type { Provider, ProviderDetailResponse, ProviderServiceType } from "../types/index.js";
 import { AppError } from "../errors/AppError.js";
 
-function publicMetadata(value: unknown) {
-  if (value === null || value === undefined) return {};
+function publicMetadata(value: unknown): Provider["publicInfo"] {
+  if (value === null || value === undefined) return undefined;
   if (!isProviderPublicInfo(value)) throw new AppError("INTERNAL_ERROR", "公開資源資料格式不完整，請稍後再試。");
-  return { publicInfo: value };
+  return value;
 }
 
 export const IMPORT_PROVIDER_DATASET_RPC = "import_provider_dataset";
@@ -115,7 +116,7 @@ export class SupabaseProviderRepository implements ProviderRepository {
     }
 
     return {
-      ...publicMetadata(provider.public_info),
+      ...reviewedProviderFields(provider.id, provider.phone, publicMetadata(provider.public_info)),
       id: provider.id,
       name: provider.name,
       type: provider.type,
@@ -123,7 +124,6 @@ export class SupabaseProviderRepository implements ProviderRepository {
       address: provider.address,
       city: provider.city,
       district: provider.district,
-      phone: provider.phone,
       website: provider.website,
       googleMapsUrl: provider.google_maps_url,
       verified: provider.verified,
@@ -182,7 +182,7 @@ export class SupabaseProviderRepository implements ProviderRepository {
       .in("id", eligibleIds).eq("status", "ACTIVE").order("id").range(start, end), "無法查詢 Provider，請稍後再試。");
 
     return (providers ?? []).map((p) => ({
-      ...publicMetadata(p.public_info),
+      ...reviewedProviderFields(p.id, p.phone, publicMetadata(p.public_info)),
       id: p.id,
       name: p.name,
       type: p.type,
@@ -192,7 +192,6 @@ export class SupabaseProviderRepository implements ProviderRepository {
       district: p.district,
       lat: p.lat,
       lng: p.lng,
-      phone: p.phone,
       website: p.website,
       googleMapsUrl: p.google_maps_url,
       status: p.status,
@@ -241,7 +240,7 @@ export class SupabaseProviderRepository implements ProviderRepository {
 
     return providers.map((p) => ({
       provider: {
-        ...publicMetadata(p.public_info),
+        ...reviewedProviderFields(p.id, p.phone, publicMetadata(p.public_info)),
         id: p.id,
         name: p.name,
         type: p.type,
@@ -251,7 +250,6 @@ export class SupabaseProviderRepository implements ProviderRepository {
         district: p.district,
         lat: p.lat,
         lng: p.lng,
-        phone: p.phone,
         website: p.website,
         googleMapsUrl: p.google_maps_url,
         status: p.status,
