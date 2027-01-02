@@ -2,7 +2,6 @@ import { RegulationFinder } from "../regulations/RegulationFinder";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api";
-import { FormalAssessmentReminder } from "../components/FormalAssessmentReminder";
 import { LongTermCareContact } from "../components/LongTermCareContact";
 import { initialKnowledgeFilters, knowledgeRequest, knowledgeSummaryParagraphs, previousKnowledgePage, type KnowledgeFilters } from "../knowledge/knowledgeInfo";
 import { knowledgeFailure, publicDate } from "../knowledge/knowledgeStatus";
@@ -88,7 +87,6 @@ export function KnowledgeInfoPage({ availability = "available" }: { availability
   return <main id="main-content" className="content knowledge-info-page" aria-busy={state.status === "loading"}>
     <p className="eyebrow">公開資訊查詢</p><h1>長照制度與補助資訊</h1>
     <p>查詢目前可用的制度與補助資訊，作為申請與討論前的準備；不判斷個人資格，也不計算個人可領金額。</p>
-    <FormalAssessmentReminder />
     <RegulationFinder />
     {filtersUsable && <form className="knowledge-filter" onSubmit={submit} aria-label="篩選長照資訊">
       <fieldset><legend>篩選條件</legend>

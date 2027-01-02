@@ -8,7 +8,6 @@ import { localAnalysisMode } from "../demo";
 import type { MockState } from "../api/mockScenarios";
 import { buildAssessmentRequest } from "../assessment/assessmentRequest";
 import { DraftBadge } from "../components/DraftBadge";
-import { FormalAssessmentReminder } from "../components/FormalAssessmentReminder";
 import { SessionProblem } from "../components/SessionProblem";
 import { buildLocation, DISTRICTS, isServiceCity, SERVICE_CITIES, type Coordinates } from "../location/location";
 import { useGeolocation } from "../location/useGeolocation";
@@ -308,7 +307,6 @@ export function AssessmentPage({ sessionId, initialForm, onSubmit }: Props) {
         <ol><li aria-current={step === 1 ? "step" : undefined}>1. 照護與居住狀況</li><li aria-current={step === 2 ? "step" : undefined}>2. 服務需求與補助背景</li></ol>
       </nav>
       <p>請依自己或家人的實際狀況填寫；初始選項為「不確定」。上一步、下一步會保留本次回答，重新整理則會清除。</p>
-      <FormalAssessmentReminder />
       <FamilySlot />
       <Selections />
       {conflict && <p role="alert">選取的需求與第二步的「否」不同。請移除需求或修改服務選項，原回答已保留。</p>}

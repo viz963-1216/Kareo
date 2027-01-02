@@ -181,10 +181,12 @@ export function AppRoutes() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </FamilyFlow>
-      {!simpleHome && !active && <footer>
-        <p><Link to="/privacy">隱私告知</Link></p>
-        <FormalAssessmentReminder compact />
-        <p>本平台不提供醫療診斷。長照交通服務 Kareocar 為外部平台，只以新分頁開啟。</p>
+      {!simpleHome && <footer className={active ? "assessment-footer" : undefined}>
+        {!active && <>
+          <p><Link to="/privacy">隱私告知</Link></p>
+          <p>本平台不提供醫療診斷。長照交通服務 Kareocar 為外部平台，只以新分頁開啟。</p>
+        </>}
+        <FormalAssessmentReminder />
       </footer>}
     </SessionContext.Provider>
   );

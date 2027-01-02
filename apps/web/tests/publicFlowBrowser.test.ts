@@ -21,6 +21,14 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
       import "./src/styles.css";
       const select=s=>document.querySelector(s);
       const check=(v,msg)=>{if(!v) throw Error(msg)};
+      function checkReminderAtBottom(){
+        const main=select("main#main-content");
+        const footer=select("#app > footer");
+        const reminder=footer?.lastElementChild;
+        check(reminder?.matches(".footer-reminder") && reminder.querySelector('a[href="tel:1966"]'),"end of page has formal reminder");
+        check(!main?.querySelector('.footer-reminder:not(dialog .footer-reminder)'),"no reminder repeated in page content");
+        check(!!(main.compareDocumentPosition(footer)&Node.DOCUMENT_POSITION_FOLLOWING),"reminder follows page controls");
+      }
       // Resolve the painted background, including transparent ancestors.
       function checkContrast(selector){
         const nodes=[...document.querySelectorAll(selector)];
@@ -62,6 +70,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         }
         flushSync(()=>root.render(<MemoryRouter initialEntries={["/consent"]}><AppRoutes/></MemoryRouter>));
         const button=select(".start-bar button");
+        checkReminderAtBottom();
         check(matchMedia("(prefers-color-scheme: dark)").matches===${width===390},"wrong theme");
         checkContrast(".start-care .checkbox span");
         const box=select(".start-care .checkbox input");
@@ -70,6 +79,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         check(document.activeElement===box && !box.checked,"reading required");
         click(".more-help summary");
         click(".ft-entry button");
+        check(select(".care-drawer[open] .footer-reminder:last-child"),"toolbox reminder follows its controls");
         click(".jr-pills button","爸爸需要洗澡");
         click(".jr-card .primary");
         click(".care-drawer[open] .care-head button");
@@ -77,6 +87,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         checkContrast(".start-care .checkbox span");
         click(".start-bar button");
         await waitFor(".assessment-form");
+        checkReminderAtBottom();
         click(".type-toggle","大字模式");
         let warnings=0;
         window.confirm=()=>{warnings++;return false;};
@@ -115,6 +126,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         document.documentElement.style.fontSize="200%";
         click(".assessment-actions .primary");
         await waitFor("#summary-heading");
+        checkReminderAtBottom();
         checkContrast(".plain-plan h2");
         checkContrast(".call-care p");
         check(document.querySelectorAll('.plain-services li').length===new Set([...document.querySelectorAll('.plain-services strong')].map(x=>x.textContent)).size,"unique services");
@@ -141,6 +153,7 @@ for (const width of [390,1366]) test("public assessment Chrome "+width, {skip:pr
         capture("full");
         click('.plain-services a[href*="recommendations/HOME_CARE"]');
         await waitFor(".provider-grid .provider-card");
+        checkReminderAtBottom();
         check(warnings===1 && select(".result-guide").hidden,"recommendation opens without confirming exit");
         check(!select("#provider-TP-HC-151")&&!select(".rank-badge"),"restricted institutions and ranking labels omitted");
         check(document.querySelectorAll("#main-content").length===1,"unique main content");
