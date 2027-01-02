@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { api, isSessionProblem } from "../api";
 import { demoMode } from "../demo";
 import { DraftBadge } from "../components/DraftBadge";
-import { FormalAssessmentReminder } from "../components/FormalAssessmentReminder";
 import type { LeadSelection } from "../components/ProviderCard";
 import { SessionProblem } from "../components/SessionProblem";
 import { NAME_MAX_LENGTH, normalizePhone, validateLeadForm, type LeadFormErrors, type LeadFormValues } from "../lead/leadForm";
@@ -129,7 +128,6 @@ export function LeadPage({ sessionId, assessmentId }: Props) {
           <Link className="button secondary" to={current.from.startsWith("/recommendations/") ? current.from : "/result"}>返回推薦結果</Link>
           <Link className="button secondary" to="/result">返回初步結果</Link>
         </div>
-        <FormalAssessmentReminder compact />
       </main>
     );
   }
@@ -214,7 +212,6 @@ export function LeadPage({ sessionId, assessmentId }: Props) {
           <Link className="button secondary" to={current.from.startsWith("/recommendations/") ? current.from : "/result"}>返回推薦結果</Link>
         </div>
       </form>
-      <FormalAssessmentReminder compact />
     </main>
   );
 }

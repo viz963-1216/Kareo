@@ -134,7 +134,6 @@ export function ProviderDetailPage() {
         )}
       </>}
       <div className="detail-navigation"><Link className="button secondary" to={returnTo}>{fromResourceLookup ? "返回查詢結果" : fromRecommendation ? "返回推薦結果" : "返回首頁"}</Link></div>
-      <p className="footer-reminder">實際資格、服務內容與補助，仍應由 1966 或所在地長期照顧管理中心正式評估確認。</p>
     </main>
   );
 }

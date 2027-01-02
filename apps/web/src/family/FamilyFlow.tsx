@@ -3,6 +3,7 @@ import { createContext, useContext, useId, useLayoutEffect, useRef, useState, ty
 import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import type { AssessmentResponse } from "../types/api";
+import { FormalAssessmentReminder } from "../components/FormalAssessmentReminder";
 import { FamilyTools } from "./FamilyTools";
 
 export const ToolNotes = createContext("");
@@ -55,6 +56,7 @@ export function FamilySlot({ analysis = false }: { analysis?: boolean }) {
       onClose={()=>{setOpen(false);entry.current?.focus();}}>
       <div className="care-head"><button type="button" className="button secondary" onClick={()=>drawer.current?.close()}>關閉工具箱，返回評估</button></div>
       <div ref={mount}/>
+      <FormalAssessmentReminder />
     </dialog>
   </>;
 }

@@ -3,7 +3,6 @@ import { localAnalysisMode } from "../demo";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, apiMode, isSessionProblem } from "../api";
 import { RECOMMENDATION_MOCK_RANKINGS, type RecommendationMockCount } from "../api/mockScenarios";
-import { FormalAssessmentReminder } from "../components/FormalAssessmentReminder";
 import { ProviderCard } from "../components/ProviderCard";
 import { SessionProblem } from "../components/SessionProblem";
 import { useMockState } from "../session/useMockState";
@@ -133,8 +132,7 @@ export function RecommendationPage({ assessmentId, locationPrecision, location }
     <main id="main-content" className="content recommendation-page" aria-busy={status === "loading"}>
       <p className="eyebrow">服務單位推薦</p>
       <h1>{serviceLabels[serviceType]}服務單位</h1>
-      <p>以下結果是依目前評估資料提供的初步推薦，不代表正式資格、核定或政府認證，也不代表服務單位已同意接案。</p>
-      <FormalAssessmentReminder />
+      <p>以下結果是依目前評估資料提供的初步推薦。實際接案情況請向服務單位確認。</p>
 
       {noLocation && <NoLocationPanel />}
 
@@ -200,7 +198,6 @@ export function RecommendationPage({ assessmentId, locationPrecision, location }
       ))}
 
       <p><Link to="/result">返回初步結果</Link></p>
-      <FormalAssessmentReminder compact />
     </main>
   );
 }

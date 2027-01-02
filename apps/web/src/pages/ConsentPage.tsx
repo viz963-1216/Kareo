@@ -7,7 +7,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { apiMode, consentArchive, consentIsDraft, consentVersions, getConsentDocument } from "../api";
 import { LongTermCareContact } from "../components/LongTermCareContact";
 import { DraftBadge } from "../components/DraftBadge";
-import { FormalAssessmentReminder } from "../components/FormalAssessmentReminder";
 import { demoEntryUrl, localAnalysisMode } from "../demo";
 
 interface Props {
@@ -86,7 +85,6 @@ export function ConsentPage({ onAccept }: Props) {
       <h1>服務說明與同意</h1>
       <FamilySlot />
       {consentIsDraft && <p><DraftBadge>草案版本・正式啟用驗證尚未完成</DraftBadge></p>}
-      <FormalAssessmentReminder />
       {consentArchive && <section className="panel" aria-label="本次同意文件">
         <h2>長照初評同意書</h2>
         <p>這是雲端評估。Kareo 會收到你的健康與照顧資料，用來整理需求及補助建議。定位、電話聯絡與轉交機構需另行同意。</p>

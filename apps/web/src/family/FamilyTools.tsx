@@ -11,7 +11,6 @@ import { Advice } from "./Advice";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { KAREOCAR_URL } from "../externalServices";
-import { FormalAssessmentReminder } from "../components/FormalAssessmentReminder";
 import type { CareNeed } from "../types/api";
 import { budget, subtotal, type Quote } from "./budget";
 import "./family.css";
@@ -240,7 +239,6 @@ export function FamilyTools({ needs = [], located = false, analysis = false, onN
           </label>
           <p>請勿填入補助上限。若已填自付單價，請勿重複折抵。更動服務或數量後需重新確認折抵。</p>
           <p className="ft-total" role="status">{total}</p>
-          <FormalAssessmentReminder compact />
         </>}
       </details>
       <Benefits key={"benefits"+generation} onNote={setScenario} />

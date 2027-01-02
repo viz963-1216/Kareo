@@ -1,6 +1,5 @@
 import { adjustedMonth } from "./followUp";
 import { useState } from "react";
-import { FormalAssessmentReminder } from "../components/FormalAssessmentReminder";
 import { areas, homeCap, blank, estimate, kinds, limits, references, version } from "./planning";
 
 const dollars = (n: number) => n.toLocaleString("zh-TW") + " 元";
@@ -84,6 +83,5 @@ export function Benefits({ onNote }: { onNote: (value: string) => void }) {
     </>}
     {onFile && <p role="status">已加入下方家庭建議書。更改本次條件後請重新加入。</p>}
     <small><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=L0070059" target="_blank" rel="noreferrer">給付辦法第 10、12、13 條 ↗</a> · 知識版次 {version} · {references.map(r => r && <a key={r.id} href={r.source.url} target="_blank" rel="noreferrer">{r.title} ↗ </a>)}</small>
-    <FormalAssessmentReminder compact />
   </details>;
 }
