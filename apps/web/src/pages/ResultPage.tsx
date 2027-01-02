@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { api, isSessionProblem } from "../api";
 import { localAnalysisMode } from "../demo";
 import { DraftBadge } from "../components/DraftBadge";
-import { FormalAssessmentReminder } from "../components/FormalAssessmentReminder";
+import { MANDATORY_WARNINGS } from "../../../api/src/assessment/rules";
 import { SessionProblem } from "../components/SessionProblem";
 import { KAREOCAR_URL, OFFICIAL_CARE_MAP_URL } from "../externalServices";
 import { useSession } from "../session/SessionContext";
@@ -59,6 +59,7 @@ export function ResultPage({ form, result, location, onSessionClosed, hidden = f
     );
   }
   const profile = result.careNeedProfile;
+  const caseWarnings = [...new Set(profile.warnings)].filter(warning => !MANDATORY_WARNINGS.includes(warning));
   const noLocation = !location || location.precision === "NONE";
   const recommendable = profile.careNeeds.filter((need) => need !== "TRANSPORTATION");
 
@@ -107,18 +108,16 @@ export function ResultPage({ form, result, location, onSessionClosed, hidden = f
             <p>可以這樣問：「您好，我想找{profile.priority.length && profile.careNeeds.includes(profile.priority[0]) ? labels[profile.priority[0]] : "長照服務"}，請問怎麼申請？要準備什麼？」</p>
           </div>
         </section>
-        <ul className="warnings">{[...new Set(profile.warnings)].map(w=><li key={w}>{w}</li>)}</ul>
+        {caseWarnings.length > 0 && <ul className="warnings">{caseWarnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
         <details className="panel result-tools"><summary>查補助和自己要付的費用</summary>
           <ul className="summary-points">{summaryLines(profile.summary).map((line,index)=><li key={index}>{line}</li>)}</ul>
           <p className="knowledge-version">資料版本：{result.knowledgeVersion}</p>
         </details>
-        {!profile.warnings.length && <FormalAssessmentReminder compact />}
         <Link to="/assessment" state={{step:1}}>修改之前的回答</Link>
       </> : <>
       <p className="eyebrow result-stage">填答完成 · 查看建議</p>
       <h1>依目前資料的初步預估</h1>
       <p className="field-hint">填答有變化？<Link to="/assessment" state={{ step: 1 }}>返回修改回答</Link>；本次填寫的回答會帶回表單。</p>
-      <FormalAssessmentReminder compact={localAnalysisMode} />
 
       {profile.careNeeds.length > 0 && (
           <section className="panel" aria-labelledby="needs-heading">
@@ -149,7 +148,7 @@ export function ResultPage({ form, result, location, onSessionClosed, hidden = f
           </p>
         </details>
         <p className="knowledge-version">資料版本：{result.knowledgeVersion}</p>
-        <ul className="warnings">{profile.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
+        {caseWarnings.length > 0 && <ul className="warnings">{caseWarnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
       </section>
 
       {profile.careNeeds.length ? (
