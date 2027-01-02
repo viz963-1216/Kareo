@@ -55,6 +55,17 @@ Stop the disposable container even if verification fails. The Node runner closes
 
 Download PostgREST from its [official 16.4 release](https://github.com/PostgREST/postgrest/releases/tag/v16.4), select your platform, and compare the release asset SHA-256 before extraction. The workflow pins Linux static x86-64 to `b47ecc82fce1dcebbbc4183d839e52f07f7630c9d7ad0f54db753d1939299354`. macOS arm64 is `5720fbde4a19ade9fb189791615c84beb9f0e58201b1b6d17fe3b698faf60776`; its binary also requires compatible libpq/OpenSSL libraries (follow vendor runtime requirements). No global package installation is performed by the runner.
 
+## Benefits and New Taipei City checks
+
+Use the dependencies, PostgREST executable and environment variables above. Start a fresh disposable cluster for **each** suite. Stop the container after each run, including failed attempts. The HTTP suite leaves populated tables and its database cannot be reused.
+
+| Suite | Command from the repository root | Evidence |
+|---|---|---|
+| Disability certificate and income categories (LOCAL-52 and LOCAL-53) | `node tests/local/benefits.mjs` | `local-evidence/benefits.json` |
+| New Taipei City import, publication, outage and withdrawal | `npm run build --prefix apps/api && node tests/local/ntpc.mjs` | `local-evidence/ntpc.json` |
+
+The New Taipei City suite imports compiled API modules from `apps/api/dist`. Type checking alone leaves these files missing on a clean checkout. Build again after changing API sources. These reports are for local verification only.
+
 ## Evidence boundaries
 
 - Only exact `127.0.0.1`, explicit port, database `kareo_local_integration_test`, user `kareo_test`, no query/hash overrides, and `KAREO_LOCAL_DISPOSABLE=1` are accepted before any connection.
@@ -67,8 +78,8 @@ Download PostgREST from its [official 16.4 release](https://github.com/PostgREST
 
 LOCAL-39 and LOCAL-40 capture earlier application snapshots inside the guarded disposable stack, before actual HTTP withdrawal or Session deletion. They restore every table into a new in-memory PGlite database, first prove that restore alone revives the old health/contact data, then replay the synthetic request receipt through the actual SQL functions and recorded cleanup. Health rows disappear, contacts stay cleared, necessary consent evidence remains, unrelated active assessments and published knowledge remain, and retry deletes zero. Raw snapshots and receipts stay in memory; reports contain counts only.
 
-This is application-level restore evidence, not a Supabase physical backup exercise. The receipt is synthetic and kept separately in memory during the test; a durable production deletion ledger independent of the restored backup still needs implementation and operational verification. No cloud data or formal consent version is changed.
+This is application-level restore evidence, not a Supabase physical backup exercise. The receipt is synthetic and kept separately in memory during the test; the deployed deletion journal and provider backup lifecycle require separate operational verification. No cloud data or formal consent version is changed.
 
 LOCAL-41 verifies the frontend HTTP archive returns the exact proposed text bytes and SHA-256, explicitly marks it non-active, and excludes private approval metadata from the public index. Both frontend dev/build prepare these generated assets; this does not activate any consent version.
 
-LOCAL-42–46 execute the protected privacy CLI through actual supabase-js/PostgREST: wrong-key and verification rejection, exact private export, real published-rule correction, stale recommendation invalidation, and lost-token stop/delete. No real mail or identity verification is claimed; requests are synthetic operator attestations. All 27 migrations apply.
+LOCAL-42–46 execute the protected privacy CLI through actual supabase-js/PostgREST: wrong-key and verification rejection, exact private export, real published-rule correction, stale recommendation invalidation, and lost-token stop/delete. No real mail or identity verification is claimed; requests are synthetic operator attestations. The runner applies the current migration set.
